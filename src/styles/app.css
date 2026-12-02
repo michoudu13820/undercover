@@ -1,0 +1,114 @@
+/* App shell et composants - tokens uniquement (src/styles/tokens.css). */
+
+.app-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+}
+
+/* Topbar : marque + actions langue/thème, sans sidebar. */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar__marque {
+  font-weight: 600;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Groupe pill (sélecteur de langue, aria-pressed). */
+.groupe-pill {
+  display: inline-flex;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1);
+}
+
+.groupe-pill .bouton {
+  border-color: transparent;
+}
+
+.groupe-pill .bouton[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* Bouton pill. */
+.bouton {
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.bouton:active {
+  transform: scale(0.97);
+}
+
+.bouton--primaire {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.bouton--icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+}
+
+.bouton--icone[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton {
+    transition: none;
+  }
+}
+
+/* Écrans. */
+.ecran {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) var(--space-4);
+}
+
+.ecran__titre {
+  margin: 0 0 var(--space-5);
+}
+
+/* Actions principales dans la zone du pouce (bas d'écran). */
+.ecran__actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

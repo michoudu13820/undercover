@@ -1,0 +1,68 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import en from './en.json'
+import fr from './fr.json'
+import { I18nProvider } from './I18nProvider'
+import { useI18n } from './useI18n'
+
+function Sonde() {
+  const { lang, setLang, t } = useI18n()
+  return (
+    <>
+      <p>{t('accueil.nouvellePartie')}</p>
+      <button type="button" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')}>
+        bascule
+      </button>
+    </>
+  )
+}
+
+// source: NF-001 ux-ui « i18n » (useI18n, document.documentElement.lang suit la langue active)
+describe('I18nProvider', () => {
+  it('traduit depuis le catalogue de la langue initiale et synchronise document.documentElement.lang', () => {
+    render(
+      <I18nProvider langueInitiale="fr">
+        <Sonde />
+      </I18nProvider>,
+    )
+
+    expect(screen.getByText(fr['accueil.nouvellePartie'])).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('fr')
+  })
+
+  it('bascule vers le catalogue EN, met à jour lang et notifie le changement', async () => {
+    const surChangement = vi.fn()
+    render(
+      <I18nProvider langueInitiale="fr" surChangementLangue={surChangement}>
+        <Sonde />
+      </I18nProvider>,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'bascule' }))
+
+    expect(screen.getByText(en['accueil.nouvellePartie'])).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('en')
+    expect(surChangement).toHaveBeenCalledWith('en')
+  })
+
+  it('refuse useI18n hors d’un I18nProvider', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() => render(<Sonde />)).toThrow('useI18n doit être utilisé sous un I18nProvider')
+
+    vi.restoreAllMocks()
+  })
+
+  // source: NF-001 critère « catalogue EN traduit, pas recopié du FR »
+  it('a un catalogue EN aux mêmes clés que le FR, chaque texte traduit', () => {
+    expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort())
+    const recopies = (Object.keys(fr) as (keyof typeof fr)[]).filter(
+      (cle) => fr[cle] === en[cle] && !NEUTRES.has(cle),
+    )
+    expect(recopies).toEqual([])
+  })
+})
+
+/** Textes identiques par nature dans les deux langues (nom propre, codes de langue). */
+const NEUTRES = new Set(['app.marque', 'topbar.langue.fr', 'topbar.langue.en'])
