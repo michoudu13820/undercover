@@ -30,8 +30,6 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
-| NF-001 | Scaffold du projet : Vite + React + TS strict, Vitest, Playwright, i18n, tokens design, couches par contexte (story `docs/specs/stories/NF-001-scaffold.story.md`) | P1 | M | TODO | v1 | - |
-| NF-006 | Banque intégrée de plus de 200 paires FR (JSON embarqué, validée par test : pas de doublon, 2 mots distincts ; story `docs/specs/stories/NF-006-banque-mots.story.md`) | P1 | M | TODO | v1 | - |
 | SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` (CSP `default-src 'self'`, nosniff, Referrer-Policy, `sw.js` en no-cache) - TM-16 à TM-18 | P1 | S | TODO | v1 | - |
 | NF-007 | Pipeline CI (`/ci-init`) et premier déploiement Netlify (`/deploy-audit`) | P2 | S | TODO | v1 | - |
 

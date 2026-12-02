@@ -96,4 +96,4 @@ Then  la liste conserve au plus les 50 identifiants les plus récents
 - Aucune spec NF-006 : les critères propres à la banque (validité) n'ont pas d'identifiant `Req-N` (tracés sur le backlog et les décisions du 2026-12-02) → `/product-spec` NF-006 ou accord pour tracer sur la source citée.
 
 ## Statut
-🔵 À faire
+🟢 Fait
