@@ -1,0 +1,142 @@
+# Architecture - Undercover
+
+## Vue d'ensemble
+
+Undercover est une PWA de jeu de société en groupe, jouée sur **un seul téléphone passé de main en
+main**. On saisit la liste des joueurs, l'application attribue à chacun un rôle et un mot secret
+(Civils : mot commun ; Undercover : mot proche ; Mr. White : aucun mot), chaque joueur découvre son
+mot en privé, puis le groupe vote pour éliminer une personne, tour après tour, jusqu'à la victoire
+d'un camp. Les points gagnés sont cumulés par joueur d'une partie à l'autre. **Aucun back-end** :
+tout s'exécute dans le navigateur, hors ligne une fois installée ; parties, historique, classement,
+liste de joueurs et paires de mots personnelles restent dans le stockage local de l'appareil.
+Échelle : usage personnel, un appareil, quelques dizaines de parties.
+
+## Composants et couches
+
+Découpage par contexte métier (vocabulaire : `docs/CONTEXT.md`), chacun en trois couches :
+`domain/` (pur TypeScript, ni React, ni navigateur, ni aléatoire global), `application/` (cas
+d'usage, dépend des ports du domaine), `infrastructure/` (adaptateurs navigateur).
+
+```
+src/
+  partie/            Contexte « Partie » (cœur)
+    domain/          Partie, Joueur, Rôle, Tour, Vote, Élimination ; répartition des rôles,
+                     machine à états de la partie, conditions de victoire. Aléatoire injecté (port).
+    application/     créerPartie, révélerMot, masquerMot, voter, deviner (Mr. White), abandonner
+    infrastructure/  DepotPartieEnCours (localStorage)
+  mots/              Contexte « Banque de mots »
+    domain/          PaireDeMots, BanqueDeMots (tirage sans répétition récente)
+    application/     tirerPaire, ajouterPairePerso, supprimerPairePerso
+    infrastructure/  banque intégrée (JSON FR, > 200 paires, chargée en lazy) + DepotPairesPerso
+  historique/        Contexte « Historique »
+    domain/          ResultatDePartie, ListeDeJoueursMemorisee
+    application/     enregistrerResultat, consulterHistorique, effacerHistorique
+    infrastructure/  DepotHistorique (localStorage)
+  classement/        Contexte « Classement »
+    domain/          Bareme de points, calcul des points d'un ResultatDePartie, Classement cumulé
+    application/     consulterClassement, reinitialiserClassement
+                     (le classement est dérivé de l'historique : pas de stockage propre)
+  partage/           Noyau partagé minimal : identifiants, Horloge, Aleatoire (ports),
+                     StockageCle-Valeur versionné (adaptateur localStorage commun)
+  ui/                Écrans React, pilotés par l'état de la machine ; composants ; i18n (useI18n)
+  i18n/              Catalogues fr / en
+  main.tsx           Composition : instancie les adaptateurs et les injecte (seul point de câblage)
+```
+
+Relations entre contextes : `partie` consomme une `PaireDeMots` fournie par `mots` (au lancement)
+et publie un `ResultatDePartie` en fin de partie, que `historique` enregistre ; `classement` ne
+lit que l'historique. Aucun contexte n'importe le `domain/` d'un autre, sauf les types de
+contrat (`PaireDeMots`, `ResultatDePartie`) exposés par un `index.ts` public.
+
+**Machine à états de la partie** (dans `partie/domain`) : `Preparation → Distribution(joueur i,
+mot masqué|révélé) → Discussion → Vote → Elimination(rôle révélé) → [DevinetteMrWhite] →
+TestVictoire → Discussion du tour suivant | Terminee(camp gagnant)` (diagramme détaillé : spec
+F-001). `Abandonner` est accepté dans tout état sauf `Terminee`. Les transitions sont des fonctions pures
+`(etat, action) → etat` ; toute transition invalide est refusée et journalisée. L'interface affiche
+l'écran correspondant à l'état courant : **pas de routeur, pas d'URL par écran**. Les écrans hors
+partie (Accueil, Joueurs, Historique, Classement, Mes paires) sont une navigation locale simple
+gérée par un état d'interface.
+
+## Flux de données
+
+1. **Accueil** : reprise automatique d'une partie en cours si `DepotPartieEnCours` en contient une.
+2. **Préparation** : liste de joueurs (préremplie par la liste mémorisée), validation (bornes,
+   noms uniques) ; `tirerPaire` (banque intégrée + paires perso) ; répartition des rôles via le
+   port `Aleatoire`.
+3. **Chaque action** de jeu → transition pure de la machine → nouvel état **persisté
+   immédiatement** (écriture synchrone localStorage) → rendu de l'écran correspondant.
+4. **Distribution** : révélation puis masquage par joueur (le mot n'est jamais rendu dans un état
+   « masqué »).
+5. **Vote → Élimination** : rôle révélé ; Mr. White éliminé passe par `DevinetteMrWhite`.
+6. **Fin** : `ResultatDePartie` (date ISO, joueurs avec rôle et tour d'élimination, paire, camp
+   gagnant, éliminations, Mr. White gagnant éventuel - **sans points**) → `enregistrerResultat` →
+   partie en cours effacée → points calculés à l'affichage par le barème pur de `classement`
+   (écran de fin, classement).
+
+## Décisions techniques
+
+| Décision | Alternatives considérées | Raison du choix | Statut |
+|---|---|---|---|
+| Aucun back-end, persistance localStorage | IndexedDB, back-end léger | Demandé ; volume faible ; API synchrone : sauvegarde garantie avant tout rendu | Validée |
+| Toute donnée stockée sous une clé préfixée `undercover:` avec `schemaVersion` et migrations | Données brutes non versionnées | Une mise à jour de l'app ne doit jamais casser une partie ou un historique existant | Validée |
+| Lecture tolérante : donnée illisible → mise de côté (`undercover:corrompu:*`), erreur journalisée, app utilisable | Plantage, effacement silencieux | Ne jamais bloquer le jeu ni perdre de données sans trace | Validée |
+| Machine à états pure pour la partie, sans routeur | React Router | Bouton retour et rechargement sans risque, reprise de partie, règles testables | Validée |
+| Découpage en 4 contextes (Partie, Mots, Historique, Classement) | Monolithe `domain/` | DDD par défaut ; points demandés comme contexte distinct | Validée |
+| Classement dérivé de l'historique, points jamais stockés | Compteurs ou points persistés dans le résultat | Une seule source de vérité ; barème modifiable sans migration | Validée |
+| Validation du stockage par gardes TS manuelles | Zod, Valibot | Aucune dépendance ajoutée ; schémas peu nombreux | Validée |
+| Banque intégrée FR > 200 paires en JSON + paires perso en localStorage | API distante, saisie libre seule | Hors ligne ; personnalisation demandée | Validée |
+| Aléatoire et horloge injectés par ports | `Math.random`/`Date.now` directs | Tests déterministes (TDD) | Validée |
+| React + Vite + TypeScript strict | Vue, Svelte | Module `stack-web-vite`, outillage de test prêt | Validée |
+| `vite-plugin-pwa` (Workbox, `registerType: 'prompt'`) | Service worker manuel | Pré-cache, invite « Mettre à jour » sans recharger en pleine partie | Validée |
+| État d'interface via `useReducer` + contexte React, sans bibliothèque d'état | Redux, Zustand | La machine à états du domaine suffit ; pas de dépendance ajoutée | Validée |
+| Hébergement Netlify, build et déploiement sur `git push` | Vercel, GitHub Pages | Choix utilisateur ; HTTPS ; deploy previews ; rollback en un clic | Validée |
+
+## Conventions transverses
+
+- **Identifiant d'une paire** : ses 2 mots normalisés (trim, minuscules, sans accents, espaces
+  internes réduits), triés et joints par `|` - stable, identique pour la banque et les paires
+  perso, deux paires de même id sont des doublons.
+- **Journal** : port `Journal` (`partage/`), adaptateur console ; chaque erreur porte
+  l'opération, l'objet (sans prénom), la cause chaînée et un identifiant de corrélation = id de
+  la partie (hors partie : `app`).
+- **Validation du stockage** : gardes TypeScript écrites à la main (pas de bibliothèque de
+  schémas).
+- **Horodatages** : ISO 8601 UTC. Clés : `undercover:partieEnCours`, `undercover:joueursMemorises`,
+  `undercover:historique`, `undercover:pairesRecentes`, `undercover:pairesPerso`,
+  `undercover:preferences` (langue, thème), `undercover:corrompu:<clé>:<ISO>`.
+- **Points** : jamais stockés ; le classement et l'écran de fin les calculent depuis le résultat.
+
+## Contraintes non-fonctionnelles
+
+- **Hors ligne total** après la première visite : tout l'app shell et la banque de mots sont
+  pré-cachés ; aucune requête réseau en jeu.
+- **Confidentialité du passage de téléphone** : le mot d'un joueur n'existe dans le DOM que dans
+  l'état « révélé » de ce joueur.
+- **Robustesse** : fermeture ou rechargement à tout moment → reprise à l'état exact.
+- **Mobile d'abord** : portrait 360×640 minimum, cibles tactiles ≥ 44 px, WCAG 2.2 AA.
+- **Données personnelles** : prénoms des joueurs uniquement, jamais transmis hors de l'appareil.
+
+## Intégrations externes
+
+Aucune à l'exécution. Netlify sert les fichiers statiques (`dist/`) ; en-têtes de cache du
+service worker (`sw.js` non mis en cache) dans `netlify.toml`.
+
+## Risques et dettes connues
+
+- **Effacement du stockage** par le navigateur (stockage non persistant, iOS après inactivité) :
+  historique et classement perdus. Mitigation prévue : `navigator.storage.persist()` au premier
+  lancement ; export/import JSON reporté.
+- **Quota localStorage** (~5 Mo) : historique borné (voir décisions reportées).
+- **Mise à jour du service worker en pleine partie** : jamais appliquée automatiquement.
+
+## Décisions reportées
+
+| Sujet | Condition pour y revenir |
+|---|---|
+| Barème de points du classement (par rôle, par survie, par victoire) | `/product-spec` de la feature Classement |
+| Table de répartition des rôles selon le nombre de joueurs, réglable ou non | `/product-spec` de la feature Partie |
+| Égalité au vote, règle exacte de la devinette de Mr. White | `/product-spec` de la feature Partie |
+| Taille maximale de l'historique (proposition : 200 parties, les plus anciennes supprimées) | Spec Historique |
+| Export / import JSON de l'historique et des paires perso | Si perte de données constatée ou changement de téléphone demandé |
+| Banque de mots en anglais | Quand la langue EN de l'interface sera livrée |
+| Catégories de mots | Si la banque dépasse ~500 paires ou demande utilisateur |

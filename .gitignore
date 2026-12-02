@@ -1,0 +1,31 @@
+# Dépendances et sorties (Node / Vite)
+node_modules/
+/dist/
+/dev-dist/
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+*.tsbuildinfo
+*.local
+npm-debug.log*
+
+# Environnement
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Plateformes d'hébergement
+/.netlify/
+/.vercel/
+
+# Ferme agentique : chemin local de la ferme sur ce poste
+/.claude/.farm-source
+.claude/settings.local.json

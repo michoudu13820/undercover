@@ -1,0 +1,78 @@
+# Contexte domaine — Undercover
+
+> Glossaire et règles métier du projet. Lu par `product-owner`, `product-spec`, `architect` et
+> `story-writer` pour garder un vocabulaire cohérent entre specs, code et ADR.
+> Glossaire de départ posé par `/farm-init` ; enrichi au fil de l'eau par `/product-spec`.
+
+## Termes du domaine
+
+| Terme | Définition | Synonymes à éviter |
+|---|---|---|
+| Partie | Une session de jeu complète, de la distribution des mots à la victoire d'un camp | match, round |
+| Joueur | Personne participant à la partie, identifiée par un nom unique dans la partie | utilisateur, compte |
+| Liste de joueurs | Joueurs inscrits avant le lancement ; mémorisée localement pour la partie suivante | lobby |
+| Rôle | Camp secret d'un joueur : Civil, Undercover ou Mr. White | équipe |
+| Civil | Rôle majoritaire ; reçoit le mot des civils | citoyen |
+| Undercover | Rôle minoritaire ; reçoit un mot proche de celui des civils, sans savoir qu'il est Undercover | imposteur, espion |
+| Mr. White | Rôle sans mot ; doit bluffer, et peut deviner le mot des civils s'il est éliminé | blanc |
+| Paire de mots | Deux mots proches, non ordonnés, tirés de la banque intégrée ou des paires perso ; au lancement, l'un est tiré au hasard comme mot des Civils, l'autre devient celui des Undercover | |
+| Mot | Mot secret attribué à un joueur selon son rôle (aucun pour Mr. White) | carte |
+| Distribution | Étape où chaque joueur, à tour de rôle, révèle puis masque son mot sur le téléphone | |
+| Tour | Cycle description → vote → élimination | manche |
+| Vote | Désignation collective d'un joueur à éliminer | |
+| Élimination | Retrait du joueur désigné ; son rôle est révélé | |
+| Historique | Résultats des parties terminées (200 au plus), conservés dans le stockage local du navigateur | scores, base |
+| Infiltrés | Camp regroupant les Undercover et les Mr. White | imposteurs |
+| Répartition | Nombre d'Undercover et de Mr. White d'une partie (Civils déduits) | composition |
+| Ordre de parole | Ordre dans lequel les joueurs en vie décrivent leur mot, à partir d'un premier joueur tiré au sort | |
+| Devinette | Tentative de Mr. White éliminé de trouver le mot des Civils | |
+| Égalité | Plusieurs joueurs désignés à égalité lors du vote ; départagés par tirage au sort | ex aequo |
+| Points | Score gagné par joueur en fin de partie selon le barème (ADR 001) | |
+| Classement | Total des points par joueur, calculé sur l'historique | scoreboard |
+
+## Acteurs / rôles
+
+| Acteur | Description | Permissions clés |
+|---|---|---|
+| Groupe de joueurs | Personnes réunies autour d'un seul téléphone partagé | Toutes : aucune authentification, aucun compte |
+
+## Règles métier clés
+
+Détail : `docs/adr/001-regles-du-jeu.md` et spec `F-001`.
+
+- **RG-1** : 3 à 20 joueurs ; au moins 1 infiltré et strictement plus de Civils que d'infiltrés.
+- **RG-2** : les Civils partagent un mot, les Undercover reçoivent l'autre mot de la paire, Mr. White aucun.
+- **RG-3** : un joueur ne voit son mot qu'après avoir confirmé son identité (OUI / NON).
+- **RG-4** : chaque tour, le premier joueur à parler est tiré au sort parmi les vivants, jamais Mr. White.
+- **RG-5** : vote collectif ; égalité → tirage au sort parmi les ex aequo ; le rôle de l'éliminé est révélé.
+- **RG-6** : Mr. White éliminé qui devine le mot des Civils (sans casse, accents, espaces) gagne seul.
+- **RG-7** : Civils gagnants quand aucun infiltré n'est en vie ; Infiltrés gagnants quand il ne reste qu'1 Civil.
+- **RG-8** : points - Civils gagnants 2 chacun (éliminés compris) ; Infiltrés gagnants : Undercover 10 et Mr. White 6, survivants seulement ; perdants 0.
+- **RG-9** : aucune donnée ne quitte l'appareil (pas de back-end).
+
+## Arbitrages ouverts
+
+Valeurs métier que la spec ne fixe pas encore, même si le code en applique une (arrondi, délai,
+seuil, accès concurrent) : chacune est une « Question » à l'équipe, sans sévérité, ni défaut du
+code ni test manquant, consignée ici avec sa réponse, jamais une valeur inventée en implémentant.
+Une valeur de sécurité, mal appliquée ou contraire à la spec, à un test ou au code n'en est pas une.
+Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans `docs/CONTEXT.md`.
+
+| Question | Posée le | Réponse |
+|---|---|---|
+| Nombre minimal et maximal de joueurs ? | 2026-12-02 | 3 à 20 (ADR 001) |
+| Nombre d'Undercover et de Mr. White selon le nombre de joueurs (fixe ou réglable) ? | 2026-12-02 | Table par défaut, réglable (ADR 001) |
+| Conditions de victoire exactes de chaque camp ? | 2026-12-02 | Règle classique (ADR 001) |
+| Mr. White éliminé : devinette du mot des civils, et effet d'une bonne réponse ? | 2026-12-02 | Saisie vérifiée automatiquement ; juste → victoire seul (ADR 001) |
+| Égalité au vote : revote, aucun éliminé, tirage ? | 2026-12-02 | Tirage au sort parmi les ex aequo (ADR 001) |
+| Système de points cumulés entre parties ? | 2026-12-02 | Oui, barème classique, classement dérivé de l'historique |
+| Taille maximale de l'historique, effacement ? | 2026-12-02 | 200 parties (confirmé) |
+| Points des Infiltrés gagnant ensemble ? | 2026-12-02 | Seuls les infiltrés en vie marquent (10 / 6) |
+
+## Hors périmètre (assumé)
+
+- Jeu en réseau / multi-appareils, comptes, synchronisation, back-end.
+
+## Contraintes réglementaires / normatives
+
+- Aucune identifiée à ce jour (prénoms de joueurs stockés localement uniquement).
