@@ -1,0 +1,240 @@
+import { ChevronDown, ChevronUp, Minus, Plus, X } from 'lucide-react'
+import { useId, useReducer, useState, type FormEvent, type ReactNode } from 'react'
+import type { CleI18n } from '../../i18n/catalogues'
+import { useI18n } from '../../i18n/useI18n'
+import {
+  cleDeComparaison,
+  creerPreparation,
+  estModifiee,
+  nombreDeCivils,
+  raisonAjoutImpossible,
+  raisonLancementImpossible,
+  reduirePreparation,
+  validerNom,
+  type ConfigurationRoles,
+  type ErreurNom,
+} from '../../partie'
+import { Bouton } from '../composants/Bouton'
+import { Confirmation } from '../composants/Confirmation'
+
+interface Props {
+  /** Liste mémorisée de la dernière partie lancée (vide si absente ou illisible). */
+  nomsMemorises: readonly string[]
+  /** Appelé avec la liste quand le lancement est possible (F-001 Req-1). */
+  surLancer: (joueurs: readonly string[]) => void
+  /** « Retour » : quitter sans lancer, confirmé si la préparation a changé (F-001 Req-1). */
+  surRetour: () => void
+}
+
+/** État `Preparation` (F-001 Req-1, Req-2) : vit dans l'état d'interface, non persisté avant « Lancer ». */
+export function Preparation({ nomsMemorises, surLancer, surRetour }: Props) {
+  const { t } = useI18n()
+  const [etat, envoyer] = useReducer(reduirePreparation, nomsMemorises, creerPreparation)
+  const [initiale] = useState(() => creerPreparation(nomsMemorises))
+  const [confirmerRetour, setConfirmerRetour] = useState(false)
+  const [saisie, setSaisie] = useState('')
+  const [erreur, setErreur] = useState<ErreurNom | null>(null)
+  const id = useId()
+  const ids = {
+    champ: `${id}-champ`,
+    erreur: `${id}-erreur`,
+    raisonAjout: `${id}-raison-ajout`,
+    raisonLancement: `${id}-raison-lancement`,
+    repartition: `${id}-repartition`,
+  }
+
+  const raisonAjout = raisonAjoutImpossible(etat)
+  const raisonLancement = raisonLancementImpossible(etat)
+  const { joueurs, configuration } = etat
+
+  const ajouter = (evenement: FormEvent) => {
+    evenement.preventDefault()
+    if (raisonAjout) return
+    const resultat = validerNom(saisie, joueurs)
+    if (!resultat.ok) {
+      setErreur(resultat.erreur)
+      return
+    }
+    envoyer({ type: 'ajouter', nom: resultat.nom })
+    setSaisie('')
+    setErreur(null)
+  }
+
+  return (
+    <main className="ecran ecran--preparation">
+      <h1 className="ecran__titre">{t('preparation.titre')}</h1>
+
+      <form className="saisie-joueur" noValidate onSubmit={ajouter}>
+        <label className="champ__libelle" htmlFor={ids.champ}>
+          {t('preparation.nom.libelle')}
+        </label>
+        <div className="saisie-joueur__ligne">
+          <input
+            id={ids.champ}
+            className="champ__saisie"
+            type="text"
+            autoComplete="off"
+            value={saisie}
+            aria-invalid={erreur ? true : undefined}
+            aria-describedby={erreur ? ids.erreur : undefined}
+            onChange={(evenement) => {
+              setSaisie(evenement.target.value)
+              setErreur(null)
+            }}
+          />
+          <Bouton
+            type="submit"
+            disabled={raisonAjout !== null}
+            aria-describedby={raisonAjout ? ids.raisonAjout : undefined}
+          >
+            {t('preparation.ajouter')}
+          </Bouton>
+        </div>
+        {erreur && (
+          <p id={ids.erreur} className="champ__erreur" role="alert">
+            {t(`preparation.erreur.${erreur}`)}
+          </p>
+        )}
+        {raisonAjout && (
+          <p id={ids.raisonAjout} className="raison">
+            {t(`preparation.raison.${raisonAjout}`)}
+          </p>
+        )}
+      </form>
+
+      <ol className="joueurs" aria-label={t('preparation.liste.libelle')}>
+        {joueurs.map((nom, index) => (
+          <li key={cleDeComparaison(nom)} className="joueur">
+            <span className="joueur__nom">{nom}</span>
+            <Bouton
+              className="bouton--icone"
+              aria-label={t('preparation.monter', { nom })}
+              disabled={index === 0}
+              onClick={() => envoyer({ type: 'monter', index })}
+            >
+              <ChevronUp aria-hidden="true" size={20} />
+            </Bouton>
+            <Bouton
+              className="bouton--icone"
+              aria-label={t('preparation.descendre', { nom })}
+              disabled={index === joueurs.length - 1}
+              onClick={() => envoyer({ type: 'descendre', index })}
+            >
+              <ChevronDown aria-hidden="true" size={20} />
+            </Bouton>
+            <Bouton
+              className="bouton--icone"
+              aria-label={t('preparation.retirer', { nom })}
+              onClick={() => envoyer({ type: 'retirer', index })}
+            >
+              <X aria-hidden="true" size={20} />
+            </Bouton>
+          </li>
+        ))}
+      </ol>
+      {joueurs.length === 0 && <p className="ecran__vide">{t('preparation.liste.vide')}</p>}
+
+      {configuration && (
+        <section className="repartition" aria-labelledby={ids.repartition}>
+          <h2 id={ids.repartition} className="repartition__titre">
+            {t('preparation.repartition.titre')}
+          </h2>
+          <Role id={`${id}-civils`} libelle={t('preparation.role.civils')}>
+            <span className="role__valeur" data-testid="valeur">
+              {nombreDeCivils(joueurs.length, configuration)}
+            </span>
+          </Role>
+          <Reglage
+            id={`${id}-undercover`}
+            role="undercover"
+            libelle="preparation.role.undercover"
+            configuration={configuration}
+            surReglage={(valeur) => envoyer({ type: 'reglerUndercover', valeur })}
+          />
+          <Reglage
+            id={`${id}-mrwhite`}
+            role="mrWhite"
+            libelle="preparation.role.mrWhite"
+            configuration={configuration}
+            surReglage={(valeur) => envoyer({ type: 'reglerMrWhite', valeur })}
+          />
+        </section>
+      )}
+
+      <div className="ecran__actions">
+        <Bouton onClick={() => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())}>
+          {t('preparation.retour')}
+        </Bouton>
+        {raisonLancement && (
+          <p id={ids.raisonLancement} className="raison">
+            {t(`preparation.raison.${raisonLancement}`)}
+          </p>
+        )}
+        <Bouton
+          variante="primaire"
+          disabled={raisonLancement !== null}
+          aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
+          onClick={() => surLancer(joueurs)}
+        >
+          {t('preparation.lancer')}
+        </Bouton>
+      </div>
+
+      {confirmerRetour && (
+        <Confirmation
+          question={t('preparation.quitter.question')}
+          surOui={surRetour}
+          surNon={() => setConfirmerRetour(false)}
+        />
+      )}
+    </main>
+  )
+}
+
+function Role({ id, libelle, children }: { id: string; libelle: string; children: ReactNode }) {
+  return (
+    <div className="role" role="group" aria-labelledby={id}>
+      <span id={id} className="role__nom">
+        {libelle}
+      </span>
+      <div className="role__controle">{children}</div>
+    </div>
+  )
+}
+
+interface PropsReglage {
+  id: string
+  role: keyof ConfigurationRoles
+  libelle: CleI18n
+  configuration: ConfigurationRoles
+  surReglage: (valeur: number) => void
+}
+
+/** Compteur −/+ d'un rôle ; jamais sous 0 (F-001 Req-2), validation affichée sur « Lancer ». */
+function Reglage({ id, role, libelle, configuration, surReglage }: PropsReglage) {
+  const { t } = useI18n()
+  const nom = t(libelle)
+  const valeur = configuration[role]
+  return (
+    <Role id={id} libelle={nom}>
+      <Bouton
+        className="bouton--icone"
+        aria-label={t('preparation.repartition.moins', { role: nom })}
+        disabled={valeur === 0}
+        onClick={() => surReglage(valeur - 1)}
+      >
+        <Minus aria-hidden="true" size={20} />
+      </Bouton>
+      <span className="role__valeur" data-testid="valeur">
+        {valeur}
+      </span>
+      <Bouton
+        className="bouton--icone"
+        aria-label={t('preparation.repartition.plus', { role: nom })}
+        onClick={() => surReglage(valeur + 1)}
+      >
+        <Plus aria-hidden="true" size={20} />
+      </Bouton>
+    </Role>
+  )
+}

@@ -4,7 +4,8 @@ import type { CleI18n, Langue } from './catalogues'
 export interface ValeurI18n {
   lang: Langue
   setLang: (langue: Langue) => void
-  t: (cle: CleI18n) => string
+  /** Texte de la langue active ; `{param}` remplacé par `valeurs.param` (rendu comme texte par React). */
+  t: (cle: CleI18n, valeurs?: Readonly<Record<string, string>>) => string
 }
 
 export const ContexteI18n = createContext<ValeurI18n | null>(null)

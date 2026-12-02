@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { creerDepotJoueursMemorises } from '../historique'
 import en from '../i18n/en.json'
 import { creerStockageVersionne } from '../partage/stockage/stockageVersionne'
 import { App } from './App'
@@ -16,7 +17,11 @@ function demarrer() {
     journal,
   })
   const rendu = render(
-    <App stockage={stockage} preferencesParDefaut={{ langue: 'fr', theme: 'clair' }} />,
+    <App
+      stockage={stockage}
+      depotJoueursMemorises={creerDepotJoueursMemorises(stockage)}
+      preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
+    />,
   )
   return { ...rendu, journal }
 }

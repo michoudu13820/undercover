@@ -24,7 +24,12 @@ export function I18nProvider({ langueInitiale, surChangementLangue, children }: 
   )
 
   const valeur = useMemo(
-    () => ({ lang, setLang, t: (cle: CleI18n) => catalogues[lang][cle] }),
+    () => ({
+      lang,
+      setLang,
+      t: (cle: CleI18n, valeurs?: Readonly<Record<string, string>>) =>
+        catalogues[lang][cle].replace(/\{(\w+)\}/g, (modele, nom: string) => valeurs?.[nom] ?? modele),
+    }),
     [lang, setLang],
   )
 

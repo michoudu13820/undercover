@@ -1,0 +1,28 @@
+// Contrat public du contexte « partie » : les autres contextes et l'UI n'importent que ce fichier.
+export {
+  NB_MAX_CARACTERES_NOM,
+  cleDeComparaison,
+  normaliserNom,
+  validerNom,
+  type ErreurNom,
+  type ResultatValidationNom,
+} from './domain/nomDeJoueur'
+export {
+  MAX_JOUEURS,
+  MIN_JOUEURS,
+  nombreDeCivils,
+  repartitionParDefaut,
+  validerConfiguration,
+  type ConfigurationRoles,
+  type ErreurRepartition,
+} from './domain/repartition'
+export {
+  creerPreparation,
+  estModifiee,
+  raisonAjoutImpossible,
+  raisonLancementImpossible,
+  reduirePreparation,
+  type ActionPreparation,
+  type EtatPreparation,
+  type RaisonLancementImpossible,
+} from './domain/preparation'

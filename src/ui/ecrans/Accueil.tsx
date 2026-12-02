@@ -1,14 +1,21 @@
 import { useI18n } from '../../i18n/useI18n'
 import { Bouton } from '../composants/Bouton'
 
-/** Accueil hors partie. « Nouvelle partie » ouvrira la préparation (livrée par F-001-1). */
-export function Accueil() {
+interface Props {
+  /** Ouvre la préparation, préremplie par la liste mémorisée (F-001-1). */
+  surNouvellePartie: () => void
+}
+
+/** Accueil hors partie. */
+export function Accueil({ surNouvellePartie }: Props) {
   const { t } = useI18n()
   return (
     <main className="ecran ecran--accueil">
       <h1 className="ecran__titre">{t('accueil.titre')}</h1>
       <div className="ecran__actions">
-        <Bouton variante="primaire">{t('accueil.nouvellePartie')}</Bouton>
+        <Bouton variante="primaire" onClick={surNouvellePartie}>
+          {t('accueil.nouvellePartie')}
+        </Bouton>
       </div>
     </main>
   )

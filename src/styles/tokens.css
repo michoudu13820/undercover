@@ -17,6 +17,7 @@
   --color-danger-border: #f3b4ae;
   --color-danger-text: #8a2c22;
   --color-success-text: #1d7a3c;
+  --color-overlay: rgba(0, 0, 0, 0.4); /* voile derrière les fenêtres modales */
 
   --radius-sm: 8px;
   --radius-md: 14px;

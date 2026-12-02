@@ -54,6 +54,22 @@ describe('I18nProvider', () => {
     vi.restoreAllMocks()
   })
 
+  // req: F-001.Req-1
+  it('remplace les paramètres {nom} par leur valeur, insérée comme texte', () => {
+    function SondeParametree() {
+      const { t } = useI18n()
+      return <p>{t('preparation.monter', { nom: '<b>Zoé</b>' })}</p>
+    }
+    const { container } = render(
+      <I18nProvider langueInitiale="fr">
+        <SondeParametree />
+      </I18nProvider>,
+    )
+
+    expect(screen.getByText('Monter <b>Zoé</b>')).toBeInTheDocument()
+    expect(container.querySelector('b')).toBeNull()
+  })
+
   // source: NF-001 critère « catalogue EN traduit, pas recopié du FR »
   it('a un catalogue EN aux mêmes clés que le FR, chaque texte traduit', () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort())
@@ -64,5 +80,11 @@ describe('I18nProvider', () => {
   })
 })
 
-/** Textes identiques par nature dans les deux langues (nom propre, codes de langue). */
-const NEUTRES = new Set(['app.marque', 'topbar.langue.fr', 'topbar.langue.en'])
+/** Textes identiques par nature dans les deux langues (nom propre, codes de langue, noms de rôle). */
+const NEUTRES = new Set([
+  'app.marque',
+  'topbar.langue.fr',
+  'topbar.langue.en',
+  'preparation.role.undercover',
+  'preparation.role.mrWhite',
+])

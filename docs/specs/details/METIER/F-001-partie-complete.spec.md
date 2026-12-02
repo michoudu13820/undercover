@@ -45,6 +45,9 @@ la dernière partie lancée.
 - On peut ajouter, retirer et réordonner les joueurs (boutons Monter / Descendre accessibles) ;
   l'ordre de la liste est l'ordre de parole.
 - La liste en cours de saisie n'est pas sauvegardée avant « Lancer ».
+- « Retour » ramène à l'accueil sans lancer : directement si rien n'a changé depuis l'ouverture de
+  la préparation ; sinon après la confirmation « Quitter sans lancer ? » OUI / NON (NON ou Échap :
+  on reste sur la préparation, inchangée). La liste mémorisée n'est jamais modifiée par « Retour ».
 - Le lancement n'est possible qu'avec 3 à 20 joueurs ; sinon le bouton est désactivé et la raison
   affichée.
 - Au lancement, la liste est mémorisée (remplace la précédente).
@@ -326,6 +329,23 @@ Feature: Jouer une partie complète d'Undercover
     When son nom est affiché sur un écran quelconque
     Then le texte "<b>Zoé</b>" apparaît littéralement et aucun élément HTML n'est créé
 
+  Scenario: Quitter la préparation sans modification
+    Given la préparation vient d'être ouverte et rien n'a changé
+    When je touche "Retour"
+    Then l'accueil s'affiche sans confirmation
+
+  Scenario: Quitter la préparation après modification
+    Given j'ai ajouté "Zoé" à la liste
+    When je touche "Retour"
+    Then la question "Quitter sans lancer ?" propose OUI et NON
+    When je réponds OUI
+    Then l'accueil s'affiche et la liste mémorisée est inchangée     # [règle : préparation non persistée avant « Lancer »]
+
+  Scenario: Renoncer à quitter la préparation
+    Given j'ai ajouté "Zoé" puis touché "Retour"
+    When je réponds NON (ou appuie sur Échap)
+    Then la préparation reste affichée avec "Zoé" dans la liste
+
   # --- Répartition ---
   Scenario Outline: Répartition proposée par défaut
     Given <n> joueurs
@@ -507,8 +527,8 @@ Feature: Jouer une partie complète d'Undercover
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Normalisation et validation des noms (Req-1)
-- [ ] Table de répartition par défaut et validation du réglage (Req-2)
+- [x] Normalisation et validation des noms (Req-1) : `src/partie/domain/nomDeJoueur.test.ts::nom de joueur`, `src/partie/domain/preparation.test.ts::préparation d’une partie`, `src/ui/ecrans/Preparation.test.tsx::écran de préparation`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::dépôt de la liste de joueurs mémorisée (undercover:joueursMemorises)`
+- [x] Table de répartition par défaut et validation du réglage (Req-2) : `src/partie/domain/repartition.test.ts::répartition des rôles`, `src/partie/domain/preparation.test.ts::remet la proposition par défaut quand le nombre de joueurs change (ajout ou retrait)`
 - [ ] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3)
 - [ ] Tirage sans répétition récente (Req-3)
 - [ ] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12)

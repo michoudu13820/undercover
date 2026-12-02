@@ -152,13 +152,34 @@ Then  la proposition par défaut correspondant au nouveau nombre est remise
 - Couverture : 90 % des lignes de `src/partie/domain/`.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (cas nominal + erreur)
-- [ ] Tests passent (`/test`)
+- [x] Code implémenté et testé (cas nominal + erreur)
+- [x] Tests passent (`/test`)
 - [ ] Revue passée (`/review`)
-- [ ] Documentation mise à jour si applicable (`/docs-update`) : cases de la section Tests de la spec cochées avec le test cité
+- [x] Documentation mise à jour si applicable (`/docs-update`) : cases de la section Tests de la spec cochées avec le test cité
+
+## Notes
+- **« Lancer » (provisoire, jusqu'à F-001-2)** : valide la liste et la répartition, mémorise la liste
+  (`undercover:joueursMemorises`, remplace la précédente) puis **revient à l'accueil**. Choix le plus
+  simple : aucun texte ni état provisoire à traduire ou à persister, aucun comportement durable
+  inventé ; F-001-2 remplace ce retour par la transition `lancer` vers `Distribution` (point unique :
+  `lancer` dans `src/ui/App.tsx`). La répartition réglée n'est pas conservée : elle sera consommée
+  par F-001-2.
+- **Normalisation** : propre au contexte `partie` (`src/partie/domain/nomDeJoueur.ts`), pas
+  `normaliserMot` de `mots` : un nom garde sa casse et ses accents à l'affichage (seule la clé de
+  comparaison les retire), et `partie/domain` ne dépend pas de `mots/index.ts`, qui réexporte de
+  l'infrastructure (banque JSON, dépôt).
+- **Liste mémorisée** : garde structurelle dans `historique` (liste de textes) ; à la préparation,
+  `creerPreparation` écarte un nom non conforme (doublon, vide, > 20 caractères) et tronque à 20,
+  défense contre une valeur modifiée à la main (TM-13), sans effet sur une liste écrite par l'app.
+- **Répartition** masquée sous 3 joueurs (pas de proposition hors 3-20) ; compteurs −/+ sans
+  borne haute (le réglage invalide est expliqué sur « Lancer »), « − » désactivé à 0.
+- **Navigation** : `useState` dans `App` (2 écrans) plutôt que `useReducer` + contexte ; à faire
+  évoluer avec la machine à états (F-001-2).
 
 ## Lacunes signalées
-aucune
+aucune - la sortie sans lancer a été tranchée par l'utilisateur le 2026-12-02 (« Retour », confirmé
+par « Quitter sans lancer ? » si la préparation a changé ; spec F-001 Req-1) et implémentée :
+`src/partie/domain/preparationModifiee.test.ts`, `src/ui/ecrans/Preparation.test.tsx` (« Retour depuis la préparation »).
 
 ## Statut
-🔵 À faire
+🟢 Fait
