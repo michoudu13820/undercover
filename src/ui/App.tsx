@@ -30,6 +30,7 @@ import { Elimination } from './ecrans/Elimination'
 import { Fin } from './ecrans/Fin'
 import { Vote } from './ecrans/Vote'
 import { Preparation, type LancementRefuse } from './ecrans/Preparation'
+import { Regles } from './ecrans/Regles'
 import { ecrirePreferences, lirePreferences, type Preferences } from './preferences'
 import { remonterEnHaut } from './defilement'
 import { Topbar } from './Topbar'
@@ -57,6 +58,7 @@ interface Props {
  */
 type Ecran =
   | { nom: 'accueil' }
+  | { nom: 'regles' }
   | { nom: 'preparation'; nomsMemorises: readonly string[]; lancementRefuse?: LancementRefuse }
   | { nom: 'partie'; partie: PartieEnJeu }
   | { nom: 'fin'; resultat: ResultatDePartie; enregistrement: ResultatFin }
@@ -219,11 +221,14 @@ export function App({
             surLancer={lancer}
             surRetour={() => allerA({ nom: 'accueil' })}
           />
+        ) : ecran.nom === 'regles' ? (
+          <Regles surRetour={() => allerA({ nom: 'accueil' })} />
         ) : (
           <Accueil
             surNouvellePartie={() =>
               allerA({ nom: 'preparation', nomsMemorises: depotJoueursMemorises.lire() })
             }
+            surRegles={() => allerA({ nom: 'regles' })}
           />
         )}
       </div>

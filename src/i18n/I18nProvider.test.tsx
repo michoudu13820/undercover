@@ -92,4 +92,5 @@ const NEUTRES = new Set([
   'vote.titre',
   'fin.points',
   'discussion.carte',
+  'regles.mrWhite.titre',
 ])

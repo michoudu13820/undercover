@@ -627,3 +627,18 @@
 .tuile--eliminee {
   text-decoration: line-through;
 }
+
+/* Règles du jeu (UX-006). */
+.regles__section {
+  margin-bottom: var(--space-4);
+}
+
+.regles__titre {
+  margin: 0 0 var(--space-1);
+  font-size: 1.125rem;
+}
+
+.regles__section p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
