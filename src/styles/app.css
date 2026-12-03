@@ -256,24 +256,31 @@
 }
 
 /* Distribution : cartes face cachée à choisir (F-001 Req-4) et tuiles des joueurs (Req-13). */
+/* Lisible à bout de bras : le téléphone vient de changer de main. */
 .distribution__consigne {
   margin: 0 0 var(--space-4);
-  color: var(--color-text-secondary);
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
+/* Mobile first : un téléphone passé de main en main, des cartes grandes, 2 par rangée. */
 .cartes,
 .tuiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
   perspective: 800px;
 }
 
-.tuiles {
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+/* Écran large en paysage (l'app reste limitée à 480 px au-delà de 768 px) : 3 par rangée. */
+@media (min-width: 560px) and (max-width: 767px) {
+  .cartes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* La carte retournée prend toute la largeur pour un mot lisible. */
@@ -284,6 +291,7 @@
 .carte {
   width: 100%;
   min-height: 120px;
+  aspect-ratio: 3 / 4;
   padding: var(--space-3);
   display: flex;
   flex-direction: column;
@@ -302,19 +310,22 @@
 }
 
 .tuile {
-  min-height: 64px;
+  aspect-ratio: auto;
+  min-height: 72px;
   background: var(--color-surface);
   color: var(--color-text);
+  font-size: 1.1rem;
   font-weight: 600;
 }
 
 .carte__dos {
-  font-size: 2rem;
+  font-size: 3.5rem;
   font-weight: 700;
 }
 
 .carte--retournee {
-  min-height: 200px;
+  aspect-ratio: auto;
+  min-height: 300px;
   background: var(--color-surface);
   color: var(--color-text);
   border: 2px solid var(--color-accent);
@@ -333,13 +344,13 @@
 }
 
 .carte__mot {
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: 700;
 }
 
 .carte__aide {
   color: var(--color-text-secondary);
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 @keyframes carte-retournement {

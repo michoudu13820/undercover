@@ -226,7 +226,9 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
 **Cas limites**
 - 201e partie : la plus ancienne disparaît, la nouvelle est présente.
 - Écriture refusée (quota dépassé) : message actionnable, l'écran de fin reste affiché et le
-  résultat reste en mémoire ; nouvelle tentative possible.
+  résultat reste en mémoire ; nouvelle tentative possible, ou « Continuer sans enregistrer »
+  après confirmation (« Le résultat de cette partie sera perdu. ») : partie effacée, rien
+  d'enregistré, retour à l'accueil (décision utilisateur du 2026-12-03).
 
 ### Req-11 — Reprise et robustesse du stockage
 
@@ -263,6 +265,9 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
   WebKit.
 - **Accessibilité** : WCAG 2.2 AA, cibles tactiles ≥ 44 px, fenêtres de confirmation focalisées et
   fermables au clavier (Échap = NON).
+- **Mobile first** (téléphone passé de main en main, retour utilisateur du 2026-12-03) : à
+  360×640, cartes de distribution 2 par rangée, au moins 140 × 180 px, carte retournée d'au
+  moins 280 px de haut ; la consigne « Au tour de … » reste visible au changement de joueur.
 - **i18n** : tous les textes via les catalogues FR (EN : clés présentes, traduction ultérieure).
 
 ## Architecture

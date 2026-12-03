@@ -27,9 +27,13 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
   const parametres = { nom: courant.nom, deNom: deNom(courant.nom) }
   const nomDe = (id: string | null) => partie.joueurs.find((joueur) => joueur.id === id)?.nom ?? ''
 
-  // Au changement de joueur, le focus va à la première carte qu'il peut toucher.
+  // Au changement de joueur, le focus va à la première carte qu'il peut toucher, sans faire
+  // défiler : l'écran revient en haut pour que la consigne « Au tour de … » soit visible.
   useEffect(() => {
-    paquet.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus()
+    paquet.current
+      ?.querySelector<HTMLButtonElement>('button:enabled')
+      ?.focus({ preventScroll: true })
+    paquet.current?.closest('main')?.scrollIntoView?.({ block: 'start' })
   }, [etat.joueur])
 
   useEffect(() => {

@@ -44,6 +44,33 @@ test('rechargement pendant qu’une carte est retournée : elle revient cachée,
 })
 
 // req: F-001.Req-4
+// source: retour utilisateur du 2026-12-03 (cartes plus grosses, mobile first, téléphone partagé)
+test('sur un téléphone (360×640), les cartes sont grandes : 2 par rangée, faciles à toucher', async ({
+  page,
+}) => {
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'])
+
+  const boites = await Promise.all(
+    [1, 2, 3].map((numero) => carte(page, `Carte ${numero}`).boundingBox()),
+  )
+  const [une, deux, trois] = boites.map((boite) => boite!)
+  expect(une.width).toBeGreaterThanOrEqual(140)
+  expect(une.height).toBeGreaterThanOrEqual(180)
+  expect(deux.y).toBe(une.y)
+  expect(trois.y).toBeGreaterThan(une.y)
+
+  await carte(page, 'Carte 1').click()
+  const retournee = await page
+    .getByRole('button', { name: /Touche la carte pour la recacher/ })
+    .boundingBox()
+  expect(retournee!.height).toBeGreaterThanOrEqual(280)
+
+  // Au joueur suivant, la consigne « Au tour de … » reste visible en haut de l'écran.
+  await recacher(page)
+  await expect(page.getByText('Au tour de Bruno : choisis une carte.')).toBeInViewport()
+})
+
+// req: F-001.Req-4
 // req: F-001.Req-11
 test('reprise d’une partie après fermeture : même joueur, cartes prises grisées', async ({
   page,
