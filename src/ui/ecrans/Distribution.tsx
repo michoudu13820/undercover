@@ -3,6 +3,7 @@ import { deNom } from '../../i18n/elision'
 import { useI18n } from '../../i18n/useI18n'
 import { motDe, type ActionPartie, type EtatPartie, type Partie } from '../../partie'
 import { abregerNom } from '../abreviation'
+import { remonterEnHaut } from '../defilement'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { FaceCarte } from '../composants/FaceCarte'
 
@@ -34,7 +35,7 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
     paquet.current
       ?.querySelector<HTMLButtonElement>('button:enabled')
       ?.focus({ preventScroll: true })
-    paquet.current?.closest('main')?.scrollIntoView?.({ block: 'start' })
+    remonterEnHaut()
   }, [etat.joueur])
 
   useEffect(() => {

@@ -30,6 +30,7 @@ import { Fin } from './ecrans/Fin'
 import { Vote } from './ecrans/Vote'
 import { Preparation, type LancementRefuse } from './ecrans/Preparation'
 import { ecrirePreferences, lirePreferences, type Preferences } from './preferences'
+import { remonterEnHaut } from './defilement'
 import { Topbar } from './Topbar'
 
 /** Ports de la partie, câblés dans main.tsx. */
@@ -158,6 +159,13 @@ export function App({
     setPreferences(suivantes)
     ecrirePreferences(stockage, suivantes)
   }
+
+  // Chaque nouvel écran repart en haut (titre et consigne visibles) ; pas à chaque action d'un
+  // même écran (ex. tirage d'égalité au vote).
+  const cleEcran = ecran.nom === 'partie' ? `partie:${ecran.partie.etat.nom}` : ecran.nom
+  useEffect(() => {
+    remonterEnHaut()
+  }, [cleEcran])
 
   useEffect(() => {
     document.documentElement.dataset.theme = preferences.theme === 'sombre' ? 'dark' : 'light'

@@ -103,6 +103,28 @@ test('au vote, sur un téléphone : une carte par joueur, 3 par rangée, et « �
   expect(egalite.height).toBeGreaterThanOrEqual(une.height)
 })
 
+// req: F-001.Req-5
+// req: F-001.Req-6
+// source: retour utilisateur du 2026-12-03 (chaque écran repart en haut)
+test('chaque nouvel écran repart en haut : le titre du vote est visible après un défilement', async ({
+  page,
+}) => {
+  const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid', 'Gabin', 'Hugo', 'Inès']
+  await lancerAvec(page, noms)
+  for (const numero of noms.keys()) {
+    await carte(page, `Carte ${numero + 1}`).click()
+    await recacher(page)
+  }
+  await expect(page.getByRole('heading', { name: 'Tour de parole' })).toBeInViewport()
+
+  const passer = page.getByRole('button', { name: 'Passer au vote' })
+  await passer.scrollIntoViewIfNeeded()
+  await expect(page.getByRole('heading', { name: 'Tour de parole' })).not.toBeInViewport()
+  await passer.click()
+
+  await expect(page.getByRole('heading', { name: 'Vote' })).toBeInViewport()
+})
+
 // req: F-001.Req-4
 // req: F-001.Req-11
 test('reprise d’une partie après fermeture : même joueur, cartes prises grisées', async ({
