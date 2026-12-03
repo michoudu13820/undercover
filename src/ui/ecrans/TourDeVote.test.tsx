@@ -39,6 +39,8 @@ const ordre = () =>
 const cibles = () => screen.getByRole('list', { name: 'Désigner l’éliminé' })
 const designer = (nom: string) =>
   userEvent.click(within(cibles()).getByRole('button', { name: nom }))
+const exAequo = (nom: string) =>
+  within(screen.getByRole('group', { name: 'Joueurs ex aequo' })).getByRole('button', { name: nom })
 const passerAuVote = () => userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
 
 async function eliminer(nom: string) {
@@ -168,8 +170,24 @@ describe('vote et élimination', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
 
     expect(within(cibles()).getAllByRole('button')).toHaveLength(3)
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Joueurs ex aequo' })).not.toBeInTheDocument()
     expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+  })
+
+  // req: F-001.Req-6
+  it('égalité : une carte par joueur en vie, sélectionnée puis désélectionnée d’un toucher', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
+
+    const groupe = screen.getByRole('group', { name: 'Joueurs ex aequo' })
+    expect(within(groupe).queryByRole('checkbox')).not.toBeInTheDocument()
+    for (const nom of TROIS) expect(exAequo(nom)).toHaveAttribute('aria-pressed', 'false')
+
+    await userEvent.click(exAequo('Bruno'))
+    expect(exAequo('Bruno')).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(exAequo('Bruno'))
+    expect(exAequo('Bruno')).toHaveAttribute('aria-pressed', 'false')
   })
 
   // req: F-001.Req-6
@@ -178,7 +196,7 @@ describe('vote et élimination', () => {
     await passerAuVote()
 
     await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Alice' }))
+    await userEvent.click(exAequo('Alice'))
 
     const tirer = screen.getByRole('button', { name: 'Tirer au sort' })
     expect(tirer).toBeDisabled()
@@ -190,8 +208,8 @@ describe('vote et élimination', () => {
     await jusquAuTourDeParole(TROIS)
     await passerAuVote()
     await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Alice' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Chloé' }))
+    await userEvent.click(exAequo('Alice'))
+    await userEvent.click(exAequo('Chloé'))
 
     await userEvent.click(screen.getByRole('button', { name: 'Tirer au sort' }))
 
@@ -213,8 +231,8 @@ describe('vote et élimination', () => {
     const app = await jusquAuTourDeParole(TROIS)
     await passerAuVote()
     await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Alice' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Chloé' }))
+    await userEvent.click(exAequo('Alice'))
+    await userEvent.click(exAequo('Chloé'))
     await userEvent.click(screen.getByRole('button', { name: 'Tirer au sort' }))
 
     app.unmount()

@@ -38,13 +38,29 @@ export function Vote({ partie, tirage, surAction, surAbandon }: Props) {
 
       {egalite ? (
         <fieldset className="egalite">
-          <legend>{t('vote.egalite.legende')}</legend>
-          {vivants.map(({ id, nom }) => (
-            <label key={id} className="egalite__choix">
-              <input type="checkbox" checked={exAequo.includes(id)} onChange={() => basculer(id)} />
-              {nom}
-            </label>
-          ))}
+          <legend className="egalite__legende">{t('vote.egalite.legende')}</legend>
+          <ul className="cibles">
+            {vivants.map(({ id, nom }) => {
+              const choisi = exAequo.includes(id)
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className={`carte cible${choisi ? ' cible--choisie' : ''}`}
+                    aria-pressed={choisi}
+                    onClick={() => basculer(id)}
+                  >
+                    {choisi && (
+                      <span className="cible__coche" aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                    {nom}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
           {tirageImpossible && (
             <p id={idRaison} className="raison">
               {t('vote.egalite.raison')}

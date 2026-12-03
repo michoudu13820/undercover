@@ -101,6 +101,22 @@ test('au vote, sur un téléphone : une carte par joueur, 3 par rangée, et « �
   const egalite = (await page.getByRole('button', { name: 'Égalité' }).boundingBox())!
   expect(egalite.width).toBeGreaterThan(une.width * 2)
   expect(egalite.height).toBeGreaterThanOrEqual(une.height)
+
+  // Égalité : les ex aequo se choisissent aussi par cartes, 3 par rangée.
+  await page.getByRole('button', { name: 'Égalité' }).click()
+  const exAequo = page.getByRole('group', { name: 'Joueurs ex aequo' })
+  const [a, b, c, d] = (
+    await Promise.all(
+      ['Alice', 'Bruno', 'Chloé', 'David'].map((nom) =>
+        exAequo.getByRole('button', { name: nom }).boundingBox(),
+      ),
+    )
+  ).map((boite) => boite!)
+  expect(a.width).toBeGreaterThanOrEqual(96)
+  expect(a.height).toBeGreaterThanOrEqual(96)
+  expect(b.y).toBe(a.y)
+  expect(c.y).toBe(a.y)
+  expect(d.y).toBeGreaterThan(a.y)
 })
 
 // req: F-001.Req-5

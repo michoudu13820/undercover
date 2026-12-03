@@ -160,7 +160,7 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
 **Critères d'acceptation**
 - L'écran de vote présente une carte par joueur en vie (3 par rangée sur téléphone) ; en toucher
   une ouvre la confirmation « Éliminer <nom> ? » OUI / NON.
-- Une carte « Égalité », la plus grande de l'écran, permet de sélectionner au moins 2 joueurs ex aequo ; l'app tire l'éliminé
+- Une carte « Égalité », la plus grande de l'écran, permet de sélectionner au moins 2 joueurs ex aequo (une carte par joueur, touchée pour la cocher ou la décocher) ; l'app tire l'éliminé
   au sort parmi eux et l'annonce, puis demande la même confirmation.
 - Après « Égalité » et le tirage, NON ramène à l'écran de vote sans élimination.
 - OUI élimine le joueur et révèle son rôle à tous (Civil, Undercover ou Mr. White) ; un joueur
