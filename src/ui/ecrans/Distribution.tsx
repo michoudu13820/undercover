@@ -60,14 +60,15 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
   return (
     <main className="ecran ecran--distribution">
       <h1 className="ecran__titre">{t('distribution.titre')}</h1>
-      {!etat.retournee && (
-        <p className="distribution__consigne">
-          {t(
-            etat.carte === null ? 'distribution.consigne' : 'distribution.consigneRevoir',
-            parametres,
-          )}
-        </p>
-      )}
+      {/* Toujours rendue, même carte retournée (par-dessus) : la grille ne bouge pas. */}
+      <p className="distribution__consigne">
+        {t(
+          etat.carte === null || etat.retournee
+            ? 'distribution.consigne'
+            : 'distribution.consigneRevoir',
+          parametres,
+        )}
+      </p>
 
       <ol ref={paquet} className="cartes" aria-label={t('distribution.cartes.libelle')}>
         {partie.cartes.map((carte, index) => {

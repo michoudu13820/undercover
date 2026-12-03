@@ -119,6 +119,46 @@ test('au vote, sur un téléphone : une carte par joueur, 3 par rangée, et « �
   expect(d.y).toBeGreaterThan(a.y)
 })
 
+// req: F-001.Req-4
+// req: F-001.Req-13
+// source: retour utilisateur du 2026-12-03 (carte retournée par-dessus, sans décaler les autres)
+test('la carte retournée et la tuile revue s’affichent par-dessus, sans décaler les autres', async ({
+  page,
+}) => {
+  // Sans animation de retournement : les mesures portent sur la carte posée.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid']
+  await lancerAvec(page, noms)
+  const positions = async (libelles: string[]) =>
+    Promise.all(libelles.map((nom) => carte(page, nom).boundingBox()))
+
+  const avant = await positions(['Carte 4', 'Carte 5', 'Carte 6'])
+  await carte(page, 'Carte 1').click()
+  const face = page.getByRole('button', { name: /Touche la carte pour la recacher/ })
+  await expect(face).toBeInViewport({ ratio: 1 })
+  expect(await positions(['Carte 4', 'Carte 5', 'Carte 6'])).toEqual(avant)
+  const boiteFace = (await face.boundingBox())!
+  expect(boiteFace.width).toBeGreaterThan(300)
+  await recacher(page)
+
+  for (const numero of [2, 3, 4, 5, 6]) {
+    await carte(page, `Carte ${numero}`).click()
+    await recacher(page)
+  }
+  const tuiles = page.getByRole('list', { name: 'Joueurs' })
+  const tuile = (nom: string) => tuiles.getByRole('button', { name: nom, exact: true })
+  await tuile('David').scrollIntoViewIfNeeded()
+  const avantTuiles = await Promise.all(
+    ['Bruno', 'Chloé', 'David'].map((n) => tuile(n).boundingBox()),
+  )
+  await tuile('Alice').click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await expect(page.getByTestId('mot-revele')).toBeInViewport({ ratio: 1 })
+  expect(await Promise.all(['Bruno', 'Chloé', 'David'].map((n) => tuile(n).boundingBox()))).toEqual(
+    avantTuiles,
+  )
+})
+
 // req: F-001.Req-5
 // req: F-001.Req-6
 // source: retour utilisateur du 2026-12-03 (chaque écran repart en haut)

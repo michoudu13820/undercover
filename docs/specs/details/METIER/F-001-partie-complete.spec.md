@@ -271,7 +271,8 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
 - **Mobile first** (téléphone passé de main en main, retour utilisateur du 2026-12-03) : à
   360×640, cartes de distribution 3 par rangée (choix utilisateur), au moins 96 × 128 px, carte retournée d'au
   moins 280 px de haut ; la consigne « Au tour de … » reste visible au changement de joueur ;
-  chaque nouvel écran repart en haut (titre visible).
+  chaque nouvel écran repart en haut (titre visible) ; la carte retournée et la tuile revue
+  s'affichent en surbrillance par-dessus l'écran (voile), sans décaler les autres cartes.
 - **i18n** : tous les textes via les catalogues FR (EN : clés présentes, traduction ultérieure).
 
 ## Architecture
