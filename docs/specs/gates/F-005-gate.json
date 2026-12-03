@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-005",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "NF-002.Req-3",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/MiseAJour.test.tsx",
+          "nom": "mise à jour automatique hors partie"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

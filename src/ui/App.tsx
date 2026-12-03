@@ -4,6 +4,7 @@ import type { Langue } from '../i18n/catalogues'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { Horloge } from '../partage/horloge'
 import { CORRELATION_HORS_PARTIE } from '../partage/journal'
+import { miseAJourInerte, type MiseAJourApp } from '../partage/miseAJour'
 import type { StockageCleValeur } from '../partage/stockage/stockageVersionne'
 import {
   abandonner,
@@ -46,6 +47,8 @@ interface Props {
   depotJoueursMemorises: DepotJoueursMemorises
   dependancesPartie: DependancesPartie
   preferencesParDefaut: Preferences
+  /** Nouvelle version de l'app (service worker) ; défaut : aucune. */
+  miseAJour?: MiseAJourApp
 }
 
 /**
@@ -74,6 +77,7 @@ export function App({
   depotJoueursMemorises,
   dependancesPartie,
   preferencesParDefaut,
+  miseAJour = miseAJourInerte,
 }: Props) {
   const [preferences, setPreferences] = useState(() =>
     lirePreferences(stockage, preferencesParDefaut),
@@ -166,6 +170,17 @@ export function App({
   useEffect(() => {
     remonterEnHaut()
   }, [cleEcran])
+
+  // Nouvelle version (NF-002 Req-3, F-005) : appliquée sur l'accueil seulement - jamais en
+  // partie, ni sur la préparation (saisie en cours) ou la fin (points affichés).
+  const [versionPrete, setVersionPrete] = useState(false)
+  const appliquee = useRef(false)
+  useEffect(() => miseAJour.ecouter(() => setVersionPrete(true)), [miseAJour])
+  useEffect(() => {
+    if (!versionPrete || ecran.nom !== 'accueil' || appliquee.current) return
+    appliquee.current = true
+    miseAJour.appliquer()
+  }, [versionPrete, ecran.nom, miseAJour])
 
   useEffect(() => {
     document.documentElement.dataset.theme = preferences.theme === 'sombre' ? 'dark' : 'light'

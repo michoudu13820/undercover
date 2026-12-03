@@ -1,6 +1,6 @@
 # Spec - Mise à jour automatique de l'application installée
 
-**Statut** : À implémenter
+**Statut** : Livrée le 2026-12-03 - spec `docs/specs/details/TECHNIQUE/NF-002-pwa-hors-ligne-mise-a-jour.spec.md` (Req-3) ; appliquée sur l'accueil seulement (préparation et fin exclues : saisie ou points perdus au rechargement)
 **Priorité** : Haute
 **Dépendances** : NF-002 (service worker et pré-cache), SEC-001 (`sw.js` servi en `Cache-Control: no-cache`)
 

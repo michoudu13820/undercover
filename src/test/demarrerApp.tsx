@@ -5,6 +5,7 @@ import { creerDepotPairesRecentes, type PaireDeMots } from '../mots'
 import { creerPaire } from '../mots/domain/paireDeMots'
 import type { Aleatoire } from '../partage/aleatoire'
 import type { EntreeJournal } from '../partage/journal'
+import type { MiseAJourApp } from '../partage/miseAJour'
 import { creerStockageVersionne } from '../partage/stockage/stockageVersionne'
 import { creerDepotPartieEnCours } from '../partie'
 import { App } from '../ui/App'
@@ -19,6 +20,8 @@ export interface OptionsDemarrage {
   aleatoire?: Aleatoire
   /** Remplace le chargement des candidates (échec, chargement lent) ; prime sur `candidates`. */
   chargerCandidates?: () => Promise<readonly PaireDeMots[]>
+  /** Faux service worker (NF-002) ; défaut : aucune nouvelle version. */
+  miseAJour?: MiseAJourApp
 }
 
 /** Dépendances de l'application sur le localStorage de jsdom, comme dans main.tsx. */
@@ -56,6 +59,7 @@ export function demarrerApp(options: OptionsDemarrage = {}) {
       depotJoueursMemorises={deps.depotJoueursMemorises}
       dependancesPartie={deps.dependancesPartie}
       preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
+      miseAJour={options.miseAJour}
     />,
   )
   return { ...rendu, ...deps }

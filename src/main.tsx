@@ -1,11 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import { creerDepotHistorique, creerDepotJoueursMemorises } from './historique'
 import { chargerBanqueIntegree, creerDepotPairesRecentes } from './mots'
 import { aleatoireNavigateur } from './partage/aleatoire'
 import { horlogeSysteme } from './partage/horloge'
 import { creerJournalConsole } from './partage/journal'
+import { creerMiseAJourServiceWorker } from './partage/miseAJourServiceWorker'
 import { creerStockageVersionne } from './partage/stockage/stockageVersionne'
 import { creerDepotPartieEnCours } from './partie'
 import { App } from './ui/App'
@@ -29,6 +31,9 @@ const dependancesPartie = {
   horloge: horlogeSysteme,
 }
 
+// Service worker (NF-002) : nouvelle version appliquée par l'app, sur l'accueil seulement (F-005).
+const miseAJour = creerMiseAJourServiceWorker(registerSW)
+
 const themeSysteme = window.matchMedia?.('(prefers-color-scheme: dark)').matches
   ? 'sombre'
   : 'clair'
@@ -40,6 +45,7 @@ createRoot(document.getElementById('root')!).render(
       depotJoueursMemorises={depotJoueursMemorises}
       dependancesPartie={dependancesPartie}
       preferencesParDefaut={{ langue: 'fr', theme: themeSysteme }}
+      miseAJour={miseAJour}
     />
   </StrictMode>,
 )

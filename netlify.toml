@@ -1,0 +1,32 @@
+# Netlify : build et publication de dist/ à chaque push (AGENTS.md, « Déploiement »).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# SEC-001 (TM-16, TM-17) : aucune ressource ni requête hors de l'origine de l'app ; aucun script
+# en ligne ni eval ; pas d'intégration dans un cadre tiers.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+# SEC-001 (TM-18) : le service worker et le manifest toujours revalidés, sinon une nouvelle version
+# reste invisible (F-005).
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Fichiers du build nommés par empreinte : immuables.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

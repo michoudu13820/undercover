@@ -39,3 +39,34 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   e2e `e2e/distribution.spec.ts` (Chromium, WebKit).
 - Limites : masquage sur `visibilitychange` non vérifié sur un vrai Safari iOS ; écrans
   Historique et Classement à venir (F-003, F-004).
+
+## NF-002 - PWA installable et hors ligne (livré le 2026-12-03)
+
+- Spec : `docs/specs/details/TECHNIQUE/NF-002-pwa-hors-ligne-mise-a-jour.spec.md` ; gate
+  `docs/specs/gates/NF-002-gate.md`.
+- `vite-plugin-pwa` 2.0.0 (dépendance acceptée par l'utilisateur) : manifest (nom, plein écran,
+  portrait, icônes 192/512 dont maskable tirées de l'icône d'espion), service worker Workbox
+  pré-cachant app shell, banque de mots et icônes ; jouable hors ligne après une première visite.
+- Tests : `e2e/pwa.spec.ts` sur le build de production (`vite preview`, projet Playwright « pwa »).
+- Limites : e2e du hors ligne sur Chromium seulement ; `npm audit` : 4 alertes modérées dans les
+  dépendances de build de Workbox (`glob`, `minimatch`), non livrées au navigateur.
+
+## F-005 - Mise à jour automatique de l'app installée (livré le 2026-12-03)
+
+- Spec : NF-002 Req-3 ; gate `docs/specs/gates/F-005-gate.md`.
+- Port `MiseAJourApp` (`src/partage/miseAJour.ts`), adaptateur service worker
+  (`src/partage/miseAJourServiceWorker.ts`) : nouvelle version cherchée à l'ouverture et au retour
+  au premier plan, appliquée par `src/ui/App.tsx` sur l'accueil seulement (jamais en partie, ni sur
+  la préparation ou la fin) ; aucune réinstallation.
+- Tests : `src/ui/MiseAJour.test.tsx`, `src/partage/miseAJourServiceWorker.test.ts`.
+- Limite : remplacement d'une version installée non rejoué de bout en bout (deux builds successifs).
+
+## SEC-001 - En-têtes de sécurité et cache (livré le 2026-12-03)
+
+- `netlify.toml` : build et publication, CSP `default-src 'self'` sans `unsafe-*`, nosniff,
+  `Referrer-Policy: no-referrer`, `Permissions-Policy`, `sw.js` et manifest en `no-cache`,
+  `/assets/*` immuables ; gate `docs/specs/gates/SEC-001-gate.md`.
+- Tests : `e2e/pwa.spec.ts` (en-têtes lus dans `netlify.toml` ; partie jouée sous cette CSP,
+  aucune violation - test vu échouer avec `default-src 'none'`).
+- Limite : en-têtes réellement servis par Netlify à vérifier après le premier déploiement
+  (`scripts/smoke_post_deploiement.sh`).

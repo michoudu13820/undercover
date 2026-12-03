@@ -87,7 +87,7 @@ gérée par un état d'interface.
 | Banque intégrée FR > 200 paires en JSON + paires perso en localStorage | API distante, saisie libre seule | Hors ligne ; personnalisation demandée | Validée |
 | Aléatoire et horloge injectés par ports | `Math.random`/`Date.now` directs | Tests déterministes (TDD) | Validée |
 | React + Vite + TypeScript strict | Vue, Svelte | Module `stack-web-vite`, outillage de test prêt | Validée |
-| `vite-plugin-pwa` (Workbox, `registerType: 'prompt'`) | Service worker manuel | Pré-cache, invite « Mettre à jour » sans recharger en pleine partie | Validée |
+| `vite-plugin-pwa` (Workbox, `registerType: 'prompt'`) ; nouvelle version appliquée automatiquement, sur l'accueil seulement (port `MiseAJourApp`) | Service worker manuel ; invite « Mettre à jour » ; `autoUpdate` inconditionnel | Pré-cache ; jamais de rechargement en pleine partie, sans geste du joueur (F-005, décision utilisateur du 2026-12-03) | Validée |
 | État d'interface via `useReducer` + contexte React, sans bibliothèque d'état | Redux, Zustand | La machine à états du domaine suffit ; pas de dépendance ajoutée | Validée |
 | Hébergement Netlify, build et déploiement sur `git push` | Vercel, GitHub Pages | Choix utilisateur ; HTTPS ; deploy previews ; rollback en un clic | Validée |
 

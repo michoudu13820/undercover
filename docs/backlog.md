@@ -16,12 +16,12 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-002 | Gérer ses paires de mots perso (ajout, suppression, tirage avec la banque) | P2 | M | TODO | v1 | - |
 | F-003 | Écran Historique des parties (liste, détail d'un résultat, effacement) | P2 | M | TODO | v1 | - |
 | F-004 | Écran Classement (points cumulés par joueur, dérivés de l'historique) | P2 | S | TODO | v1 | - |
-| F-005 | Mise à jour automatique de l'app installée, sans la supprimer ni la réinstaller (appliquée hors partie) | P1 | M | TODO | v1 | - |
+| F-005 | Mise à jour automatique de l'app installée, appliquée sur l'accueil - livré, détail dans `docs/done.md` | P1 | M | Done (2026-12-03) | v1 | - |
 | F-006 | Icône d'espion : en fond léger de toutes les cartes et en icône de l'application | P2 | S | Done (2026-12-03) | v1 | - |
 
-F-005 : fiche `docs/specs/proposals/mise-a-jour-auto-pwa.md` ; dépend de NF-002 et SEC-001 ;
-remet en question la décision `registerType: 'prompt'` de `docs/ARCHITECTURE.md` (arbitrage
-`/architect` avant `/product-spec`).
+F-005 : fiche `docs/specs/proposals/mise-a-jour-auto-pwa.md` ; arbitré le 2026-12-03 (décision
+utilisateur) : `registerType: 'prompt'` conservé, nouvelle version appliquée par l'app sur
+l'accueil seulement (`docs/ARCHITECTURE.md`, spec NF-002 Req-3).
 
 F-006 : fiche `docs/specs/proposals/icone-espion.md` ; icône originale dessinée en SVG
 (`public/icone-espion.svg`, `public/apple-touch-icon-espion.png`) plutôt que l'aperçu sous trame
@@ -37,7 +37,7 @@ la stack absentes de `.claude/settings.json`.
 
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
-| NF-002 | PWA installable et hors ligne (manifest, service worker, invite « Mettre à jour » sans rechargement forcé) | P1 | M | TODO | v1 | - |
+| NF-002 | PWA installable et hors ligne (manifest, service worker) - livré, détail dans `docs/done.md` | P1 | M | Done (2026-12-03) | v1 | - |
 | NF-003 | Demander le stockage persistant (`navigator.storage.persist()`) | P3 | S | TODO | v1 | - |
 | NF-004 | Traduction EN de l'interface et banque de mots EN | P3 | L | TODO | post-v1 | - |
 | NF-005 | Export / import JSON de l'historique et des paires perso | P3 | M | TODO | post-v1 | - |
@@ -46,7 +46,7 @@ la stack absentes de `.claude/settings.json`.
 
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
-| SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` (CSP `default-src 'self'`, nosniff, Referrer-Policy, `sw.js` en no-cache) - TM-16 à TM-18 | P1 | S | TODO | v1 | - |
+| SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` - livré, détail dans `docs/done.md` | P1 | S | Done (2026-12-03) | v1 | - |
 | NF-007 | Pipeline CI (`/ci-init`) et premier déploiement Netlify (`/deploy-audit`) | P2 | S | TODO | v1 | - |
 
 Tout item livré est retiré d'ici et consigné dans `docs/done.md` — jamais laissé barré en

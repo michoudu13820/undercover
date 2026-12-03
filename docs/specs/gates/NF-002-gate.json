@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "NF-002",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "NF-002.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "e2e/pwa.spec.ts",
+          "nom": "manifest servi"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "NF-002.Req-2",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "e2e/pwa.spec.ts",
+          "nom": "après une première visite"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}
