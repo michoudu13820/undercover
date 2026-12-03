@@ -131,7 +131,7 @@ Une fois les mots distribués, chaque joueur peut revoir son mot (décision util
 2026-12-03).
 
 **Critères d'acceptation**
-- Pendant le tour de parole (pas au vote : décision utilisateur du 2026-12-03), une tuile par joueur (son nom, face cachée) est affichée.
+- Pendant le tour de parole (pas au vote : décision utilisateur du 2026-12-03), une tuile par joueur (son nom, face cachée) est affichée : ce sont les cartes numérotées de l'ordre de parole (Req-5).
 - Toucher sa tuile ouvre « Je confirme, je suis bien <nom> » OUI / NON ; OUI retourne la tuile
   (mot ou « Tu es Mr. White »), NON ou Échap ne révèle rien.
 - Toucher la tuile retournée la recache ; une seule tuile retournée à la fois.
@@ -145,8 +145,10 @@ Une fois les mots distribués, chaque joueur peut revoir son mot (décision util
 
 **Critères d'acceptation**
 - À chaque tour, l'app tire au sort le premier joueur à parler parmi les joueurs en vie, jamais
-  un Mr. White, puis affiche l'ordre de parole : la liste des joueurs en vie à partir de lui, dans
-  l'ordre de la liste, en bouclant.
+  un Mr. White, puis affiche l'ordre de parole : les joueurs en vie à partir de lui, dans
+  l'ordre de la liste, en bouclant - une carte par joueur, numéro d'ordre en grand (1, 2, 3…) et
+  prénom dessous ; les éliminés suivent, sans numéro, avec leur rôle (décision utilisateur du
+  2026-12-03). Ces cartes sont celles qui permettent de revoir son mot (Req-13).
 - Les rôles ne sont jamais affichés pendant le tour de parole.
 - Un bouton « Passer au vote » mène au vote.
 

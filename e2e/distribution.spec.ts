@@ -170,8 +170,9 @@ test('la carte retournée et la tuile revue s’affichent par-dessus, sans déca
     await carte(page, `Carte ${numero}`).click()
     await recacher(page)
   }
-  const tuiles = page.getByRole('list', { name: 'Joueurs' })
-  const tuile = (nom: string) => tuiles.getByRole('button', { name: nom, exact: true })
+  const tuiles = page.getByRole('list', { name: 'Ordre de parole' })
+  const tuile = (nom: string) =>
+    tuiles.getByRole('button', { name: new RegExp(`^\\d+\\. ${nom}$`) })
   await tuile('David').scrollIntoViewIfNeeded()
   const avantTuiles = await Promise.all(
     ['Bruno', 'Chloé', 'David'].map((n) => tuile(n).boundingBox()),
@@ -187,6 +188,7 @@ test('la carte retournée et la tuile revue s’affichent par-dessus, sans déca
 // req: F-001.Req-5
 // req: F-001.Req-6
 // source: retour utilisateur du 2026-12-03 (chaque écran repart en haut)
+// (le tour de parole présente une carte par joueur : numéro en grand, prénom en dessous)
 test('chaque nouvel écran repart en haut : le titre du vote est visible après un défilement', async ({
   page,
 }) => {
@@ -197,6 +199,19 @@ test('chaque nouvel écran repart en haut : le titre du vote est visible après 
     await recacher(page)
   }
   await expect(page.getByRole('heading', { name: 'Tour de parole' })).toBeInViewport()
+  // Cartes du tour de parole : 3 par rangée, numéro en grand au-dessus du prénom.
+  const parole = page.getByRole('list', { name: 'Ordre de parole' })
+  const [p1, p2, p3, p4] = (
+    await Promise.all(
+      [1, 2, 3, 4].map((n) =>
+        parole.getByRole('button', { name: new RegExp(`^${n}\\. `) }).boundingBox(),
+      ),
+    )
+  ).map((boite) => boite!)
+  expect(p1.width).toBeGreaterThanOrEqual(96)
+  expect(p2.y).toBe(p1.y)
+  expect(p3.y).toBe(p1.y)
+  expect(p4.y).toBeGreaterThan(p1.y)
 
   const passer = page.getByRole('button', { name: 'Passer au vote' })
   await passer.scrollIntoViewIfNeeded()

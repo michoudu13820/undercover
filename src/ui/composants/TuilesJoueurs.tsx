@@ -1,19 +1,23 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { useI18n } from '../../i18n/useI18n'
-import { motDe, roleDe, type Partie } from '../../partie'
+import { motDe, ordreDeParole, roleDe, type Partie } from '../../partie'
 import { Confirmation } from './Confirmation'
 import { FaceCarte } from './FaceCarte'
 
 interface Props {
   partie: Partie
+  /** Index du premier à parler (tiré au début du tour). */
+  premier: number
 }
 
 /**
- * Tuiles des joueurs pendant la partie (F-001 Req-13) : chacun revoit son mot après
- * « Je confirme, je suis bien <nom> ». La tuile retournée n'existe que dans l'interface (jamais
- * enregistrée) et se recache si la page passe en arrière-plan.
+ * Cartes du tour de parole (F-001 Req-5, Req-13 ; choix utilisateur du 2026-12-03) : une carte par
+ * joueur en vie dans l'ordre de parole - numéro en grand, prénom dessous -, puis les éliminés
+ * (sans numéro, rôle révélé). Toucher sa carte puis « Je confirme, je suis bien <nom> » montre son
+ * mot, par-dessus l'écran ; la carte retournée n'existe que dans l'interface (jamais enregistrée)
+ * et se recache si la page passe en arrière-plan.
  */
-export function TuilesJoueurs({ partie }: Props) {
+export function TuilesJoueurs({ partie, premier }: Props) {
   const { t } = useI18n()
   const [aConfirmer, setAConfirmer] = useState<string | null>(null)
   const [retournee, setRetournee] = useState<string | null>(null)
@@ -35,12 +39,16 @@ export function TuilesJoueurs({ partie }: Props) {
     }
   }
 
+  const ordre = ordreDeParole(partie, premier)
+  const elimines = partie.joueurs.flatMap((joueur, i) => (joueur.elimine ? [i] : []))
   const nomAConfirmer = partie.joueurs.find(({ id }) => id === aConfirmer)?.nom
 
   return (
     <>
-      <ol className="tuiles" aria-label={t('tuiles.libelle')}>
-        {partie.joueurs.map(({ id, nom, elimine }) => {
+      <ol className="tuiles" aria-label={t('discussion.ordre')}>
+        {[...ordre, ...elimines].map((indice, rang) => {
+          const { id, nom, elimine } = partie.joueurs[indice]
+          const numero = elimine ? null : String(rang + 1)
           const visible = retournee === id
           const role = roleDe(partie, id)
           return (
@@ -49,8 +57,16 @@ export function TuilesJoueurs({ partie }: Props) {
                 type="button"
                 className={`carte tuile${visible ? ' carte--retournee' : ''}${elimine ? ' tuile--eliminee' : ''}`}
                 disabled={elimine || (retournee !== null && !visible)}
+                aria-label={
+                  numero !== null && !visible ? t('discussion.carte', { numero, nom }) : undefined
+                }
                 onClick={(evenement) => toucher(id, evenement)}
               >
+                {numero !== null && !visible && (
+                  <span className="tuile__numero" aria-hidden="true">
+                    {numero}
+                  </span>
+                )}
                 <span className="tuile__nom">{nom}</span>
                 {/* Éliminé : rôle révélé à tous (Req-6), sans confirmation (Req-13). */}
                 {elimine && role && <span className="carte__aide">{t(`role.${role}`)}</span>}

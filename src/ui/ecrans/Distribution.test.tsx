@@ -286,10 +286,12 @@ describe('lancement et distribution des mots', () => {
 })
 
 describe('revoir son mot pendant la partie', () => {
-  // 3 joueurs : Alice carte 1 (Civile), Bruno carte 2 (Civil), Chloé carte 3 (Undercover).
+  // 3 joueurs : Alice carte 1 (Civile), Bruno carte 2 (Civil), Chloé carte 3 (Undercover) ;
+  // ordre de parole : Chloé (1), Alice (2), Bruno (3).
   const TROIS = ['Alice', 'Bruno', 'Chloé']
+  const parole = () => screen.getByRole('list', { name: 'Ordre de parole' })
   const tuile = (nom: string) =>
-    within(screen.getByRole('list', { name: 'Joueurs' })).getByRole('button', { name: nom })
+    within(parole()).getByRole('button', { name: new RegExp(`^\\d+\\. ${nom}$`) })
 
   async function jusquAuTourDeParole() {
     const app = await lancer(TROIS)
@@ -298,14 +300,14 @@ describe('revoir son mot pendant la partie', () => {
   }
 
   // req: F-001.Req-13
-  it('affiche une tuile cachée par joueur ; la sienne se retourne après « Je confirme, je suis bien Alice »', async () => {
+  it('sa carte du tour de parole se retourne après « Je confirme, je suis bien Alice »', async () => {
     await jusquAuTourDeParole()
 
     expect(
-      within(screen.getByRole('list', { name: 'Joueurs' }))
+      within(parole())
         .getAllByRole('button')
-        .map((bouton) => bouton.textContent),
-    ).toEqual(TROIS)
+        .map((bouton) => bouton.getAttribute('aria-label')),
+    ).toEqual(['1. Chloé', '2. Alice', '3. Bruno'])
     await userEvent.click(tuile('Alice'))
     const fenetre = screen.getByRole('alertdialog', { name: 'Je confirme, je suis bien Alice' })
     expect(within(fenetre).getByRole('button', { name: 'Non' })).toHaveFocus()

@@ -265,19 +265,15 @@
 }
 
 /* Mobile first : un téléphone passé de main en main ; cartes 3 par rangée (choix utilisateur),
-   tuiles des joueurs 2 par rangée pour des noms lisibles. */
+   à la distribution comme au tour de parole. */
 .cartes,
 .tuiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.cartes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
 /* Carte retournée (distribution) ou tuile revue : en surbrillance par-dessus l'écran, sur un voile ;
@@ -331,13 +327,24 @@
   opacity: calc(var(--opacity-filigrane) / 2);
 }
 
+/* Carte du tour de parole : numéro d'ordre en grand, prénom dessous. */
 .tuile {
-  aspect-ratio: auto;
-  min-height: 72px;
+  gap: var(--space-1);
+  padding: var(--space-2);
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: 1.1rem;
-  font-weight: 600;
+  border: 2px solid var(--color-accent);
+  font-weight: 700;
+}
+
+.tuile__numero {
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.tuile__nom {
+  font-size: 1rem;
 }
 
 .carte__dos {
@@ -435,7 +442,6 @@
   font-weight: 700;
 }
 
-.ordre-parole,
 .fin__joueurs {
   list-style: none;
   margin: 0 0 var(--space-5);
@@ -445,11 +451,6 @@
   gap: var(--space-2);
 }
 
-.ordre-parole {
-  counter-reset: ordre;
-}
-
-.ordre-parole__joueur,
 .fin__joueur {
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
@@ -458,18 +459,8 @@
   overflow-wrap: anywhere;
 }
 
-.ordre-parole__joueur::before {
-  counter-increment: ordre;
-  content: counter(ordre) '. ';
-  color: var(--color-text-secondary);
-}
-
 .fin__joueur--elimine {
   color: var(--color-text-secondary);
-}
-
-.revoir {
-  margin-top: var(--space-5);
 }
 
 /* Égalité : les ex aequo se choisissent par cartes ; non choisie = claire, choisie = pleine. */

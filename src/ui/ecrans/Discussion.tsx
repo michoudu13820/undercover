@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n/useI18n'
-import { ordreDeParole, type ActionPartie, type Partie } from '../../partie'
+import type { ActionPartie, Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { TuilesJoueurs } from '../composants/TuilesJoueurs'
@@ -13,8 +13,8 @@ interface Props {
 }
 
 /**
- * État `Discussion` (F-001 Req-5) : ordre de parole depuis le premier tiré, sans aucun rôle ;
- * chacun peut revoir son mot (Req-13) ; « Passer au vote » mène au vote.
+ * État `Discussion` (F-001 Req-5) : une carte par joueur dans l'ordre de parole depuis le premier
+ * tiré, sans aucun rôle ; toucher sa carte permet de revoir son mot (Req-13) ; « Passer au vote ».
  */
 export function Discussion({ partie, premier, surAction, surAbandon }: Props) {
   const { t } = useI18n()
@@ -22,17 +22,8 @@ export function Discussion({ partie, premier, surAction, surAbandon }: Props) {
     <main className="ecran ecran--discussion">
       <h1 className="ecran__titre">{t('discussion.titre')}</h1>
       <p className="ecran__surtitre">{t('discussion.tour', { numero: String(partie.tour) })}</p>
-      <ol className="ordre-parole" aria-label={t('discussion.ordre')}>
-        {ordreDeParole(partie, premier).map((i) => (
-          <li key={partie.joueurs[i].id} className="ordre-parole__joueur">
-            {partie.joueurs[i].nom}
-          </li>
-        ))}
-      </ol>
-      <section className="revoir" aria-label={t('vote.revoir')}>
-        <p className="distribution__consigne">{t('discussion.revoir')}</p>
-        <TuilesJoueurs partie={partie} />
-      </section>
+      <p className="distribution__consigne">{t('discussion.revoir')}</p>
+      <TuilesJoueurs partie={partie} premier={premier} />
       <div className="ecran__actions">
         <Bouton
           variante="primaire"

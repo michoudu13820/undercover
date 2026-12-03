@@ -32,10 +32,12 @@ async function jusquAuTourDeParole(noms: string[]) {
 
 const oui = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' })
 const non = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' })
+/** Cartes numérotées du tour de parole, dans l'ordre : « 1. Chloé », « 2. Alice »… */
+const paquetParole = () => screen.getByRole('list', { name: 'Ordre de parole' })
 const ordre = () =>
-  within(screen.getByRole('list', { name: 'Ordre de parole' }))
-    .getAllByRole('listitem')
-    .map((item) => item.textContent)
+  within(paquetParole())
+    .getAllByRole('button', { name: /^\d+\. / })
+    .map((carte) => carte.getAttribute('aria-label'))
 const cibles = () => screen.getByRole('list', { name: 'Désigner l’éliminé' })
 const designer = (nom: string) =>
   userEvent.click(within(cibles()).getByRole('button', { name: nom }))
@@ -51,14 +53,16 @@ async function eliminer(nom: string) {
 describe('tour de parole', () => {
   // req: F-001.Req-5
   // req: F-001.Req-13
-  it('affiche le tour, l’ordre de parole depuis le premier tiré, aucun rôle, et les tuiles', async () => {
+  it('affiche le tour et une carte par joueur dans l’ordre de parole (numéro, prénom), sans aucun rôle', async () => {
     await jusquAuTourDeParole(TROIS)
 
     expect(screen.getByRole('heading', { name: 'Tour de parole' })).toBeInTheDocument()
     expect(screen.getByText('Tour 1')).toBeInTheDocument()
-    expect(ordre()).toEqual(['Chloé', 'Alice', 'Bruno'])
+    expect(ordre()).toEqual(['1. Chloé', '2. Alice', '3. Bruno'])
     expect(within(screen.getByRole('main')).queryByText(/Civil|Undercover|Mr\. White/)).toBeNull()
-    expect(screen.getByRole('list', { name: 'Joueurs' })).toBeInTheDocument()
+    const premiere = within(paquetParole()).getAllByRole('button')[0]
+    expect(premiere).toHaveTextContent(/^1Chloé$/)
+    expect(screen.queryByRole('list', { name: 'Joueurs' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Abandonner' })).toBeInTheDocument()
   })
 
@@ -151,10 +155,10 @@ describe('vote et élimination', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 
     expect(screen.getByText('Tour 2')).toBeInTheDocument()
-    expect(ordre()).not.toContain('Alice')
-    const tuileAlice = within(screen.getByRole('list', { name: 'Joueurs' })).getByRole('button', {
-      name: /Alice/,
-    })
+    expect(ordre()).toEqual(['1. David', '2. Emma', '3. Bruno', '4. Chloé'])
+    // L'éliminée vient en dernier, sans numéro, avec son rôle.
+    const tuileAlice = within(paquetParole()).getAllByRole('button').at(-1)!
+    expect(tuileAlice).toHaveTextContent(/^Alice/)
     expect(tuileAlice).toBeDisabled()
     expect(tuileAlice).toHaveTextContent('Civil')
     await passerAuVote()
