@@ -1,6 +1,6 @@
 import { tirerPaire, type DependancesTirage, type DepotPairesRecentes } from '../../mots'
 import type { Aleatoire } from '../../partage/aleatoire'
-import { attribuerMots, attribuerRoles } from '../domain/attribution'
+import { attribuerMots, creerJoueurs, melangerCartes } from '../domain/attribution'
 import { nouvellePartie, type Partie } from '../domain/partie'
 import type { ConfigurationRoles } from '../domain/repartition'
 import type { DepotPartieEnCours } from '../infrastructure/depotPartieEnCours'
@@ -23,7 +23,7 @@ function identifiantDePartie(aleatoire: Aleatoire): string {
 
 /**
  * Cas d'usage « lancer » (F-001 Req-2, Req-3, Req-11) : tire la paire (comptée comme jouée dès
- * maintenant), attribue rôles et mots, enregistre la partie puis la rend. La liste et la
+ * maintenant), mélange les cartes (aucun rôle attribué : chaque joueur choisira la sienne), enregistre la partie puis la rend. La liste et la
  * répartition ont été validées par la préparation.
  */
 export async function creerPartie(
@@ -34,9 +34,9 @@ export async function creerPartie(
   const resultat = await tirerPaire({ ...tirage, pairesRecentes, aleatoire })
   if (!resultat.ok) return { ok: false, raison: 'aucunePaire' }
   pairesRecentes.ajouter(resultat.paire.id)
-  const joueurs = attribuerRoles(noms, configuration, aleatoire)
+  const cartes = melangerCartes(noms.length, configuration, aleatoire)
   const mots = attribuerMots(resultat.paire.mots, aleatoire)
-  const partie = nouvellePartie(identifiantDePartie(aleatoire), joueurs, mots)
+  const partie = nouvellePartie(identifiantDePartie(aleatoire), creerJoueurs(noms), cartes, mots)
   // Un échec d'écriture est journalisé par le stockage ; la partie continue en mémoire.
   depot.enregistrer(partie)
   return { ok: true, partie }

@@ -166,15 +166,8 @@ function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
   const { etat } = partie
   if (etat.nom === 'distribution') {
     return (
-      <Distribution
-        joueurs={partie.joueurs}
-        paire={partie.paire}
-        joueur={etat.joueur}
-        revele={etat.revele}
-        surAction={surAction}
-        surAbandon={surAbandon}
-      />
+      <Distribution partie={partie} etat={etat} surAction={surAction} surAbandon={surAbandon} />
     )
   }
-  return <Discussion surAbandon={surAbandon} />
+  return <Discussion partie={partie} surAbandon={surAbandon} />
 }

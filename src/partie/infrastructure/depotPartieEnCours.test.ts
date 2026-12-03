@@ -19,9 +19,14 @@ function creer() {
 const PARTIE: Partie = nouvellePartie(
   'p1',
   [
-    { id: 'j1', nom: 'Alice', role: 'civil', elimine: false },
-    { id: 'j2', nom: 'Bruno', role: 'mrWhite', elimine: false },
-    { id: 'j3', nom: 'Chloé', role: 'undercover', elimine: false },
+    { id: 'j1', nom: 'Alice', elimine: false },
+    { id: 'j2', nom: 'Bruno', elimine: false },
+    { id: 'j3', nom: 'Chloé', elimine: false },
+  ],
+  [
+    { role: 'civil', joueurId: 'j1' },
+    { role: 'mrWhite', joueurId: null },
+    { role: 'undercover', joueurId: null },
   ],
   { motCivils: 'chat', motUndercover: 'tigre' },
 )
@@ -66,20 +71,30 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
     ['sans identifiant', { ...PARTIE, id: 3 }],
     ['sans paire', { ...PARTIE, paire: undefined }],
     ['avec un mot non textuel', { ...PARTIE, paire: { motCivils: 'chat', motUndercover: 1 } }],
-    ['avec un rôle inconnu', { ...PARTIE, joueurs: [{ ...PARTIE.joueurs[0], role: 'espion' }] }],
+    ['sans cartes', { ...PARTIE, cartes: undefined }],
+    ['avec un rôle inconnu', { ...PARTIE, cartes: [{ role: 'espion', joueurId: null }] }],
+    [
+      'avec un propriétaire de carte invalide',
+      { ...PARTIE, cartes: [{ role: 'civil', joueurId: 1 }] },
+    ],
+    ['avec moins de cartes que de joueurs', { ...PARTIE, cartes: PARTIE.cartes.slice(1) }],
     ['avec un joueur sans nom', { ...PARTIE, joueurs: [{ ...PARTIE.joueurs[0], nom: null }] }],
     ['avec un état inconnu', { ...PARTIE, etat: { nom: 'pause' } }],
     [
       'avec un joueur courant hors liste',
-      { ...PARTIE, etat: { nom: 'distribution', joueur: 3, revele: false } },
+      { ...PARTIE, etat: { nom: 'distribution', joueur: 3, carte: null, retournee: false } },
     ],
     [
       'avec un joueur courant non entier',
-      { ...PARTIE, etat: { nom: 'distribution', joueur: 0.5, revele: false } },
+      { ...PARTIE, etat: { nom: 'distribution', joueur: 0.5, carte: null, retournee: false } },
     ],
     [
-      'avec revele non booléen',
-      { ...PARTIE, etat: { nom: 'distribution', joueur: 0, revele: 'oui' } },
+      'avec retournee non booléen',
+      { ...PARTIE, etat: { nom: 'distribution', joueur: 0, carte: 0, retournee: 'oui' } },
+    ],
+    [
+      'avec une carte courante hors du paquet',
+      { ...PARTIE, etat: { nom: 'distribution', joueur: 0, carte: 3, retournee: true } },
     ],
     ['avec un tour invalide', { ...PARTIE, tour: 0 }],
     ['avec des éliminations invalides', { ...PARTIE, eliminations: [{ tour: 1 }] }],
@@ -94,6 +109,17 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
     expect(journal.erreur).toHaveBeenCalledWith(
       expect.objectContaining({ operation: 'stockage.lire', objet: 'partieEnCours' }),
     )
+  })
+
+  // req: F-001.Req-11
+  it('accepte une carte retournée et une partie aux éliminations valides', () => {
+    const { depot } = creer()
+    const retournee: Partie = {
+      ...PARTIE,
+      etat: { nom: 'distribution', joueur: 0, carte: 0, retournee: true },
+    }
+    depot.enregistrer(retournee)
+    expect(depot.lire()).toEqual(retournee)
   })
 
   // req: F-001.Req-11

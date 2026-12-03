@@ -6,9 +6,14 @@ import { abandonner, appliquerAction, reprendrePartie } from './actionsPartie'
 const PARTIE = nouvellePartie(
   'p-42',
   [
-    { id: 'j1', nom: 'Alice', role: 'civil', elimine: false },
-    { id: 'j2', nom: 'Bruno', role: 'mrWhite', elimine: false },
-    { id: 'j3', nom: 'Chloé', role: 'undercover', elimine: false },
+    { id: 'j1', nom: 'Alice', elimine: false },
+    { id: 'j2', nom: 'Bruno', elimine: false },
+    { id: 'j3', nom: 'Chloé', elimine: false },
+  ],
+  [
+    { role: 'civil', joueurId: null },
+    { role: 'mrWhite', joueurId: null },
+    { role: 'undercover', joueurId: null },
   ],
   { motCivils: 'chat', motUndercover: 'tigre' },
 )
@@ -37,14 +42,14 @@ describe('actions sur la partie en cours', () => {
 
     const suivante = appliquerAction(
       PARTIE,
-      { type: 'reveler', joueur: 0 },
+      { type: 'choisirCarte', carte: 0 },
       {
         depot,
         journal: journal(),
       },
     )
 
-    expect(suivante.etat).toEqual({ nom: 'distribution', joueur: 0, revele: true })
+    expect(suivante.etat).toEqual({ nom: 'distribution', joueur: 0, carte: 0, retournee: true })
     expect(depot.enregistrer).toHaveBeenCalledWith(suivante)
   })
 
@@ -55,7 +60,7 @@ describe('actions sur la partie en cours', () => {
 
     const resultat = appliquerAction(
       PARTIE,
-      { type: 'reveler', joueur: 2 },
+      { type: 'recacher' },
       {
         depot,
         journal: trace,
@@ -68,23 +73,26 @@ describe('actions sur la partie en cours', () => {
     const [entree] = trace.erreur.mock.calls[0]
     expect(entree).toMatchObject({
       operation: 'partie.transition',
-      objet: 'reveler',
+      objet: 'recacher',
       correlation: 'p-42',
     })
     expect(entree.cause).toBeInstanceOf(Error)
-    expect(String((entree.cause as Error).message)).toContain('pasSonTour')
+    expect(String((entree.cause as Error).message)).toContain('etatIncompatible')
     // Aucune donnée personnelle ni mot dans la trace.
     expect(JSON.stringify(entree) + (entree.cause as Error).message).not.toMatch(/Alice|chat|tigre/)
   })
 
   // req: F-001.Req-11
   it('reprend la partie enregistrée, carte masquée, et enregistre ce masquage', () => {
-    const revelee: Partie = { ...PARTIE, etat: { nom: 'distribution', joueur: 1, revele: true } }
+    const revelee: Partie = {
+      ...PARTIE,
+      etat: { nom: 'distribution', joueur: 1, carte: 2, retournee: true },
+    }
     const depot = depotEnMemoire(revelee)
 
     const reprise = reprendrePartie(depot)
 
-    expect(reprise?.etat).toEqual({ nom: 'distribution', joueur: 1, revele: false })
+    expect(reprise?.etat).toEqual({ nom: 'distribution', joueur: 1, carte: 2, retournee: false })
     expect(depot.enregistrer).toHaveBeenCalledWith(reprise)
   })
 

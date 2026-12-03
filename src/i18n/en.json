@@ -39,13 +39,17 @@
   "partie.abandonner": "Quit game",
   "partie.abandonner.question": "Quit this game?",
   "distribution.titre": "Word reveal",
-  "distribution.consigne": "Hand the phone to {nom}, then tap their card.",
-  "distribution.cartes.libelle": "Players",
-  "distribution.confirmation": "I confirm I am {nom}",
-  "distribution.tonMot": "Your word, {nom}:",
+  "distribution.consigne": "{nom}'s turn: pick a card.",
+  "distribution.cartes.libelle": "Cards",
   "distribution.mrWhite": "You are Mr. White",
   "distribution.mrWhite.aide": "You have no word: listen to the others and blend in.",
-  "distribution.masquer": "Got it, hide",
   "discussion.titre": "Speaking round",
-  "discussion.aVenir": "All words have been revealed. The speaking round is coming in a future version."
+  "discussion.aVenir": "All words have been revealed. The speaking round is coming in a future version.",
+  "distribution.consigneRevoir": "{nom}'s turn: tap your card to see it again.",
+  "distribution.carte": "Card {numero}",
+  "distribution.carte.prise": "Card {numero}, taken",
+  "carte.recacher": "Tap the card to hide it",
+  "tuiles.libelle": "Players",
+  "tuiles.confirmation": "I confirm I am {nom}",
+  "discussion.revoir": "Need to see your word again? Tap your tile."
 }

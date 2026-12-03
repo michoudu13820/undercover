@@ -33,7 +33,7 @@ function dependances(surcharge: Partial<DependancesCreation> = {}) {
 describe('créer une partie (lancement)', () => {
   // req: F-001.Req-2
   // req: F-001.Req-3
-  it('tire la paire, attribue rôles et mots, et commence la distribution', async () => {
+  it('tire la paire, mélange les cartes sans attribuer de rôle, et commence la distribution', async () => {
     const { deps } = dependances()
 
     const resultat = await creerPartie(NOMS, CONFIGURATION, deps)
@@ -41,14 +41,15 @@ describe('créer une partie (lancement)', () => {
     if (!resultat.ok) throw new Error('lancement refusé')
     const { partie } = resultat
     expect(partie.paire).toEqual({ motCivils: 'tigre', motUndercover: 'chat' })
-    expect(partie.joueurs.map(({ nom, role }) => [nom, role])).toEqual([
-      ['Alice', 'civil'],
-      ['Bruno', 'civil'],
-      ['Chloé', 'civil'],
-      ['David', 'undercover'],
-      ['Emma', 'mrWhite'],
+    expect(partie.joueurs.map(({ nom }) => nom)).toEqual(NOMS)
+    expect(partie.cartes).toEqual([
+      { role: 'civil', joueurId: null },
+      { role: 'civil', joueurId: null },
+      { role: 'civil', joueurId: null },
+      { role: 'undercover', joueurId: null },
+      { role: 'mrWhite', joueurId: null },
     ])
-    expect(partie.etat).toEqual({ nom: 'distribution', joueur: 0, revele: false })
+    expect(partie.etat).toEqual({ nom: 'distribution', joueur: 0, carte: null, retournee: false })
     expect(partie.id).toMatch(/^p-[0-9a-z]+$/)
   })
 

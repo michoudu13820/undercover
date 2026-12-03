@@ -1,15 +1,28 @@
 import { describe, expect, it } from 'vitest'
+import type { Carte } from './attribution'
 import type { Joueur } from './joueur'
-import { aLaReprise, nouvellePartie, transition, type ActionPartie, type Partie } from './partie'
+import {
+  aLaReprise,
+  nouvellePartie,
+  roleDe,
+  transition,
+  type ActionPartie,
+  type Partie,
+} from './partie'
 
 const JOUEURS: Joueur[] = [
-  { id: 'j1', nom: 'Alice', role: 'civil', elimine: false },
-  { id: 'j2', nom: 'Bruno', role: 'mrWhite', elimine: false },
-  { id: 'j3', nom: 'Chloé', role: 'undercover', elimine: false },
+  { id: 'j1', nom: 'Alice', elimine: false },
+  { id: 'j2', nom: 'Bruno', elimine: false },
+  { id: 'j3', nom: 'Chloé', elimine: false },
+]
+const CARTES: Carte[] = [
+  { role: 'undercover', joueurId: null },
+  { role: 'civil', joueurId: null },
+  { role: 'mrWhite', joueurId: null },
 ]
 const MOTS = { motCivils: 'chat', motUndercover: 'tigre' }
 
-const partie = () => nouvellePartie('p1', JOUEURS, MOTS)
+const partie = () => nouvellePartie('p1', JOUEURS, CARTES, MOTS)
 
 /** Applique une suite d'actions valides ; échoue sur la première refusée. */
 function jouer(depart: Partie, ...actions: ActionPartie[]): Partie {
@@ -20,105 +33,96 @@ function jouer(depart: Partie, ...actions: ActionPartie[]): Partie {
   }, depart)
 }
 
+const choisir = (carte: number): ActionPartie => ({ type: 'choisirCarte', carte })
+const recacher: ActionPartie = { type: 'recacher' }
+
 describe('machine à états de la partie', () => {
   // req: F-001.Req-4
-  it('commence la distribution au premier joueur de la liste, carte masquée, au tour 1', () => {
+  it('commence la distribution au premier joueur de la liste, aucune carte choisie, au tour 1', () => {
     expect(partie()).toEqual({
       id: 'p1',
       joueurs: JOUEURS,
+      cartes: CARTES,
       paire: MOTS,
-      etat: { nom: 'distribution', joueur: 0, revele: false },
+      etat: { nom: 'distribution', joueur: 0, carte: null, retournee: false },
       tour: 1,
       eliminations: [],
     })
   })
 
   // req: F-001.Req-4
-  it('révèle la carte du joueur dont c’est le tour', () => {
-    expect(jouer(partie(), { type: 'reveler', joueur: 0 }).etat).toEqual({
-      nom: 'distribution',
-      joueur: 0,
-      revele: true,
-    })
+  it('le joueur dont c’est le tour choisit une carte libre : elle est retournée et devient la sienne', () => {
+    const suivante = jouer(partie(), choisir(2))
+
+    expect(suivante.etat).toEqual({ nom: 'distribution', joueur: 0, carte: 2, retournee: true })
+    expect(suivante.cartes[2]).toEqual({ role: 'mrWhite', joueurId: 'j1' })
+    expect(roleDe(suivante, 'j1')).toBe('mrWhite')
+    expect(roleDe(suivante, 'j2')).toBeNull()
   })
 
   // req: F-001.Req-4
-  it('refuse de révéler la carte d’un autre joueur', () => {
-    expect(transition(partie(), { type: 'reveler', joueur: 1 })).toEqual({
-      ok: false,
-      raison: 'pasSonTour',
-    })
+  it('recacher la carte passe au joueur suivant, qui ne peut prendre qu’une carte libre', () => {
+    const suivante = jouer(partie(), choisir(2), recacher)
+
+    expect(suivante.etat).toEqual({ nom: 'distribution', joueur: 1, carte: null, retournee: false })
+    expect(transition(suivante, choisir(2))).toEqual({ ok: false, raison: 'carteIndisponible' })
+    expect(roleDe(jouer(suivante, choisir(0)), 'j2')).toBe('undercover')
   })
 
   // req: F-001.Req-4
-  it('refuse une seconde révélation (double tap sur OUI) sans sauter de joueur', () => {
-    const revelee = jouer(partie(), { type: 'reveler', joueur: 0 })
-
-    expect(transition(revelee, { type: 'reveler', joueur: 0 })).toEqual({
-      ok: false,
-      raison: 'etatIncompatible',
-    })
+  it('refuse une carte inexistante', () => {
+    expect(transition(partie(), choisir(3))).toEqual({ ok: false, raison: 'carteIndisponible' })
+    expect(transition(partie(), choisir(-1))).toEqual({ ok: false, raison: 'carteIndisponible' })
   })
 
   // req: F-001.Req-4
-  it('masquer passe au joueur suivant, carte masquée', () => {
-    const suivante = jouer(partie(), { type: 'reveler', joueur: 0 }, { type: 'masquer' })
+  it('refuse une seconde carte tant qu’une carte est retournée (double tap) : aucun saut de joueur', () => {
+    const retournee = jouer(partie(), choisir(1))
 
-    expect(suivante.etat).toEqual({ nom: 'distribution', joueur: 1, revele: false })
+    expect(transition(retournee, choisir(1))).toEqual({ ok: false, raison: 'etatIncompatible' })
+    expect(transition(retournee, choisir(0))).toEqual({ ok: false, raison: 'etatIncompatible' })
   })
 
   // req: F-001.Req-4
-  it('refuse de masquer une carte déjà masquée', () => {
-    expect(transition(partie(), { type: 'masquer' })).toEqual({
-      ok: false,
-      raison: 'etatIncompatible',
-    })
+  it('refuse de recacher quand aucune carte n’est retournée', () => {
+    expect(transition(partie(), recacher)).toEqual({ ok: false, raison: 'etatIncompatible' })
   })
 
   // req: F-001.Req-4
-  it('passe au tour de parole quand le dernier joueur masque sa carte', () => {
-    const fin = jouer(
-      partie(),
-      { type: 'reveler', joueur: 0 },
-      { type: 'masquer' },
-      { type: 'reveler', joueur: 1 },
-      { type: 'masquer' },
-      { type: 'reveler', joueur: 2 },
-      { type: 'masquer' },
-    )
+  it('passe au tour de parole quand le dernier joueur recache sa carte', () => {
+    const fin = jouer(partie(), choisir(0), recacher, choisir(1), recacher, choisir(2), recacher)
 
     expect(fin.etat).toEqual({ nom: 'discussion' })
-    expect(transition(fin, { type: 'reveler', joueur: 0 })).toEqual({
-      ok: false,
-      raison: 'etatIncompatible',
-    })
+    expect(fin.cartes.map((carte) => carte.joueurId)).toEqual(['j1', 'j2', 'j3'])
+    expect(transition(fin, choisir(0))).toEqual({ ok: false, raison: 'etatIncompatible' })
   })
 
   // req: F-001.Req-4
-  it('le masquage automatique (arrière-plan) masque la carte sans changer de joueur', () => {
-    const revelee = jouer(partie(), { type: 'reveler', joueur: 0 })
+  it('le masquage automatique (arrière-plan) recache la carte ; seul son propriétaire peut la retourner à nouveau', () => {
+    const masquee = jouer(partie(), choisir(1), { type: 'masquerAutomatiquement' })
 
-    expect(jouer(revelee, { type: 'masquerAutomatiquement' }).etat).toEqual({
+    expect(masquee.etat).toEqual({ nom: 'distribution', joueur: 0, carte: 1, retournee: false })
+    expect(transition(masquee, choisir(0))).toEqual({ ok: false, raison: 'carteIndisponible' })
+    expect(transition(masquee, recacher)).toEqual({ ok: false, raison: 'etatIncompatible' })
+    expect(jouer(masquee, choisir(1)).etat).toEqual({
       nom: 'distribution',
       joueur: 0,
-      revele: false,
+      carte: 1,
+      retournee: true,
     })
     expect(transition(partie(), { type: 'masquerAutomatiquement' }).ok).toBe(false)
   })
 
   // req: F-001.Req-11
-  it('à la reprise, une carte révélée est restituée masquée, au même joueur', () => {
-    const revelee = jouer(
-      partie(),
-      { type: 'reveler', joueur: 0 },
-      { type: 'masquer' },
-      {
-        type: 'reveler',
-        joueur: 1,
-      },
-    )
+  it('à la reprise, une carte retournée est restituée cachée, au même joueur', () => {
+    const retournee = jouer(partie(), choisir(0), recacher, choisir(2))
 
-    expect(aLaReprise(revelee).etat).toEqual({ nom: 'distribution', joueur: 1, revele: false })
+    expect(aLaReprise(retournee).etat).toEqual({
+      nom: 'distribution',
+      joueur: 1,
+      carte: 2,
+      retournee: false,
+    })
     const discussion = { ...partie(), etat: { nom: 'discussion' as const } }
     expect(aLaReprise(discussion)).toBe(discussion)
   })
@@ -128,7 +132,7 @@ describe('machine à états de la partie', () => {
     const depart = partie()
     const copie = structuredClone(depart)
 
-    jouer(depart, { type: 'reveler', joueur: 0 }, { type: 'masquer' })
+    jouer(depart, choisir(0), recacher)
 
     expect(depart).toEqual(copie)
   })

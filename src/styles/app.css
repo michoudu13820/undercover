@@ -255,87 +255,104 @@
   gap: var(--space-3);
 }
 
-/* Distribution : cartes des joueurs (seule la carte du joueur courant est active). */
+/* Distribution : cartes face cachée à choisir (F-001 Req-4) et tuiles des joueurs (Req-13). */
 .distribution__consigne {
   margin: 0 0 var(--space-4);
   color: var(--color-text-secondary);
 }
 
-.cartes {
+.cartes,
+.tuiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-3);
+  perspective: 800px;
+}
+
+.tuiles {
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--space-2);
+}
+
+/* La carte retournée prend toute la largeur pour un mot lisible. */
+.cartes__retournee {
+  grid-column: 1 / -1;
 }
 
 .carte {
   width: 100%;
-  min-height: 64px;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.carte[aria-current='step'] {
-  border: 2px solid var(--color-accent);
-}
-
-.carte:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-  box-shadow: none;
-}
-
-/* Révélation du mot : n'existe dans le DOM qu'à l'état révélé (TM-01, TM-02). */
-.revelation {
+  min-height: 120px;
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-4);
-  background: var(--color-surface);
+  justify-content: center;
+  gap: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  background: var(--color-accent);
   box-shadow: var(--shadow-card);
-  text-align: center;
-  animation: revelation-apparition 0.2s ease-out;
+  color: var(--color-accent-contrast);
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-.revelation__libelle,
-.revelation__aide {
-  margin: 0;
-  color: var(--color-text-secondary);
+.tuile {
+  min-height: 64px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
 }
 
-.revelation__mot {
-  margin: 0;
+.carte__dos {
   font-size: 2rem;
   font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
-@keyframes revelation-apparition {
+.carte--retournee {
+  min-height: 200px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-accent);
+  animation: carte-retournement 0.35s ease-out;
+}
+
+.carte--prise,
+.carte:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+.carte--prise {
+  background: var(--color-control-border);
+}
+
+.carte__mot {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.carte__aide {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+@keyframes carte-retournement {
   from {
-    opacity: 0;
-    transform: scale(0.96);
+    transform: rotateY(90deg);
   }
   to {
-    opacity: 1;
-    transform: none;
+    transform: rotateY(0deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .revelation {
+  .carte--retournee {
     animation: none;
   }
 }

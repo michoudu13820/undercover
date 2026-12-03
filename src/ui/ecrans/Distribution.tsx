@@ -1,128 +1,103 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
+import { deNom } from '../../i18n/elision'
 import { useI18n } from '../../i18n/useI18n'
-import { motDe, type ActionPartie, type Joueur, type MotsDeLaPartie } from '../../partie'
-import { Bouton } from '../composants/Bouton'
+import { motDe, type ActionPartie, type EtatPartie, type Partie } from '../../partie'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
-import { Confirmation } from '../composants/Confirmation'
+import { FaceCarte } from '../composants/FaceCarte'
+
+type EtatDistribution = Extract<EtatPartie, { nom: 'distribution' }>
 
 interface Props {
-  joueurs: readonly Joueur[]
-  paire: MotsDeLaPartie
-  /** Index du joueur dont c'est le tour. */
-  joueur: number
-  revele: boolean
+  partie: Partie
+  etat: EtatDistribution
   surAction: (action: ActionPartie) => void
   surAbandon: () => void
 }
 
 /**
- * État `Distribution` (F-001 Req-4) : chaque joueur, dans l'ordre de la liste, confirme son
- * identité puis découvre son mot. Le mot n'est rendu (donc présent dans le DOM) qu'à l'état
- * révélé ; la page passée en arrière-plan masque la carte (TM-02).
+ * État `Distribution` (F-001 Req-4) : le joueur dont c'est le tour choisit une carte face cachée,
+ * qui se retourne ; la toucher à nouveau la recache (grisée) et passe au joueur suivant. Le mot
+ * n'est rendu (donc présent dans le DOM) que tant que la carte est retournée ; la page passée en
+ * arrière-plan la recache (TM-02).
  */
-export function Distribution({ joueurs, paire, joueur, revele, surAction, surAbandon }: Props) {
+export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
   const { t } = useI18n()
-  const [confirmer, setConfirmer] = useState(false)
-  const carteActive = useRef<HTMLButtonElement>(null)
-  const boutonMasquer = useRef<HTMLButtonElement>(null)
-  const courant = joueurs[joueur]
+  const paquet = useRef<HTMLOListElement>(null)
+  const courant = partie.joueurs[etat.joueur]
+  const parametres = { nom: courant.nom, deNom: deNom(courant.nom) }
+
+  // Au changement de joueur, le focus va à la première carte qu'il peut toucher.
+  useEffect(() => {
+    paquet.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus()
+  }, [etat.joueur])
 
   useEffect(() => {
-    ;(revele ? boutonMasquer : carteActive).current?.focus()
-  }, [joueur, revele])
-
-  useEffect(() => {
-    if (!revele) return
+    if (!etat.retournee) return
     const masquerSiCache = () => {
       if (document.visibilityState === 'hidden') surAction({ type: 'masquerAutomatiquement' })
     }
     document.addEventListener('visibilitychange', masquerSiCache)
     return () => document.removeEventListener('visibilitychange', masquerSiCache)
-  }, [revele, surAction])
+  }, [etat.retournee, surAction])
+
+  const toucher = (index: number, evenement: MouseEvent) => {
+    if (etat.retournee) {
+      // Le 2e tap d'un double tap ne recache pas la carte qui vient de se retourner (Req-4).
+      if (evenement.detail > 1) return
+      surAction({ type: 'recacher' })
+    } else {
+      surAction({ type: 'choisirCarte', carte: index })
+    }
+  }
 
   return (
     <main className="ecran ecran--distribution">
       <h1 className="ecran__titre">{t('distribution.titre')}</h1>
-
-      {revele ? (
-        <Revelation
-          nom={courant.nom}
-          mot={motDe(courant.role, paire)}
-          refMasquer={boutonMasquer}
-          surMasquer={() => surAction({ type: 'masquer' })}
-        />
-      ) : (
-        <>
-          <p className="distribution__consigne">
-            {t('distribution.consigne', { nom: courant.nom })}
-          </p>
-          <ol className="cartes" aria-label={t('distribution.cartes.libelle')}>
-            {joueurs.map(({ id, nom }, index) => (
-              <li key={id}>
-                <button
-                  ref={index === joueur ? carteActive : undefined}
-                  type="button"
-                  className="carte"
-                  disabled={index !== joueur}
-                  aria-current={index === joueur ? 'step' : undefined}
-                  onClick={() => setConfirmer(true)}
-                >
-                  {nom}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </>
+      {!etat.retournee && (
+        <p className="distribution__consigne">
+          {t(
+            etat.carte === null ? 'distribution.consigne' : 'distribution.consigneRevoir',
+            parametres,
+          )}
+        </p>
       )}
+
+      <ol ref={paquet} className="cartes" aria-label={t('distribution.cartes.libelle')}>
+        {partie.cartes.map((carte, index) => {
+          const sienne = etat.carte === index
+          const retournee = sienne && etat.retournee
+          const prise = carte.joueurId !== null && !sienne
+          const active = etat.carte === null ? carte.joueurId === null : sienne
+          const numero = String(index + 1)
+          return (
+            <li key={index} className={retournee ? 'cartes__retournee' : undefined}>
+              <button
+                type="button"
+                className={`carte${retournee ? ' carte--retournee' : ''}${prise ? ' carte--prise' : ''}`}
+                disabled={!active}
+                aria-label={
+                  retournee
+                    ? undefined
+                    : t(prise ? 'distribution.carte.prise' : 'distribution.carte', { numero })
+                }
+                onClick={(evenement) => toucher(index, evenement)}
+              >
+                {retournee ? (
+                  <FaceCarte mot={motDe(carte.role, partie.paire)} />
+                ) : (
+                  <span className="carte__dos" aria-hidden="true">
+                    ?
+                  </span>
+                )}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
 
       <div className="ecran__actions">
         <BoutonAbandonner surAbandon={surAbandon} />
       </div>
-
-      {confirmer && !revele && (
-        <Confirmation
-          question={t('distribution.confirmation', { nom: courant.nom })}
-          surOui={() => {
-            setConfirmer(false)
-            surAction({ type: 'reveler', joueur })
-          }}
-          surNon={() => setConfirmer(false)}
-        />
-      )}
     </main>
-  )
-}
-
-interface PropsRevelation {
-  nom: string
-  /** null pour Mr. White. */
-  mot: string | null
-  refMasquer: RefObject<HTMLButtonElement | null>
-  surMasquer: () => void
-}
-
-function Revelation({ nom, mot, refMasquer, surMasquer }: PropsRevelation) {
-  const { t } = useI18n()
-  return (
-    <section className="revelation">
-      {mot === null ? (
-        <>
-          <p className="revelation__mot" data-testid="mot-revele">
-            {t('distribution.mrWhite')}
-          </p>
-          <p className="revelation__aide">{t('distribution.mrWhite.aide')}</p>
-        </>
-      ) : (
-        <>
-          <p className="revelation__libelle">{t('distribution.tonMot', { nom })}</p>
-          <p className="revelation__mot" data-testid="mot-revele">
-            {mot}
-          </p>
-        </>
-      )}
-      <Bouton ref={refMasquer} variante="primaire" onClick={surMasquer}>
-        {t('distribution.masquer')}
-      </Bouton>
-    </section>
   )
 }

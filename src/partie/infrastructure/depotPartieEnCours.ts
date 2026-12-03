@@ -3,7 +3,8 @@ import type {
   ResultatEcriture,
   StockageCleValeur,
 } from '../../partage/stockage/stockageVersionne'
-import { ROLES, type Joueur } from '../domain/joueur'
+import type { Carte } from '../domain/attribution'
+import { ROLES, type Joueur, type Role } from '../domain/joueur'
 import type { Elimination, EtatPartie, Partie } from '../domain/partie'
 
 type Objet = Record<string, unknown>
@@ -20,30 +21,39 @@ const estJoueur = (valeur: unknown): valeur is Joueur =>
   estObjet(valeur) &&
   estTexte(valeur.id) &&
   estTexte(valeur.nom) &&
-  ROLES.includes(valeur.role as Joueur['role']) &&
   typeof valeur.elimine === 'boolean'
+
+const estCarte = (valeur: unknown): valeur is Carte =>
+  estObjet(valeur) &&
+  ROLES.includes(valeur.role as Role) &&
+  (valeur.joueurId === null || estTexte(valeur.joueurId))
 
 const estElimination = (valeur: unknown): valeur is Elimination =>
   estObjet(valeur) && estEntier(valeur.tour, 1) && estTexte(valeur.joueurId)
 
-function estEtat(valeur: unknown, nbJoueurs: number): valeur is EtatPartie {
+/** Une carte par joueur : `nb` borne à la fois le joueur courant et la carte courante. */
+function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
   if (!estObjet(valeur)) return false
   if (valeur.nom === 'discussion') return true
   return (
     valeur.nom === 'distribution' &&
     estEntier(valeur.joueur, 0) &&
-    valeur.joueur < nbJoueurs &&
-    typeof valeur.revele === 'boolean'
+    valeur.joueur < nb &&
+    (valeur.carte === null || (estEntier(valeur.carte, 0) && valeur.carte < nb)) &&
+    typeof valeur.retournee === 'boolean'
   )
 }
 
 /** Garde écrite à la main (ARCHITECTURE.md, « Validation du stockage »). */
 function estPartie(valeur: unknown): valeur is Partie {
   if (!estObjet(valeur) || !estTexte(valeur.id)) return false
-  const { joueurs, paire, eliminations } = valeur
+  const { joueurs, cartes, paire, eliminations } = valeur
   return (
     Array.isArray(joueurs) &&
     joueurs.every(estJoueur) &&
+    Array.isArray(cartes) &&
+    cartes.length === joueurs.length &&
+    cartes.every(estCarte) &&
     estObjet(paire) &&
     estTexte(paire.motCivils) &&
     estTexte(paire.motUndercover) &&

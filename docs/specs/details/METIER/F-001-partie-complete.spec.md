@@ -24,7 +24,8 @@ depends_on: [NF-001, NF-006]
 
 - ⏳ Saisir 3 à 20 joueurs, liste mémorisée pour la partie suivante
 - ⏳ Répartir les rôles automatiquement, avec réglage possible avant le lancement
-- ⏳ Distribuer les mots en secret, avec confirmation d'identité avant chaque révélation
+- ⏳ Distribuer les mots en secret : chaque joueur choisit sa carte face cachée ; revoir son mot
+  en cours de partie après confirmation d'identité
 - ⏳ Enchaîner tours de parole, vote collectif, élimination et devinette de Mr. White jusqu'à la victoire
 - ⏳ Enregistrer le résultat (avec les points) dans l'historique local et reprendre une partie interrompue
 - 🚫 Hors périmètre : écrans Historique et Classement (F-003, F-004), gestion des paires perso
@@ -71,7 +72,9 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
   Mr. White), et strictement plus de Civils que d'infiltrés ; un réglage invalide empêche le
   lancement avec la raison affichée.
 - Changer le nombre de joueurs remet la proposition par défaut correspondante.
-- Au lancement, les rôles sont attribués au hasard aux joueurs (port `Aleatoire`).
+- Au lancement, l'app n'attribue aucun rôle : elle dispose une carte face cachée par joueur, les
+  rôles de la répartition étant mélangés au hasard sur ces cartes (port `Aleatoire`). Le rôle d'un
+  joueur est celui de la carte qu'il choisit (Req-4) - décision utilisateur du 2026-12-03.
 
 **Cas limites**
 - 3 joueurs avec 1 Undercover et 1 Mr. White : invalide (1 Civil n'est pas > 2 infiltrés).
@@ -96,26 +99,45 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
 - Banque intégrée illisible : impossible en production (fichier embarqué) ; si elle est vide, le
   lancement est refusé avec une erreur journalisée.
 
-### Req-4 — Distribution confidentielle des mots
+### Req-4 — Distribution confidentielle des mots (choix d'une carte)
 
-Chaque joueur, dans l'ordre de la liste, prend le téléphone et découvre son mot.
+Chaque joueur, dans l'ordre de la liste, prend le téléphone, choisit une carte face cachée et
+découvre son mot (décision utilisateur du 2026-12-03 : le joueur choisit sa carte, l'app ne lui
+attribue pas de rôle ; pas de confirmation d'identité à la distribution).
 
 **Critères d'acceptation**
-- L'écran de distribution affiche les cartes des joueurs ; seule la carte du joueur dont c'est le
-  tour est active.
-- Toucher la carte ouvre une fenêtre « Je confirme, je suis bien <nom> » avec OUI / NON.
-- OUI révèle le mot (Civil, Undercover) ou le message « Tu es Mr. White » (sans mot) ; NON
-  referme la fenêtre sans rien révéler ni changer de tour.
-- Un bouton « J'ai mémorisé, masquer » masque la carte et passe au joueur suivant.
-- Le mot d'un joueur n'est présent à l'écran (et dans le DOM) que pendant l'état « révélé » de ce
-  joueur.
-- Si la page passe en arrière-plan pendant une révélation, la carte est masquée ; au retour, il
-  faut reconfirmer l'identité.
+- L'écran annonce « Au tour de <nom> : choisis une carte » et dispose autant de cartes face cachée
+  que de joueurs, sans nom ni indice de rôle ; les cartes déjà prises sont grisées et inactives.
+- Toucher une carte libre la retourne : elle affiche le mot de son rôle (Civil, Undercover) ou
+  « Tu es Mr. White » (sans mot) ; cette carte devient celle du joueur dont c'est le tour.
+- Toucher la carte retournée la recache : elle devient grisée et c'est au tour du joueur suivant.
+- Pendant qu'une carte est retournée, aucune autre carte n'est active.
+- Le mot n'est présent à l'écran (et dans le DOM) que tant que la carte est retournée.
+- Si la page passe en arrière-plan pendant qu'une carte est retournée, la carte se recache ; au
+  retour, c'est toujours le tour du même joueur et seule sa carte est active, pour la retourner à
+  nouveau.
 - Après le dernier joueur, on passe au tour de parole.
 
 **Cas limites**
-- Rechargement de l'app pendant une révélation : retour à la carte de ce joueur, masquée.
-- Double tap rapide sur OUI : une seule révélation, aucun saut de joueur.
+- Rechargement de l'app pendant qu'une carte est retournée : retour au même joueur, sa carte
+  cachée (seule active).
+- Double tap rapide sur une carte : une seule carte prise, aucun saut de joueur.
+
+### Req-13 — Revoir son mot pendant la partie
+
+Une fois les mots distribués, chaque joueur peut revoir son mot (décision utilisateur du
+2026-12-03).
+
+**Critères d'acceptation**
+- Pendant le tour de parole et le vote, une tuile par joueur (son nom, face cachée) est affichée.
+- Toucher sa tuile ouvre « Je confirme, je suis bien <nom> » OUI / NON ; OUI retourne la tuile
+  (mot ou « Tu es Mr. White »), NON ou Échap ne révèle rien.
+- Toucher la tuile retournée la recache ; une seule tuile retournée à la fois.
+- La tuile se recache si la page passe en arrière-plan ; une tuile retournée n'est jamais
+  enregistrée : un rechargement la restitue cachée.
+
+**Cas limites**
+- Tuile d'un joueur éliminé : rôle révélé à tous (Req-6), plus de confirmation nécessaire (F-001-3).
 
 ### Req-5 — Tour de parole
 
@@ -247,9 +269,11 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
 ### Modèles / schémas
 
 Contexte `partie` (domaine pur) :
-- `Partie` : `id`, `joueurs: Joueur[]`, `paire: { motCivils, motUndercover }`, `etat`
-  (machine à états), `tour: number`, `eliminations: { tour, joueurId }[]`.
-- `Joueur` : `id`, `nom`, `role: 'civil' | 'undercover' | 'mrWhite'`, `elimine: boolean`.
+- `Partie` : `id`, `joueurs: Joueur[]`, `cartes: Carte[]`, `paire: { motCivils, motUndercover }`,
+  `etat` (machine à états), `tour: number`, `eliminations: { tour, joueurId }[]`.
+- `Carte` : `role: 'civil' | 'undercover' | 'mrWhite'`, `joueurId: string | null` (null tant
+  qu'elle n'est pas choisie). Le rôle d'un joueur est celui de sa carte.
+- `Joueur` : `id`, `nom`, `elimine: boolean`.
 - `ConfigurationRoles` : `{ undercover, mrWhite }` (Civils déduits).
 - `ResultatDePartie` (contrat publié vers `historique`) : voir Req-10.
 
@@ -374,38 +398,39 @@ Feature: Jouer une partie complète d'Undercover
     Then le lancement est refusé avec la raison "Au moins 1 infiltré"
 
   # --- Distribution ---
-  Scenario: Révéler son mot après confirmation
-    Given la distribution a commencé et c'est le tour d'Alice, Civile, mot des Civils "chat"
-    When Alice touche sa carte
-    Then la fenêtre "Je confirme, je suis bien Alice" propose OUI et NON
-    When elle répond OUI
-    Then le mot "chat" est affiché                                  # [règle : révélation après confirmation explicite]
-
-  Scenario: Refuser la confirmation
-    Given c'est le tour d'Alice
-    When Alice touche sa carte puis répond NON
-    Then aucun mot n'est affiché et c'est toujours le tour d'Alice
+  Scenario: Choisir une carte et découvrir son mot
+    Given la distribution a commencé avec 5 cartes face cachée et c'est le tour d'Alice
+    When Alice touche la carte 3, qui porte le rôle Civil, mot des Civils "chat"
+    Then la carte 3 se retourne et affiche "chat"                   # [règle : le joueur choisit sa carte]
+    And la carte 3 est celle d'Alice
 
   Scenario: Mr. White découvre son rôle
-    Given c'est le tour de Bruno, Mr. White
-    When Bruno confirme son identité
-    Then le message "Tu es Mr. White" est affiché, sans aucun mot
+    Given c'est le tour de Bruno
+    When Bruno touche une carte qui porte le rôle Mr. White
+    Then la carte affiche "Tu es Mr. White", sans aucun mot
 
-  Scenario: Masquer et passer au joueur suivant
-    Given le mot d'Alice est révélé
-    When elle touche "J'ai mémorisé, masquer"
-    Then aucun mot n'est présent à l'écran ni dans le DOM
-    And c'est le tour du joueur suivant dans la liste
+  Scenario: Recacher la carte et passer au joueur suivant
+    Given la carte d'Alice est retournée
+    When Alice touche la carte
+    Then la carte est grisée et aucun mot n'est présent à l'écran ni dans le DOM
+    And c'est le tour du joueur suivant dans la liste, qui ne peut choisir qu'une carte libre
 
   Scenario: Masquage automatique en arrière-plan
-    Given le mot d'Alice est révélé
+    Given la carte d'Alice est retournée
     When l'application passe en arrière-plan puis revient
-    Then la carte d'Alice est masquée et une nouvelle confirmation est demandée   # [règle : TM-02]
+    Then la carte est cachée, c'est toujours le tour d'Alice et seule sa carte est active   # [règle : TM-02]
 
-  Scenario: Rechargement pendant une révélation
-    Given le mot d'Alice est révélé
+  Scenario: Rechargement pendant qu'une carte est retournée
+    Given la carte d'Alice est retournée
     When l'application est rechargée
-    Then la carte d'Alice est affichée masquée et le mot n'est pas dans le DOM    # [règle : TM-01]
+    Then la carte d'Alice est cachée et le mot n'est pas dans le DOM    # [règle : TM-01]
+
+  Scenario: Revoir son mot pendant le tour de parole
+    Given les mots sont distribués et Alice a le mot "chat"
+    When Alice touche sa tuile et confirme "Je confirme, je suis bien Alice" par OUI
+    Then sa tuile affiche "chat"
+    When elle touche sa tuile
+    Then la tuile est cachée et "chat" n'est plus dans le DOM
 
   # --- Tour de parole ---
   Scenario: Premier joueur à parler
@@ -529,7 +554,7 @@ Feature: Jouer une partie complète d'Undercover
 ### Unit / intégration
 - [x] Normalisation et validation des noms (Req-1) : `src/partie/domain/nomDeJoueur.test.ts::nom de joueur`, `src/partie/domain/preparation.test.ts::préparation d’une partie`, `src/ui/ecrans/Preparation.test.tsx::écran de préparation`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::dépôt de la liste de joueurs mémorisée (undercover:joueursMemorises)`
 - [x] Table de répartition par défaut et validation du réglage (Req-2) : `src/partie/domain/repartition.test.ts::répartition des rôles`, `src/partie/domain/preparation.test.ts::remet la proposition par défaut quand le nombre de joueurs change (ajout ou retrait)`
-- [x] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3) : `src/partie/domain/attribution.test.ts::attribution des rôles et des mots`, `src/partie/application/creerPartie.test.ts::créer une partie (lancement)`
+- [x] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3) : `src/partie/domain/attribution.test.ts::cartes, joueurs et mots de la partie`, `src/partie/application/creerPartie.test.ts::créer une partie (lancement)`
 - [x] Tirage sans répétition récente (Req-3) : `src/mots/domain/banqueDeMots.test.ts::choisirPaire`, `src/mots/application/tirerPaire.test.ts::tirerPaire`, `src/mots/infrastructure/depotPairesRecentes.test.ts::dépôt des paires jouées récemment (undercover:pairesRecentes)`
 - [ ] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12) - Req-4 et refus journalisés couverts (`src/partie/domain/partie.test.ts`, `src/partie/application/actionsPartie.test.ts`) ; Req-5 à Req-8 à venir (F-001-3 à F-001-5)
 - [ ] Ordre de parole, Mr. White jamais premier (Req-5)
@@ -539,12 +564,13 @@ Feature: Jouer une partie complète d'Undercover
 - [ ] Barème de points (Req-9)
 - [ ] Résultat et limite de 200 parties (Req-10)
 - [ ] Persistance, reprise, migration, mise de côté des données corrompues, quota (Req-10, Req-11) - Req-11 couverte pour la distribution (`src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/partage/stockage/stockageVersionne.test.ts`) ; résultat et quota (Req-10) à venir (F-001-5)
-- [x] Composants : confirmation d'identité, masquage sur `visibilitychange`, mot absent du DOM (Req-4) : `src/ui/ecrans/Distribution.test.tsx::lancement et distribution des mots`
+- [x] Composants : choix et retournement d'une carte, masquage sur `visibilitychange`, mot absent du DOM (Req-4) : `src/ui/ecrans/Distribution.test.tsx::lancement et distribution des mots`
+- [x] Revoir son mot pendant la partie : tuiles, confirmation d'identité, masquage, jamais enregistré (Req-13) : `src/ui/ecrans/Distribution.test.tsx::revoir son mot pendant la partie` ; sur l'écran de vote : à venir (F-001-3)
 - [x] Abandon : confirmé, refusé (NON, Échap), depuis la préparation, la distribution et le tour de parole (Req-12) : `src/ui/ecrans/Distribution.test.tsx::abandon de partie`, `src/partie/application/actionsPartie.test.ts::abandonner efface la partie en cours`
 
 ### E2E UI (`/e2e`)
 - [ ] Partie complète jusqu'à la victoire des Civils (Chromium, WebKit)
-- [x] Rechargement pendant une révélation : carte masquée (TM-01) : `e2e/distribution.spec.ts::rechargement pendant une révélation`
+- [x] Rechargement pendant qu'une carte est retournée : carte cachée (TM-01) : `e2e/distribution.spec.ts::rechargement pendant qu’une carte est retournée`
 - [ ] Reprise d'une partie après fermeture - reprise en distribution couverte (`e2e/distribution.spec.ts::reprise d’une partie après fermeture`) ; reprise à l'écran de vote à venir (F-001-3)
 
 ### E2E API (`/e2e-api`)
@@ -559,6 +585,10 @@ Coverage attendue : 90 % des lignes sur `src/partie/domain/` ; 80 % des lignes m
   `validate_couches_convention.sh`) ; le mot ne doit pas survivre dans un état « masqué » sérialisé
   côté UI ; la comparaison sans accents utilise la normalisation Unicode (NFD + retrait des
   diacritiques).
+- Arbitrages du 2026-12-03 (utilisateur, après essai de F-001-2) : distribution par choix d'une
+  carte face cachée, sans confirmation d'identité (risque TM-03 accepté : un joueur qui touche une
+  carte hors de son tour découvre un mot) ; revoir son mot pendant la partie avec confirmation
+  (Req-13).
 - Arbitrages : règles tranchées le 2026-12-02 (ADR 001), dont : historique limité à 200 parties ;
   en victoire des Infiltrés, seuls les infiltrés en vie marquent (les Civils gagnants marquent
   tous, éliminés compris).

@@ -27,8 +27,8 @@ export {
   type RaisonLancementImpossible,
 } from './domain/preparation'
 export type { Joueur, Role } from './domain/joueur'
-export { motDe, type MotsDeLaPartie } from './domain/attribution'
-export type { ActionPartie, EtatPartie, Partie } from './domain/partie'
+export { motDe, type Carte, type MotsDeLaPartie } from './domain/attribution'
+export { roleDe, type ActionPartie, type EtatPartie, type Partie } from './domain/partie'
 export {
   creerPartie,
   type DependancesCreation,

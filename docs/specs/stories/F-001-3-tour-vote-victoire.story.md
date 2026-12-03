@@ -91,6 +91,10 @@ Given la partie est terminée
 Then  "Abandonner" n'est pas proposé
 [F-001.Req-12 - sauf `Terminee` (décision utilisateur du 2026-12-02)]
 
+Given le tour de parole ou l'écran de vote
+Then chaque joueur peut revoir son mot par sa tuile, après confirmation d'identité
+[F-001.Req-13 - tuiles livrées sur l'écran d'attente par F-001-2 (`src/ui/composants/TuilesJoueurs.tsx`), à reprendre sur le tour de parole et le vote]
+
 ## Notes d'architecture
 - Machine à états (spec F-001 « Workflow ») : `Discussion → Vote` (passer au vote) ;
   `Vote → Elimination` (confirmer, ou tirage d'égalité + confirmer) ; `Elimination → TestVictoire`

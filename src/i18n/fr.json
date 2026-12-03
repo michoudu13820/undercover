@@ -39,13 +39,17 @@
   "partie.abandonner": "Abandonner",
   "partie.abandonner.question": "Abandonner la partie ?",
   "distribution.titre": "Distribution des mots",
-  "distribution.consigne": "Passe le téléphone à {nom}, puis touche sa carte.",
-  "distribution.cartes.libelle": "Joueurs",
-  "distribution.confirmation": "Je confirme, je suis bien {nom}",
-  "distribution.tonMot": "Ton mot, {nom} :",
+  "distribution.consigne": "Au tour {deNom} : choisis une carte.",
+  "distribution.cartes.libelle": "Cartes",
   "distribution.mrWhite": "Tu es Mr. White",
   "distribution.mrWhite.aide": "Tu n'as pas de mot : écoute les autres et fonds-toi dans le groupe.",
-  "distribution.masquer": "J’ai mémorisé, masquer",
   "discussion.titre": "Tour de parole",
-  "discussion.aVenir": "Tous les mots sont distribués. Le tour de parole arrive dans une prochaine version."
+  "discussion.aVenir": "Tous les mots sont distribués. Le tour de parole arrive dans une prochaine version.",
+  "distribution.consigneRevoir": "Au tour {deNom} : touche ta carte pour la revoir.",
+  "distribution.carte": "Carte {numero}",
+  "distribution.carte.prise": "Carte {numero}, prise",
+  "carte.recacher": "Touche la carte pour la recacher",
+  "tuiles.libelle": "Joueurs",
+  "tuiles.confirmation": "Je confirme, je suis bien {nom}",
+  "discussion.revoir": "Besoin de revoir ton mot ? Touche ta tuile."
 }

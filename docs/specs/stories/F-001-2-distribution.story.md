@@ -175,9 +175,20 @@ Then  aucun point n'est attribué (aucun résultat n'existe)
 aucune (dépendance de livraison, pas une lacune : l'état `Discussion` atteint en fin de
 distribution n'a d'écran qu'avec F-001-3 ; d'ici là, « Abandonner » permet d'en sortir)
 
+## Révision du 2026-12-03 (après essai par l'utilisateur)
+Les critères de distribution ci-dessus (carte au nom du joueur, confirmation d'identité,
+« J'ai mémorisé, masquer ») sont **remplacés** par la spec révisée, F-001 Req-4 et Req-13 :
+- au lancement, l'app mélange une carte face cachée par joueur, sans attribuer de rôle ;
+- au tour de chacun (ordre de la liste), il touche une carte libre, qui se retourne (mot ou
+  « Tu es Mr. White »), sans confirmation ; la toucher à nouveau la recache, grisée, au suivant ;
+- arrière-plan ou rechargement : la carte se recache, seul son propriétaire peut la retourner ;
+- pendant le tour de parole (et le vote, F-001-3), chacun revoit son mot par sa tuile, après
+  « Je confirme, je suis bien <nom> » ; jamais enregistré.
+Lancement, persistance, reprise et abandon : inchangés.
+
 ## Statut
-✅ Livrée le 2026-12-03 - écarts aux « Fichiers probablement concernés » : la confirmation réutilise
-`src/ui/composants/Confirmation.tsx` (pas de `FenetreConfirmation.tsx`) ; `reveler` / `masquer` /
-`abandonner` / `reprendrePartie` réunis dans `src/partie/application/actionsPartie.ts` ; écran
-d'attente `src/ui/ecrans/Discussion.tsx` jusqu'à F-001-3 ; identifiant de partie tiré par le port
-`Aleatoire` (pas de `crypto.randomUUID`, indisponible en HTTP sur le réseau local).
+✅ Livrée le 2026-12-03, révisée le même jour (distribution par choix de carte, Req-13) - écarts
+aux « Fichiers probablement concernés » : `Confirmation.tsx` réutilisé pour les tuiles ;
+`actionsPartie.ts` réunit les cas d'usage ; `src/ui/composants/TuilesJoueurs.tsx` et
+`FaceCarte.tsx` ; écran d'attente `Discussion.tsx` jusqu'à F-001-3 ; identifiant de partie tiré par
+le port `Aleatoire`.

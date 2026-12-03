@@ -5,19 +5,22 @@ import type { PaireDeMots } from '../../mots'
 import { creerPaire } from '../../mots/domain/paireDeMots'
 import { demarrerApp, dependancesDeTest, type OptionsDemarrage } from '../../test/demarrerApp'
 
-// Aléatoire par défaut (demarrerApp) : rôles non mélangés et mot des Civils = « zèbre ».
-// 5 joueurs, répartition proposée : Alice, Bruno, Chloé Civils ; David Undercover ; Emma Mr. White.
+// Aléatoire par défaut (demarrerApp) : cartes non mélangées et mot des Civils = « zèbre ».
+// 5 joueurs, répartition proposée : cartes 1 à 3 Civils, carte 4 Undercover, carte 5 Mr. White.
 const NOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
 const MOT_CIVILS = 'zèbre'
 const MOT_UNDERCOVER = 'girafe'
 const CLE_PARTIE = 'undercover:partieEnCours'
+const RECACHER = 'Touche la carte pour la recacher'
 
 const partieStockee = () => {
   const brut = localStorage.getItem(CLE_PARTIE)
   return brut === null ? null : JSON.parse(brut).donnee
 }
 const motsDansLeDom = () =>
-  [MOT_CIVILS, MOT_UNDERCOVER].filter((mot) => document.body.innerHTML.includes(mot))
+  [MOT_CIVILS, MOT_UNDERCOVER, 'Tu es Mr. White'].filter((mot) =>
+    document.body.innerHTML.includes(mot),
+  )
 
 /** Ouvre l'app avec une liste mémorisée et lance la partie. */
 async function lancer(noms = NOMS, options: OptionsDemarrage = {}) {
@@ -29,23 +32,21 @@ async function lancer(noms = NOMS, options: OptionsDemarrage = {}) {
   return app
 }
 
-const cartes = () => within(screen.getByRole('list', { name: 'Joueurs' })).getAllByRole('button')
-const carte = (nom: string) =>
-  within(screen.getByRole('list', { name: 'Joueurs' })).getByRole('button', { name: nom })
+const paquet = () => screen.getByRole('list', { name: 'Cartes' })
+const boutonsDuPaquet = () => within(paquet()).getAllByRole('button')
+const carte = (numero: number) => within(paquet()).getByRole('button', { name: `Carte ${numero}` })
+const cartePrise = (numero: number) =>
+  within(paquet()).getByRole('button', { name: `Carte ${numero}, prise` })
 const oui = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' })
 const non = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' })
-const masquer = () => screen.getByRole('button', { name: 'J’ai mémorisé, masquer' })
+const recacher = () => userEvent.click(screen.getByText(RECACHER))
 
-async function reveler(nom: string) {
-  await userEvent.click(carte(nom))
-  await userEvent.click(oui())
-}
-
-async function distribuerJusqua(nom: string) {
-  for (const joueur of NOMS) {
-    if (joueur === nom) return
-    await reveler(joueur)
-    await userEvent.click(masquer())
+/** Chaque joueur, dans l'ordre, prend la carte de même rang (Alice la 1, Bruno la 2…). */
+async function distribuer(noms = NOMS, jusqua?: string) {
+  for (const [i, nom] of noms.entries()) {
+    if (nom === jusqua) return
+    await userEvent.click(carte(i + 1))
+    await recacher()
   }
 }
 
@@ -64,18 +65,22 @@ describe('lancement et distribution des mots', () => {
   // req: F-001.Req-2
   // req: F-001.Req-4
   // req: F-001.Req-11
-  it('lance la partie : cartes dans l’ordre de la liste, seule celle du premier joueur active, partie enregistrée', async () => {
+  it('lance la partie : une carte face cachée par joueur, sans nom ni rôle, toutes libres, partie enregistrée', async () => {
     await lancer()
 
-    expect(cartes().map((bouton) => bouton.textContent)).toEqual(NOMS)
-    expect(carte('Alice')).toBeEnabled()
-    for (const nom of NOMS.slice(1)) expect(carte(nom)).toBeDisabled()
-    expect(
-      screen.getByText('Passe le téléphone à Alice, puis touche sa carte.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Au tour d’Alice : choisis une carte.')).toBeInTheDocument()
+    expect(boutonsDuPaquet().map((bouton) => bouton.getAttribute('aria-label'))).toEqual([
+      'Carte 1',
+      'Carte 2',
+      'Carte 3',
+      'Carte 4',
+      'Carte 5',
+    ])
+    for (const bouton of boutonsDuPaquet()) expect(bouton).toBeEnabled()
+    expect(within(paquet()).queryByText(/Alice|Bruno|Civil|Undercover|White/)).toBeNull()
     expect(motsDansLeDom()).toEqual([])
     expect(partieStockee()).toMatchObject({
-      etat: { nom: 'distribution', joueur: 0, revele: false },
+      etat: { nom: 'distribution', joueur: 0, carte: null, retournee: false },
       paire: { motCivils: MOT_CIVILS, motUndercover: MOT_UNDERCOVER },
     })
   })
@@ -151,118 +156,111 @@ describe('lancement et distribution des mots', () => {
   })
 
   // req: F-001.Req-4
-  it('révèle le mot après la confirmation « Je confirme, je suis bien Alice »', async () => {
+  it('la carte touchée se retourne et affiche le mot, sans confirmation ; elle devient celle du joueur', async () => {
     await lancer()
 
-    await userEvent.click(carte('Alice'))
-
-    const fenetre = screen.getByRole('alertdialog', { name: 'Je confirme, je suis bien Alice' })
-    expect(within(fenetre).getByRole('button', { name: 'Oui' })).toBeInTheDocument()
-    expect(within(fenetre).getByRole('button', { name: 'Non' })).toHaveFocus()
-    expect(motsDansLeDom()).toEqual([])
-
-    await userEvent.click(oui())
-
-    expect(screen.getByText(MOT_CIVILS)).toBeInTheDocument()
-    expect(masquer()).toHaveFocus()
-    expect(partieStockee().etat).toEqual({ nom: 'distribution', joueur: 0, revele: true })
-  })
-
-  // req: F-001.Req-4
-  it.each([
-    ['NON', () => userEvent.click(non())],
-    ['Échap', () => userEvent.keyboard('{Escape}')],
-  ])('ne révèle rien sur %s : c’est toujours le tour d’Alice', async (_cas, refuser) => {
-    await lancer()
-    await userEvent.click(carte('Alice'))
-
-    await refuser()
+    await userEvent.click(carte(3))
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(motsDansLeDom()).toEqual([])
-    expect(carte('Alice')).toBeEnabled()
-    expect(partieStockee().etat).toEqual({ nom: 'distribution', joueur: 0, revele: false })
+    expect(screen.getByText(MOT_CIVILS)).toBeInTheDocument()
+    expect(screen.getByText(RECACHER)).toBeInTheDocument()
+    for (const numero of [1, 2, 4, 5]) expect(carte(numero)).toBeDisabled()
+    const stockee = partieStockee()
+    expect(stockee.etat).toEqual({ nom: 'distribution', joueur: 0, carte: 2, retournee: true })
+    expect(stockee.cartes[2]).toEqual({ role: 'civil', joueurId: 'j1' })
   })
 
   // req: F-001.Req-4
-  it('affiche « Tu es Mr. White » sans aucun mot à Mr. White, et le mot des Undercover à l’Undercover', async () => {
+  it('affiche le mot des Undercover sur leur carte et « Tu es Mr. White », sans mot, sur la sienne', async () => {
     await lancer()
-    await distribuerJusqua('David')
 
-    await reveler('David')
+    await userEvent.click(carte(4))
     expect(screen.getByText(MOT_UNDERCOVER)).toBeInTheDocument()
-    await userEvent.click(masquer())
+    await recacher()
 
-    await reveler('Emma')
+    await userEvent.click(carte(5))
     expect(screen.getByText('Tu es Mr. White')).toBeInTheDocument()
-    expect(motsDansLeDom()).toEqual([])
+    expect(motsDansLeDom()).toEqual(['Tu es Mr. White'])
   })
 
   // req: F-001.Req-4
-  it('masque le mot (absent du DOM) et passe au joueur suivant', async () => {
+  it('toucher la carte retournée la recache et la grise ; au joueur suivant, sur une carte libre', async () => {
     await lancer()
-    await reveler('Alice')
+    await userEvent.click(carte(3))
 
-    await userEvent.click(masquer())
+    await recacher()
 
     expect(motsDansLeDom()).toEqual([])
-    expect(carte('Bruno')).toBeEnabled()
-    expect(carte('Bruno')).toHaveFocus()
-    expect(carte('Alice')).toBeDisabled()
-    expect(partieStockee().etat).toEqual({ nom: 'distribution', joueur: 1, revele: false })
+    expect(cartePrise(3)).toBeDisabled()
+    expect(screen.getByText('Au tour de Bruno : choisis une carte.')).toBeInTheDocument()
+    for (const numero of [1, 2, 4, 5]) expect(carte(numero)).toBeEnabled()
+    expect(carte(1)).toHaveFocus()
+    expect(partieStockee().etat).toEqual({
+      nom: 'distribution',
+      joueur: 1,
+      carte: null,
+      retournee: false,
+    })
   })
 
   // req: F-001.Req-4
-  it('masque automatiquement la carte quand l’app passe en arrière-plan ; il faut reconfirmer', async () => {
+  it('recache la carte quand l’app passe en arrière-plan ; seul son propriétaire peut la retourner à nouveau', async () => {
     await lancer()
-    await reveler('Alice')
+    await userEvent.click(carte(3))
 
     passerEnArrierePlanPuisRevenir()
 
     expect(motsDansLeDom()).toEqual([])
-    expect(carte('Alice')).toBeEnabled()
-    expect(partieStockee().etat).toEqual({ nom: 'distribution', joueur: 0, revele: false })
-    await userEvent.click(carte('Alice'))
     expect(
-      screen.getByRole('alertdialog', { name: 'Je confirme, je suis bien Alice' }),
+      screen.getByText('Au tour d’Alice : touche ta carte pour la revoir.'),
     ).toBeInTheDocument()
+    expect(carte(3)).toBeEnabled()
+    for (const numero of [1, 2, 4, 5]) expect(carte(numero)).toBeDisabled()
+    await userEvent.click(carte(3))
+    expect(screen.getByText(MOT_CIVILS)).toBeInTheDocument()
   })
 
   // req: F-001.Req-4
   // req: F-001.Req-11
-  it('au rechargement pendant une révélation, la carte d’Alice est masquée et le mot absent du DOM', async () => {
+  it('au rechargement pendant qu’une carte est retournée, elle revient cachée et le mot est absent du DOM', async () => {
     const app = await lancer()
-    await reveler('Alice')
+    await userEvent.click(carte(3))
 
     app.unmount()
     demarrerApp()
 
     expect(screen.getByRole('heading', { name: 'Distribution des mots' })).toBeInTheDocument()
     expect(motsDansLeDom()).toEqual([])
-    expect(carte('Alice')).toBeEnabled()
-    expect(partieStockee().etat).toEqual({ nom: 'distribution', joueur: 0, revele: false })
+    expect(carte(3)).toBeEnabled()
+    expect(carte(1)).toBeDisabled()
+    expect(partieStockee().etat).toEqual({
+      nom: 'distribution',
+      joueur: 0,
+      carte: 2,
+      retournee: false,
+    })
   })
 
   // req: F-001.Req-4
-  it('un double tap sur OUI révèle une seule fois, sans sauter de joueur', async () => {
+  it('un double tap sur une carte la retourne une seule fois, sans la recacher ni sauter de joueur', async () => {
     await lancer()
-    await userEvent.click(carte('Alice'))
 
-    await userEvent.dblClick(oui())
+    await userEvent.dblClick(carte(1))
 
     expect(screen.getByText(MOT_CIVILS)).toBeInTheDocument()
-    expect(partieStockee().etat).toEqual({ nom: 'distribution', joueur: 0, revele: true })
-    await userEvent.click(masquer())
-    expect(carte('Bruno')).toBeEnabled()
+    expect(partieStockee().etat).toEqual({
+      nom: 'distribution',
+      joueur: 0,
+      carte: 0,
+      retournee: true,
+    })
   })
 
   // req: F-001.Req-4
-  it('passe au tour de parole quand le dernier joueur masque son mot', async () => {
+  it('passe au tour de parole quand le dernier joueur recache sa carte', async () => {
     await lancer()
-    await distribuerJusqua('Emma')
-    await reveler('Emma')
 
-    await userEvent.click(masquer())
+    await distribuer()
 
     expect(screen.getByRole('heading', { name: 'Tour de parole' })).toBeInTheDocument()
     expect(motsDansLeDom()).toEqual([])
@@ -272,14 +270,104 @@ describe('lancement et distribution des mots', () => {
   // req: F-001.Req-11
   it('reprend une partie en cours de distribution à l’ouverture, au joueur dont c’est le tour', async () => {
     const app = await lancer()
-    await distribuerJusqua('Chloé')
+    await distribuer(NOMS, 'Chloé')
 
     app.unmount()
     demarrerApp()
 
-    expect(carte('Chloé')).toBeEnabled()
-    expect(carte('Alice')).toBeDisabled()
+    expect(screen.getByText('Au tour de Chloé : choisis une carte.')).toBeInTheDocument()
+    expect(cartePrise(1)).toBeDisabled()
+    expect(cartePrise(2)).toBeDisabled()
+    expect(carte(3)).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Nouvelle partie' })).not.toBeInTheDocument()
+  })
+})
+
+describe('revoir son mot pendant la partie', () => {
+  // 3 joueurs : Alice carte 1 (Civile), Bruno carte 2 (Civil), Chloé carte 3 (Undercover).
+  const TROIS = ['Alice', 'Bruno', 'Chloé']
+  const tuile = (nom: string) =>
+    within(screen.getByRole('list', { name: 'Joueurs' })).getByRole('button', { name: nom })
+
+  async function jusquAuTourDeParole() {
+    const app = await lancer(TROIS)
+    await distribuer(TROIS)
+    return app
+  }
+
+  // req: F-001.Req-13
+  it('affiche une tuile cachée par joueur ; la sienne se retourne après « Je confirme, je suis bien Alice »', async () => {
+    await jusquAuTourDeParole()
+
+    expect(
+      within(screen.getByRole('list', { name: 'Joueurs' }))
+        .getAllByRole('button')
+        .map((bouton) => bouton.textContent),
+    ).toEqual(TROIS)
+    await userEvent.click(tuile('Alice'))
+    const fenetre = screen.getByRole('alertdialog', { name: 'Je confirme, je suis bien Alice' })
+    expect(within(fenetre).getByRole('button', { name: 'Non' })).toHaveFocus()
+    expect(motsDansLeDom()).toEqual([])
+
+    await userEvent.click(oui())
+
+    expect(screen.getByText(MOT_CIVILS)).toBeInTheDocument()
+    expect(tuile('Bruno')).toBeDisabled()
+    await recacher()
+    expect(motsDansLeDom()).toEqual([])
+    expect(tuile('Bruno')).toBeEnabled()
+  })
+
+  // req: F-001.Req-13
+  it('montre à chacun le mot de sa propre carte', async () => {
+    await jusquAuTourDeParole()
+
+    await userEvent.click(tuile('Chloé'))
+    await userEvent.click(oui())
+
+    expect(screen.getByText(MOT_UNDERCOVER)).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-13
+  it.each([
+    ['NON', () => userEvent.click(non())],
+    ['Échap', () => userEvent.keyboard('{Escape}')],
+  ])('ne révèle rien sur %s', async (_cas, refuser) => {
+    await jusquAuTourDeParole()
+    await userEvent.click(tuile('Alice'))
+
+    await refuser()
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(motsDansLeDom()).toEqual([])
+  })
+
+  // req: F-001.Req-13
+  it('recache la tuile quand l’app passe en arrière-plan', async () => {
+    await jusquAuTourDeParole()
+    await userEvent.click(tuile('Alice'))
+    await userEvent.click(oui())
+
+    passerEnArrierePlanPuisRevenir()
+
+    expect(motsDansLeDom()).toEqual([])
+    expect(tuile('Alice')).toBeEnabled()
+  })
+
+  // req: F-001.Req-13
+  // req: F-001.Req-11
+  it('ne garde jamais une tuile retournée : un rechargement la restitue cachée', async () => {
+    const app = await jusquAuTourDeParole()
+    await userEvent.click(tuile('Alice'))
+    await userEvent.click(oui())
+    const avant = localStorage.getItem(CLE_PARTIE)
+
+    app.unmount()
+    demarrerApp()
+
+    expect(localStorage.getItem(CLE_PARTIE)).toBe(avant)
+    expect(screen.getByRole('heading', { name: 'Tour de parole' })).toBeInTheDocument()
+    expect(motsDansLeDom()).toEqual([])
   })
 })
 
@@ -289,8 +377,8 @@ describe('abandon de partie', () => {
   // req: F-001.Req-12
   // req: F-001.Req-9
   it.each([
-    ['carte masquée', async () => {}],
-    ['carte révélée', () => reveler('Alice')],
+    ['aucune carte retournée', async () => {}],
+    ['carte retournée', () => userEvent.click(carte(1))],
   ])(
     'abandonne la distribution (%s) après confirmation : partie effacée, rien en historique, accueil',
     async (_cas, preparer) => {
@@ -317,7 +405,7 @@ describe('abandon de partie', () => {
     ['Échap', () => userEvent.keyboard('{Escape}')],
   ])('continue la partie à l’identique sur %s', async (_cas, refuser) => {
     await lancer()
-    await reveler('Alice')
+    await userEvent.click(carte(1))
     const avant = localStorage.getItem(CLE_PARTIE)
 
     await abandonner()
@@ -331,10 +419,7 @@ describe('abandon de partie', () => {
   // req: F-001.Req-12
   it('abandonne depuis le tour de parole', async () => {
     await lancer(['Alice', 'Bruno', 'Chloé'])
-    for (const nom of ['Alice', 'Bruno', 'Chloé']) {
-      await reveler(nom)
-      await userEvent.click(masquer())
-    }
+    await distribuer(['Alice', 'Bruno', 'Chloé'])
 
     await abandonner()
     await userEvent.click(oui())

@@ -8,22 +8,33 @@ export interface MotsDeLaPartie {
   motUndercover: string
 }
 
+/** Carte face cachée ; `joueurId` est celui du joueur qui l'a choisie (null avant). */
+export interface Carte {
+  role: Role
+  joueurId: string | null
+}
+
 /** Entier dans [0, borne) tiré par l'aléatoire injecté. */
 function indiceAuHasard(aleatoire: Aleatoire, borne: number): number {
   return Math.min(Math.floor(aleatoire.suivant() * borne), borne - 1)
 }
 
+/** Joueurs dans l'ordre de la liste (ordre de parole), sans rôle : ils choisiront leur carte. */
+export function creerJoueurs(noms: readonly string[]): Joueur[] {
+  return noms.map((nom, i) => ({ id: `j${i + 1}`, nom, elimine: false }))
+}
+
 /**
- * Attribue les rôles au hasard (mélange de Fisher-Yates), selon une répartition déjà validée ;
- * les joueurs gardent l'ordre de la liste, qui est l'ordre de parole (F-001 Req-2).
+ * Une carte par joueur, les rôles d'une répartition déjà validée mélangés au hasard
+ * (Fisher-Yates) ; l'app n'attribue aucun rôle (F-001 Req-2, décision du 2026-12-03).
  */
-export function attribuerRoles(
-  noms: readonly string[],
+export function melangerCartes(
+  nbJoueurs: number,
   configuration: ConfigurationRoles,
   aleatoire: Aleatoire,
-): Joueur[] {
+): Carte[] {
   const roles: Role[] = [
-    ...Array<Role>(nombreDeCivils(noms.length, configuration)).fill('civil'),
+    ...Array<Role>(nombreDeCivils(nbJoueurs, configuration)).fill('civil'),
     ...Array<Role>(configuration.undercover).fill('undercover'),
     ...Array<Role>(configuration.mrWhite).fill('mrWhite'),
   ]
@@ -31,7 +42,7 @@ export function attribuerRoles(
     const j = indiceAuHasard(aleatoire, i + 1)
     ;[roles[i], roles[j]] = [roles[j], roles[i]]
   }
-  return noms.map((nom, i) => ({ id: `j${i + 1}`, nom, role: roles[i], elimine: false }))
+  return roles.map((role) => ({ role, joueurId: null }))
 }
 
 /** L'un des deux mots, tiré au hasard, devient celui des Civils ; l'autre celui des Undercover. */
