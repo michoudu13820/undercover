@@ -119,6 +119,31 @@ test('au vote, sur un téléphone : une carte par joueur, 3 par rangée, et « �
   expect(d.y).toBeGreaterThan(a.y)
 })
 
+// source: F-006 (docs/specs/proposals/icone-espion.md) - icône d'espion de l'app et filigrane des cartes
+test('icône d’espion : icône de l’app (onglet, écran d’accueil) et filigrane léger des cartes', async ({
+  page,
+  request,
+}) => {
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+
+  for (const rel of ['icon', 'apple-touch-icon']) {
+    const href = await page.locator(`link[rel="${rel}"]`).getAttribute('href')
+    expect(href).toMatch(/espion/)
+    expect((await request.get(href!)).status()).toBe(200)
+  }
+
+  const filigrane = await carte(page, 'Carte 1').evaluate((element) => {
+    const style = getComputedStyle(element, '::before')
+    return {
+      image: style.maskImage || style.getPropertyValue('-webkit-mask-image'),
+      opacite: Number(style.opacity),
+    }
+  })
+  expect(filigrane.image).toMatch(/espion/)
+  expect(filigrane.opacite).toBeGreaterThan(0)
+  expect(filigrane.opacite).toBeLessThanOrEqual(0.25)
+})
+
 // req: F-001.Req-4
 // req: F-001.Req-13
 // source: retour utilisateur du 2026-12-03 (carte retournée par-dessus, sans décaler les autres)

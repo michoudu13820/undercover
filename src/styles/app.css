@@ -309,6 +309,26 @@
   overflow-wrap: anywhere;
   cursor: pointer;
   touch-action: manipulation;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Filigrane d'espion (F-006) : masque dans la couleur du texte de la carte, derrière le contenu. */
+.carte::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  z-index: -1;
+  background-color: currentColor;
+  opacity: var(--opacity-filigrane);
+  -webkit-mask: url('/icone-espion.svg') center / contain no-repeat;
+  mask: url('/icone-espion.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Face visible : le mot prime, filigrane deux fois plus discret. */
+.carte--retournee::before {
+  opacity: calc(var(--opacity-filigrane) / 2);
 }
 
 .tuile {

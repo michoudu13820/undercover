@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#1d1d1f">
+  <!-- Icône d'espion originale (F-006) : chapeau, lunettes, col de manteau. -->
+  <path d="M19 22c0-9 4-14 13-14s13 5 13 14z" />
+  <ellipse cx="32" cy="23" rx="23" ry="4.5" />
+  <path
+    d="M15 30h34v2.5c0 4.5-3.2 7-7.2 7-3.8 0-6.1-2.3-7.1-5h-5.4c-1 2.7-3.3 5-7.1 5-4 0-7.2-2.5-7.2-7z"
+  />
+  <path d="M8 60c0-11 5-16.5 15-19l9 19 9-19c10 2.5 15 8 15 19z" />
+</svg>

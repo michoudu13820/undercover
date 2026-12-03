@@ -1,6 +1,6 @@
 # Spec - Icône d'espion sur les cartes et en icône de l'application
 
-**Statut** : À implémenter
+**Statut** : Livrée le 2026-12-03 (icônes du manifest : avec NF-002)
 **Priorité** : Moyenne
 **Dépendances** : image source exploitable (voir Prérequis) ; NF-002 pour l'icône de l'app installée
 
@@ -41,6 +41,8 @@ l'application, afin de reconnaître le jeu d'un coup d'œil.
   incrustée (alpha jusqu'à ~30 sur les lignes), typique d'un aperçu de banque d'icônes. Il faut
   une version sans cette trame, dont la licence autorise l'usage dans l'app (et l'attribution
   éventuelle à afficher), ou une icône redessinée. La trame n'est pas retirée à la main.
+  **Décision** : icône originale redessinée en SVG (`public/icone-espion.svg`), filigrane par
+  masque CSS dans la couleur du texte (token `--opacity-filigrane`, moitié sur la face visible).
 
 ## Ce que ça ne change pas
 Aucune règle du jeu, aucun stockage ; tailles et disposition des cartes inchangées.

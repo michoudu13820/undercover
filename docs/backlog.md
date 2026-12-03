@@ -17,15 +17,15 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-003 | Écran Historique des parties (liste, détail d'un résultat, effacement) | P2 | M | TODO | v1 | - |
 | F-004 | Écran Classement (points cumulés par joueur, dérivés de l'historique) | P2 | S | TODO | v1 | - |
 | F-005 | Mise à jour automatique de l'app installée, sans la supprimer ni la réinstaller (appliquée hors partie) | P1 | M | TODO | v1 | - |
-| F-006 | Icône d'espion : en fond léger de toutes les cartes et en icône de l'application | P2 | S | TODO | v1 | - |
+| F-006 | Icône d'espion : en fond léger de toutes les cartes et en icône de l'application | P2 | S | Done (2026-12-03) | v1 | - |
 
 F-005 : fiche `docs/specs/proposals/mise-a-jour-auto-pwa.md` ; dépend de NF-002 et SEC-001 ;
 remet en question la décision `registerType: 'prompt'` de `docs/ARCHITECTURE.md` (arbitrage
 `/architect` avant `/product-spec`).
 
-F-006 : fiche `docs/specs/proposals/icone-espion.md` ; prérequis : une version de l'image sans
-la trame en damier de `source-image/spy-icon.png` et dont la licence autorise l'usage ; l'icône
-installée (manifest) arrive avec NF-002.
+F-006 : fiche `docs/specs/proposals/icone-espion.md` ; icône originale dessinée en SVG
+(`public/icone-espion.svg`, `public/apple-touch-icon-espion.png`) plutôt que l'aperçu sous trame
+de `source-image/spy-icon.png` ; icônes 192/512 du manifest à faire avec NF-002.
 
 ## ⚙️ Valeur opérationnelle
 
