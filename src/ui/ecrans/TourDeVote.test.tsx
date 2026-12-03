@@ -141,6 +141,10 @@ describe('vote et élimination', () => {
     expect(screen.getByRole('heading', { name: 'Élimination' })).toBeInTheDocument()
     expect(screen.getByText('Alice quitte la partie.')).toBeInTheDocument()
     expect(screen.getByText('Son rôle : Civil')).toBeInTheDocument()
+    // source: UX-005 - annonce et rôle réunis sur une même carte.
+    expect(screen.getByRole('region', { name: 'Alice quitte la partie.' })).toHaveTextContent(
+      'Son rôle : Civil',
+    )
     expect(partieStockee().eliminations).toEqual([{ tour: 1, joueurId: 'j1' }])
   })
 

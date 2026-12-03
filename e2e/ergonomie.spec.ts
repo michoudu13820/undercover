@@ -102,6 +102,30 @@ test('filigrane deux fois plus discret sur les cartes à texte (tour de parole) 
   expect(parole).toBeCloseTo(faceCachee / 2, 3)
 })
 
+// source: UX-005 (docs/specs/stories/UX-005-elimination-carte.story.md)
+test('élimination : grande carte, rôle en très grand', async ({ page }) => {
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'])
+  for (const numero of [1, 2, 3, 4, 5]) {
+    await carte(page, `Carte ${numero}`).click()
+    await recacher(page)
+  }
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+  await page
+    .getByRole('list', { name: 'Désigner l’éliminé' })
+    .getByRole('button', { name: 'Alice' })
+    .click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+
+  const annonce = page.getByRole('region', { name: 'Alice quitte la partie.' })
+  const boite = (await annonce.boundingBox())!
+  expect(boite.width).toBeGreaterThanOrEqual(300)
+  expect(boite.height).toBeGreaterThanOrEqual(200)
+  const taille = await annonce
+    .getByText(/^Son rôle :/)
+    .evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
+  expect(taille).toBeGreaterThanOrEqual(28)
+})
+
 // source: UX-003 (docs/specs/stories/UX-003-preparation-une-sortie.story.md)
 test('préparation à 12 joueurs : « Lancer » et « Retour » visibles sans défiler', async ({
   page,

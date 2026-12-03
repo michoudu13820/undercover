@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import { roleDe, type ActionPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
@@ -15,13 +16,19 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
   const { t } = useI18n()
   const nom = partie.joueurs.find((joueur) => joueur.id === joueurId)?.nom ?? ''
   const role = roleDe(partie, joueurId)
+  const idAnnonce = useId()
   return (
     <main className="ecran ecran--elimination">
       <h1 className="ecran__titre">{t('elimination.titre')}</h1>
-      <p className="elimination__annonce">{t('elimination.annonce', { nom })}</p>
-      {role && (
-        <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
-      )}
+      {/* UX-005 : le moment que tout le groupe regarde, sur une grande carte. */}
+      <section className="carte carte--annonce" aria-labelledby={idAnnonce}>
+        <p id={idAnnonce} className="elimination__annonce">
+          {t('elimination.annonce', { nom })}
+        </p>
+        {role && (
+          <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
+        )}
+      </section>
       <div className="ecran__actions">
         <Bouton
           variante="primaire"

@@ -593,6 +593,27 @@
   font-weight: 600;
 }
 
+/* Élimination (UX-005) : grande carte, prénom puis rôle en très grand. */
+.carte--annonce {
+  aspect-ratio: auto;
+  min-height: 240px;
+  cursor: default;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-accent);
+  text-align: center;
+}
+
+.carte--annonce p {
+  margin: 0;
+}
+
+.elimination__role {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .tuile--eliminee {
   text-decoration: line-through;
 }
