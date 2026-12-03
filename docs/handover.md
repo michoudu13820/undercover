@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: 236d14d
+sha: 9fc5192
 date: 2026-12-03
 ---
 
@@ -10,10 +10,9 @@ F-001 - Jouer une partie complète d'Undercover sur un téléphone partagé (spe
 `docs/specs/details/METIER/F-001-partie-complete.spec.md`).
 
 ## Étape du parcours
-Implémentation 4/6 : F-001-1 à F-001-4 livrées et committées (dernière : devinette de
-Mr. White ; cartes prises marquées de l'initiale du joueur). F-001-4 en attente de validation.
-Prochaine story : F-001-5 (résultat, points, historique) -
-`docs/specs/stories/F-001-5-resultat-points.story.md`.
+Implémentation 5/6 : F-001-1 à F-001-5 livrées et committées (dernière : points et enregistrement
+du résultat dans l'historique). F-001-5 en attente de validation. Prochaine story : F-001-6
+(reprise et abandon) - `docs/specs/stories/F-001-6-reprise-abandon.story.md`.
 
 ## Décisions prises
 - Les stories s'enchaînent dans l'ordre avec un arrêt après chacune pour validation - choix utilisateur.
@@ -30,7 +29,10 @@ Prochaine story : F-001-5 (résultat, points, historique) -
 - États persistés : distribution, discussion (`premier`), vote (`tirage` d'égalité enregistré),
   elimination, terminee (`vainqueur`). Règles dans `src/partie/domain/regles.ts`. F-001-4 insère
   la devinette (fait : état `devinette`, `terminee` avec `vainqueur: 'mrWhite'` et `gagnantId`).
-- Provisoires : « Accueil » de l'écran Fin efface la partie sans résultat (F-001-5 l'enregistre) ;
+- Fin de partie (F-001-5) : `ecranDePartie` (`src/ui/App.tsx`) transforme une partie terminée en
+  écran `fin` : `resultatDe` (`src/partie/domain/resultat.ts`) puis `enregistrerFin` (historique, puis
+  partie en cours effacée). Résultat sans points, identifié par l'id de partie (jamais en double) ;
+  barème `src/classement/domain/bareme.ts`. Échec d'écriture : seul « Réessayer » est proposé.
 - Double tap : un clic de `detail > 1` est ignoré sur les boutons qui changent d'écran au même
   emplacement (carte retournée, « Continuer », « Passer au vote »).
 - Tests UI : démarrage commun `src/test/demarrerApp.tsx` (aléatoire 0.99 = rôles non mélangés,
@@ -47,17 +49,19 @@ Prochaine story : F-001-5 (résultat, points, historique) -
 - Tout est committé ; aucun fichier en attente.
 
 ## Tests rouges
-- aucun (299 tests Vitest, 8 e2e Playwright verts ; couverture de référence 98,88 %).
+- aucun (336 tests Vitest, 8 e2e Playwright verts ; couverture de référence 98,98 %).
 
 ## Prochaines étapes
-1. Attendre la validation de F-001-4 par l'utilisateur.
-2. Lire la story F-001-5 et l'implémenter en TDD (barème de points, résultat ajouté à l'historique
-   ≤ 200, quota dépassé, « Rejouer » / « Accueil » remplaçant le bouton provisoire de Fin).
+1. Attendre la validation de F-001-5 par l'utilisateur.
+2. Lire la story F-001-6 et l'implémenter en TDD.
 3. Fin de story : lint, `npx vitest run --coverage`, `sh scripts/validate_coverage_convention.sh`,
    build, `npx playwright test`, scripts `validate_*_convention.sh`, `/review`, doc (story, spec,
    backlog), commit, arrêt pour validation.
 
 ## Questions ouvertes
+- Écran de fin quand l'enregistrement échoue durablement : pas de sortie sans enregistrer (seul
+  « Réessayer ») - à trancher par l'utilisateur.
+- IHM jugée perfectible par l'utilisateur (validation de F-001-4) - pistes à recueillir.
 - Permissions des commandes de la stack absentes de `.claude/settings.json` - à ajouter par l'utilisateur.
 - Focus clavier perdu quand « Monter » amène un joueur en tête (bouton désactivé) - audit `/accessibility`.
 - Prettier : plusieurs fichiers antérieurs à F-001-2 ne sont pas formatés (`preparation.ts`,
