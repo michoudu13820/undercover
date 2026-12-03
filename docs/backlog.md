@@ -16,6 +16,11 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-002 | Gérer ses paires de mots perso (ajout, suppression, tirage avec la banque) | P2 | M | TODO | v1 | - |
 | F-003 | Écran Historique des parties (liste, détail d'un résultat, effacement) | P2 | M | TODO | v1 | - |
 | F-004 | Écran Classement (points cumulés par joueur, dérivés de l'historique) | P2 | S | TODO | v1 | - |
+| F-005 | Mise à jour automatique de l'app installée, sans la supprimer ni la réinstaller (appliquée hors partie) | P1 | M | TODO | v1 | - |
+
+F-005 : fiche `docs/specs/proposals/mise-a-jour-auto-pwa.md` ; dépend de NF-002 et SEC-001 ;
+remet en question la décision `registerType: 'prompt'` de `docs/ARCHITECTURE.md` (arbitrage
+`/architect` avant `/product-spec`).
 
 ## ⚙️ Valeur opérationnelle
 
