@@ -15,7 +15,6 @@ import {
   type ErreurNom,
 } from '../../partie'
 import { Bouton } from '../composants/Bouton'
-import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { Confirmation } from '../composants/Confirmation'
 
 /** Aucune paire disponible (F-001 Req-3), ou échec inattendu (ex. banque non chargée). */
@@ -167,12 +166,8 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
         </section>
       )}
 
-      <div className="ecran__actions">
-        <Bouton
-          onClick={() => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())}
-        >
-          {t('preparation.retour')}
-        </Bouton>
+      {/* UX-003 : une seule sortie (« Retour »), actions fixées en bas de l'écran. */}
+      <div className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
         {raisonLancement && (
           <p id={ids.raisonLancement} className="raison">
             {t(`preparation.raison.${raisonLancement}`)}
@@ -188,6 +183,11 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
           </p>
         )}
         <Bouton
+          onClick={() => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())}
+        >
+          {t('preparation.retour')}
+        </Bouton>
+        <Bouton
           variante="primaire"
           disabled={raisonLancement !== null}
           aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
@@ -195,7 +195,6 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
         >
           {t('preparation.lancer')}
         </Bouton>
-        <BoutonAbandonner surAbandon={surRetour} />
       </div>
 
       {confirmerRetour && (

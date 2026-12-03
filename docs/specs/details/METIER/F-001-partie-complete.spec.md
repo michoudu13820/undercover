@@ -581,7 +581,7 @@ Feature: Jouer une partie complète d'Undercover
 - [x] Actions de fin de partie : « Rejouer avec les mêmes joueurs », « Accueil » (Req-8) : `src/ui/ecrans/Fin.test.tsx::actions de fin de partie`
 - [x] Composants : choix et retournement d'une carte, masquage sur `visibilitychange`, mot absent du DOM (Req-4) : `src/ui/ecrans/Distribution.test.tsx::lancement et distribution des mots`
 - [x] Revoir son mot pendant la partie : tuiles, confirmation d'identité, masquage, jamais enregistré (Req-13) : `src/ui/ecrans/Distribution.test.tsx::revoir son mot pendant la partie` ; absentes du vote : `src/ui/ecrans/TourDeVote.test.tsx::vote et élimination`
-- [x] Abandon : confirmé, refusé (NON, Échap), depuis la préparation, la distribution, le tour de parole, le vote et l'élimination ; absent en fin de partie (Req-12) : `src/ui/ecrans/Distribution.test.tsx::abandon de partie`, `src/ui/ecrans/TourDeVote.test.tsx::abandon et reprise pendant le jeu`, `src/partie/application/actionsPartie.test.ts::abandonner efface la partie en cours`
+- [x] Abandon : confirmé, refusé (NON, Échap), depuis la distribution, le tour de parole, le vote et l'élimination ; absent en fin de partie et sur la préparation, quittée par « Retour » (Req-12, UX-003) : `src/ui/ecrans/Distribution.test.tsx::abandon de partie`, `src/ui/ecrans/TourDeVote.test.tsx::abandon et reprise pendant le jeu`, `src/partie/application/actionsPartie.test.ts::abandonner efface la partie en cours`
 
 ### E2E UI (`/e2e`)
 - [x] Partie complète jusqu'à la victoire des Civils (Chromium, WebKit) : `e2e/distribution.spec.ts::partie jusqu’à la victoire des Civils` (points affichés, « Rejouer »)

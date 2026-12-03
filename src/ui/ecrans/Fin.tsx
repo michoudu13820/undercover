@@ -62,7 +62,7 @@ export function Fin({
         ))}
       </ul>
       {enregistrement.ok ? (
-        <div className="ecran__actions">
+        <div className="ecran__actions ecran__actions--fixes">
           <Bouton variante="primaire" onClick={surRejouer}>
             {t('fin.rejouer')}
           </Bouton>
@@ -73,7 +73,7 @@ export function Fin({
           <p className="champ__erreur" role="alert">
             {t(`fin.erreur.${enregistrement.raison}`)}
           </p>
-          <div className="ecran__actions">
+          <div className="ecran__actions ecran__actions--fixes">
             <Bouton variante="primaire" onClick={surReessayer}>
               {t('fin.reessayer')}
             </Bouton>

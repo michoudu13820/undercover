@@ -433,13 +433,15 @@ describe('abandon de partie', () => {
   })
 
   // req: F-001.Req-12
-  it('abandonne depuis la préparation : accueil, liste mémorisée inchangée', async () => {
+  // source: UX-003 - « Retour » est la seule sortie de la préparation (pas d'« Abandonner »).
+  it('quitte la préparation par « Retour », confirmé : accueil, liste mémorisée inchangée', async () => {
     dependancesDeTest().depotJoueursMemorises.memoriser(['Alice', 'Bruno', 'Chloé'])
     demarrerApp()
     await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
     await userEvent.click(screen.getByRole('button', { name: 'Retirer Alice' }))
 
-    await abandonner()
+    expect(screen.queryByRole('button', { name: 'Abandonner' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     await userEvent.click(oui())
 
     expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()

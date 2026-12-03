@@ -114,6 +114,38 @@
   gap: var(--space-2);
 }
 
+/* Actions toujours visibles en bas de l'écran, même quand la liste défile (UX-002, UX-003). */
+.ecran__actions--fixes {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-inline: calc(-1 * var(--space-4));
+  margin-bottom: calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Deux actions côte à côte : la secondaire à gauche, la principale (plus large) à droite. */
+.ecran__actions--ligne {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ecran__actions--ligne > .bouton {
+  flex: 1 1 0;
+}
+
+.ecran__actions--ligne > .bouton--primaire {
+  flex-grow: 2;
+}
+
+.ecran__actions--ligne > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .ecran__vide,
 .raison {
   margin: var(--space-2) 0 0;

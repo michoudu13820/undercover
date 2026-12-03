@@ -40,7 +40,14 @@ test('rechargement pendant qu’une carte est retournée : elle revient cachée,
   await expect(carte(page, 'Carte 2')).toBeEnabled()
   await expect(carte(page, 'Carte 1')).toBeDisabled()
   await expect(page.getByTestId('mot-revele')).toHaveCount(0)
-  expect(await page.content()).not.toContain(texte)
+  // Le mot entier, dans le DOM de l'app (texte et attributs) : un mot court comme « fer » se
+  // retrouve sinon dans le code de la page (« reference »), sans fuite réelle.
+  const dom = await page.locator('#root').evaluate((racine) => racine.outerHTML)
+  const motEntier = new RegExp(
+    `(^|[^\\p{L}])${texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`,
+    'u',
+  )
+  expect(dom).not.toMatch(motEntier)
 })
 
 // req: F-001.Req-4
