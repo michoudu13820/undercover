@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "UX-001",
+  "verdict": "CONCERNS",
+  "criteres": [
+    { "id": "UX-001", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "src/ui/ecrans/Fin.test.tsx", "nom": "points et enregistrement du résultat" }], "note": "" },
+    { "id": "UX-002", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "e2e/ergonomie.spec.ts", "nom": "fin de partie à 12 joueurs" }], "note": "" },
+    { "id": "UX-003", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "e2e/ergonomie.spec.ts", "nom": "préparation à 12 joueurs" }], "note": "" },
+    { "id": "UX-004", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "e2e/ergonomie.spec.ts", "nom": "carte prise lisible" }], "note": "" },
+    { "id": "UX-005", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "e2e/ergonomie.spec.ts", "nom": "élimination" }], "note": "" },
+    { "id": "UX-006", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "src/ui/ecrans/Regles.test.tsx", "nom": "règles du jeu" }], "note": "" },
+    { "id": "UX-007", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "e2e/ergonomie.spec.ts", "nom": "filigrane deux fois plus discret" }], "note": "" },
+    { "id": "UX-008", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "e2e/ergonomie.spec.ts", "nom": "vote à 6 joueurs" }], "note": "" },
+    { "id": "UX-009", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "src/ui/ecrans/TourDeVote.test.tsx", "nom": "vote et élimination" }], "note": "" },
+    { "id": "UX-010", "statut": "COUVERT", "execution": "VERT", "tests": [{ "fichier": "src/ui/ecrans/Fin.test.tsx", "nom": "points et enregistrement du résultat" }], "note": "" }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

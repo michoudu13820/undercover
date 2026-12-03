@@ -15,9 +15,9 @@ Then  le filigrane y est deux fois plus discret que sur les cartes face cachée
 - `src/styles/app.css`
 
 ## Definition of Done
-- [ ] Code implémenté et testé (test vu échouer avant le code)
-- [ ] Tests passent, e2e verts (Chromium, WebKit)
-- [ ] Documentation mise à jour si applicable
+- [x] Code implémenté et testé (test vu échouer avant le code)
+- [x] Tests passent, e2e verts (Chromium, WebKit)
+- [x] Documentation mise à jour si applicable
 
 ## Statut
-🔵 À faire
+✅ Livrée le 2026-12-03 (commit `a92d08f`).

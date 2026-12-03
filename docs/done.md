@@ -70,3 +70,15 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   aucune violation - test vu échouer avec `default-src 'none'`).
 - Limite : en-têtes réellement servis par Netlify à vérifier après le premier déploiement
   (`scripts/smoke_post_deploiement.sh`).
+
+## UX-001 à UX-010 - Corrections de l'audit UX/UI (livré le 2026-12-03)
+
+- Audit `docs/audits/2026-12-03-ux-ui.md` ; une story par constat (`docs/specs/stories/UX-0*.story.md`).
+- Fin en cartes, gagnants d'abord, mots une seule fois (UX-001, UX-010) ; actions collées en bas
+  de la fin et de la préparation (UX-002, UX-003, préparation quittée par « Retour » seul) ; cartes
+  prises lisibles, contraste ≥ 4,5:1 (UX-004) ; élimination sur une grande carte (UX-005) ; règles
+  du jeu depuis l'accueil (UX-006) ; filigrane discret sur les cartes à texte (UX-007) ; « Égalité »
+  visible sans défiler, consigne et retour en haut (UX-008, UX-009).
+- Tests : `e2e/ergonomie.spec.ts` (360 × 640, Chromium, WebKit), `src/ui/ecrans/Fin.test.tsx`,
+  `src/ui/ecrans/Regles.test.tsx`, `src/ui/ecrans/TourDeVote.test.tsx`.
+- Limite : vérifié en navigateur de bureau au format téléphone, pas sur un vrai téléphone.

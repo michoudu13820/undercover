@@ -18,18 +18,18 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-004 | Écran Classement (points cumulés par joueur, dérivés de l'historique) | P2 | S | TODO | v1 | - |
 | F-005 | Mise à jour automatique de l'app installée, appliquée sur l'accueil - livré, détail dans `docs/done.md` | P1 | M | Done (2026-12-03) | v1 | - |
 | F-006 | Icône d'espion : en fond léger de toutes les cartes et en icône de l'application | P2 | S | Done (2026-12-03) | v1 | - |
-| UX-001 | Écran de fin en cartes, gagnants en avant (`docs/specs/stories/UX-001-fin-cartes.story.md`) | P1 | M | TODO | v1 | - |
-| UX-002 | Actions de l'écran de fin toujours visibles (`docs/specs/stories/UX-002-fin-actions-fixes.story.md`) | P1 | S | TODO | v1 | - |
-| UX-003 | Préparation : une seule sortie, « Lancer » toujours visible (`docs/specs/stories/UX-003-preparation-une-sortie.story.md`) | P1 | S | TODO | v1 | - |
-| UX-004 | Cartes prises lisibles dans les deux thèmes (`docs/specs/stories/UX-004-cartes-prises-lisibles.story.md`) | P1 | S | TODO | v1 | - |
-| UX-005 | Élimination annoncée sur une grande carte (`docs/specs/stories/UX-005-elimination-carte.story.md`) | P1 | S | TODO | v1 | - |
-| UX-006 | Règles du jeu accessibles depuis l'accueil (`docs/specs/stories/UX-006-regles-du-jeu.story.md`) | P2 | S | TODO | v1 | - |
-| UX-007 | Filigrane plus discret derrière les textes (`docs/specs/stories/UX-007-filigrane-discret.story.md`) | P2 | XS | TODO | v1 | - |
-| UX-008 | Vote : « Égalité » visible sans défiler (`docs/specs/stories/UX-008-vote-egalite-visible.story.md`) | P2 | S | TODO | v1 | - |
-| UX-009 | Égalité : consigne claire, écran en haut (`docs/specs/stories/UX-009-egalite-consigne.story.md`) | P2 | XS | TODO | v1 | - |
-| UX-010 | Écran de fin : les deux mots affichés une seule fois (`docs/specs/stories/UX-010-fin-mots-une-fois.story.md`) | P2 | XS | TODO | v1 | - |
+| UX-001 | Écran de fin en cartes, gagnants en avant (`docs/specs/stories/UX-001-fin-cartes.story.md`) | P1 | M | Done (2026-12-03) | v1 | - |
+| UX-002 | Actions de l'écran de fin toujours visibles (`docs/specs/stories/UX-002-fin-actions-fixes.story.md`) | P1 | S | Done (2026-12-03) | v1 | - |
+| UX-003 | Préparation : une seule sortie, « Lancer » toujours visible (`docs/specs/stories/UX-003-preparation-une-sortie.story.md`) | P1 | S | Done (2026-12-03) | v1 | - |
+| UX-004 | Cartes prises lisibles dans les deux thèmes (`docs/specs/stories/UX-004-cartes-prises-lisibles.story.md`) | P1 | S | Done (2026-12-03) | v1 | - |
+| UX-005 | Élimination annoncée sur une grande carte (`docs/specs/stories/UX-005-elimination-carte.story.md`) | P1 | S | Done (2026-12-03) | v1 | - |
+| UX-006 | Règles du jeu accessibles depuis l'accueil (`docs/specs/stories/UX-006-regles-du-jeu.story.md`) | P2 | S | Done (2026-12-03) | v1 | - |
+| UX-007 | Filigrane plus discret derrière les textes (`docs/specs/stories/UX-007-filigrane-discret.story.md`) | P2 | XS | Done (2026-12-03) | v1 | - |
+| UX-008 | Vote : « Égalité » visible sans défiler (`docs/specs/stories/UX-008-vote-egalite-visible.story.md`) | P2 | S | Done (2026-12-03) | v1 | - |
+| UX-009 | Égalité : consigne claire, écran en haut (`docs/specs/stories/UX-009-egalite-consigne.story.md`) | P2 | XS | Done (2026-12-03) | v1 | - |
+| UX-010 | Écran de fin : les deux mots affichés une seule fois (`docs/specs/stories/UX-010-fin-mots-une-fois.story.md`) | P2 | XS | Done (2026-12-03) | v1 | - |
 
-UX-001 à UX-010 : constats de l'audit `docs/audits/2026-12-03-ux-ui.md` (5 🟠 en P1, 5 🟡 en P2).
+UX-001 à UX-010 : constats de l'audit `docs/audits/2026-12-03-ux-ui.md` (5 🟠 en P1, 5 🟡 en P2), tous livrés le 2026-12-03 - détail dans `docs/done.md`.
 
 F-005 : fiche `docs/specs/proposals/mise-a-jour-auto-pwa.md` ; arbitré le 2026-12-03 (décision
 utilisateur) : `registerType: 'prompt'` conservé, nouvelle version appliquée par l'app sur
