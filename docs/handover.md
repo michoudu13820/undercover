@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: d1b52aa
+sha: bb80a2b
 date: 2026-12-03
 ---
 
@@ -50,7 +50,7 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
 - Tout est committé ; aucun fichier en attente.
 
 ## Tests rouges
-- aucun (348 tests Vitest, 14 e2e Playwright verts ; couverture de référence 99 %).
+- aucun (349 tests Vitest, 16 e2e Playwright verts ; couverture de référence 99 %).
 
 ## Prochaines étapes
 1. Attendre la validation de F-001-5 par l'utilisateur.
@@ -60,6 +60,8 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
    backlog), commit, arrêt pour validation.
 
 ## Questions ouvertes
+- F-006 (icône d'espion) bloquée : `source-image/spy-icon.png` porte une trame en damier
+  incrustée (aperçu de banque d'icônes) ; attendre une image propre et sa licence. Dossier non committé.
 - IHM : cartes agrandies mobile first (retour utilisateur du 2026-12-03, `.cartes` 3 par rangée, tuiles 2, vote en cartes avec « Égalité » pleine largeur, pas de tuiles au vote) ;
   autres écrans (tuiles, vote, fin) à revoir dans le même esprit si l'utilisateur le demande.
 - Permissions des commandes de la stack absentes de `.claude/settings.json` - à ajouter par l'utilisateur.
