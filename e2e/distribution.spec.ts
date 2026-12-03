@@ -11,6 +11,13 @@ async function lancerAvec(page: Page, noms: string[]) {
   await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
 }
 
+/**
+ * Recache la carte retournée au clavier (Entrée : detail = 0). Un clic juste après le
+ * retournement, au même endroit, compte comme 2e appui d'un double tap et est ignoré (Req-4).
+ */
+const recacher = (page: Page) =>
+  page.getByRole('button', { name: /Touche la carte pour la recacher/ }).press('Enter')
+
 const carte = (page: Page, nom: string) =>
   page.getByRole('list', { name: 'Cartes' }).getByRole('button', { name: nom, exact: true })
 
@@ -43,14 +50,14 @@ test('reprise d’une partie après fermeture : même joueur, cartes prises gris
 }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
   await carte(page, 'Carte 1').click()
-  await page.getByText('Touche la carte pour la recacher').click()
+  await recacher(page)
   await expect(page.getByText('Au tour de Bruno : choisis une carte.')).toBeVisible()
 
   await page.goto('about:blank')
   await page.goto('/')
 
   await expect(page.getByText('Au tour de Bruno : choisis une carte.')).toBeVisible()
-  await expect(carte(page, 'Carte 1, prise')).toBeDisabled()
+  await expect(carte(page, 'Carte 1, prise par Alice')).toBeDisabled()
   await expect(carte(page, 'Carte 2')).toBeEnabled()
   await expect(page.getByTestId('mot-revele')).toHaveCount(0)
 })
@@ -68,7 +75,7 @@ test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot
   for (const numero of [1, 2, 3]) {
     await carte(page, `Carte ${numero}`).click()
     mots.push((await page.getByTestId('mot-revele').textContent()) ?? '')
-    await page.getByText('Touche la carte pour la recacher').click()
+    await recacher(page)
   }
   // 3 joueurs : 2 Civils (même mot) et 1 Undercover (l'autre mot).
   const intrus = noms[mots.findIndex((mot) => mots.filter((m) => m === mot).length === 1)]

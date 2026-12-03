@@ -46,7 +46,7 @@
   "discussion.titre": "Tour de parole",
   "distribution.consigneRevoir": "Au tour {deNom} : touche ta carte pour la revoir.",
   "distribution.carte": "Carte {numero}",
-  "distribution.carte.prise": "Carte {numero}, prise",
+  "distribution.carte.prise": "Carte {numero}, prise par {nom}",
   "carte.recacher": "Touche la carte pour la recacher",
   "tuiles.libelle": "Joueurs",
   "tuiles.confirmation": "Je confirme, je suis bien {nom}",

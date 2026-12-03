@@ -107,7 +107,8 @@ attribue pas de rôle ; pas de confirmation d'identité à la distribution).
 
 **Critères d'acceptation**
 - L'écran annonce « Au tour de <nom> : choisis une carte » et dispose autant de cartes face cachée
-  que de joueurs, sans nom ni indice de rôle ; les cartes déjà prises sont grisées et inactives.
+  que de joueurs, sans nom ni indice de rôle ; les cartes déjà prises sont grisées, inactives et
+  portent l'initiale du joueur qui l'a prise (décision utilisateur du 2026-12-03).
 - Toucher une carte libre la retourne : elle affiche le mot de son rôle (Civil, Undercover) ou
   « Tu es Mr. White » (sans mot) ; cette carte devient celle du joueur dont c'est le tour.
 - Toucher la carte retournée la recache : elle devient grisée et c'est au tour du joueur suivant.
@@ -412,7 +413,7 @@ Feature: Jouer une partie complète d'Undercover
   Scenario: Recacher la carte et passer au joueur suivant
     Given la carte d'Alice est retournée
     When Alice touche la carte
-    Then la carte est grisée et aucun mot n'est présent à l'écran ni dans le DOM
+    Then la carte est grisée, porte l'initiale "A" et aucun mot n'est présent à l'écran ni dans le DOM
     And c'est le tour du joueur suivant dans la liste, qui ne peut choisir qu'une carte libre
 
   Scenario: Masquage automatique en arrière-plan

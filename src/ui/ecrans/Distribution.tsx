@@ -25,6 +25,7 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
   const paquet = useRef<HTMLOListElement>(null)
   const courant = partie.joueurs[etat.joueur]
   const parametres = { nom: courant.nom, deNom: deNom(courant.nom) }
+  const nomDe = (id: string | null) => partie.joueurs.find((joueur) => joueur.id === id)?.nom ?? ''
 
   // Au changement de joueur, le focus va à la première carte qu'il peut toucher.
   useEffect(() => {
@@ -69,6 +70,7 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
           const prise = carte.joueurId !== null && !sienne
           const active = etat.carte === null ? carte.joueurId === null : sienne
           const numero = String(index + 1)
+          const proprietaire = nomDe(carte.joueurId)
           return (
             <li key={index} className={retournee ? 'cartes__retournee' : undefined}>
               <button
@@ -78,7 +80,10 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
                 aria-label={
                   retournee
                     ? undefined
-                    : t(prise ? 'distribution.carte.prise' : 'distribution.carte', { numero })
+                    : t(prise ? 'distribution.carte.prise' : 'distribution.carte', {
+                        numero,
+                        nom: proprietaire,
+                      })
                 }
                 onClick={(evenement) => toucher(index, evenement)}
               >
@@ -86,7 +91,7 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
                   <FaceCarte mot={motDe(carte.role, partie.paire)} />
                 ) : (
                   <span className="carte__dos" aria-hidden="true">
-                    ?
+                    {prise ? initiale(proprietaire) : '?'}
                   </span>
                 )}
               </button>
@@ -100,4 +105,9 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
       </div>
     </main>
   )
+}
+
+/** Initiale d'un nom (premier caractère, en majuscule) : marque la carte prise (Req-4). */
+function initiale(nom: string): string {
+  return (Array.from(nom.trim())[0] ?? '').toLocaleUpperCase('fr')
 }

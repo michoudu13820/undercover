@@ -46,7 +46,7 @@
   "discussion.titre": "Speaking round",
   "distribution.consigneRevoir": "{nom}'s turn: tap your card to see it again.",
   "distribution.carte": "Card {numero}",
-  "distribution.carte.prise": "Card {numero}, taken",
+  "distribution.carte.prise": "Card {numero}, taken by {nom}",
   "carte.recacher": "Tap the card to hide it",
   "tuiles.libelle": "Players",
   "tuiles.confirmation": "I confirm I am {nom}",
