@@ -158,6 +158,67 @@ describe('tour de parole, vote, élimination et victoire', () => {
     expect(apres.etat).toEqual({ nom: 'terminee', vainqueur: 'infiltres' })
   })
 
+  // req: F-001.Req-6
+  // req: F-001.Req-7
+  it('un Mr. White éliminé passe à la devinette après l’annonce de son rôle', () => {
+    const apres = jouer(enDiscussion(CINQ), fixe(0), voter, eliminer('j5'), continuer)
+
+    expect(apres.etat).toEqual({ nom: 'devinette', joueurId: 'j5' })
+  })
+
+  // req: F-001.Req-7
+  it('devinette juste : Mr. White gagne seul, la partie est terminée', () => {
+    const devinette = jouer(enDiscussion(CINQ), fixe(0), voter, eliminer('j5'), continuer)
+
+    const fin = jouer(devinette, fixe(0), { type: 'deviner', reponse: ' CHAT ' })
+
+    expect(fin.etat).toEqual({ nom: 'terminee', vainqueur: 'mrWhite', gagnantId: 'j5' })
+    expect(peutAbandonner(fin)).toBe(false)
+  })
+
+  // req: F-001.Req-7
+  // req: F-001.Req-8
+  it('devinette fausse alors qu’il reste un Undercover et 2 Civils ou plus : nouveau tour', () => {
+    const devinette = jouer(enDiscussion(CINQ), fixe(0), voter, eliminer('j5'), continuer)
+
+    const suite = jouer(devinette, fixe(0), { type: 'deviner', reponse: 'chats' })
+
+    expect(suite.tour).toBe(2)
+    expect(suite.etat).toEqual({ nom: 'discussion', premier: 0 })
+  })
+
+  // req: F-001.Req-8
+  it('dernier infiltré Mr. White qui rate sa devinette : victoire des Civils', () => {
+    const devinette = jouer(
+      enDiscussion(['civil', 'civil', 'civil', 'mrWhite']),
+      fixe(0),
+      voter,
+      eliminer('j4'),
+      continuer,
+    )
+
+    expect(jouer(devinette, fixe(0), { type: 'deviner', reponse: 'tigre' }).etat).toEqual({
+      nom: 'terminee',
+      vainqueur: 'civils',
+    })
+  })
+
+  // req: F-001.Req-7
+  it('refuse une devinette vide ou trop longue, et toute devinette hors de son état', () => {
+    const devinette = jouer(enDiscussion(CINQ), fixe(0), voter, eliminer('j5'), continuer)
+
+    for (const reponse of ['  ', 'x'.repeat(31)]) {
+      expect(transition(devinette, { type: 'deviner', reponse }, fixe(0))).toEqual({
+        ok: false,
+        raison: 'devinetteInvalide',
+      })
+    }
+    expect(transition(devinette, continuer, fixe(0)).ok).toBe(false)
+    expect(transition(enDiscussion(CINQ), { type: 'deviner', reponse: 'chat' }, fixe(0)).ok).toBe(
+      false,
+    )
+  })
+
   // req: F-001.Req-12
   it('aucune action n’est acceptée une fois la partie terminée ; l’abandon n’y est plus possible', () => {
     const fin = jouer(

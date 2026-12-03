@@ -31,6 +31,11 @@ export { motDe, type Carte, type MotsDeLaPartie } from './domain/attribution'
 export { peutAbandonner, type ActionPartie, type EtatPartie, type Partie } from './domain/partie'
 export { ordreDeParole, roleDe, type Camp } from './domain/regles'
 export {
+  NB_MAX_CARACTERES_DEVINETTE,
+  validerDevinette,
+  type ErreurDevinette,
+} from './domain/devinette'
+export {
   creerPartie,
   type DependancesCreation,
   type ResultatCreation,

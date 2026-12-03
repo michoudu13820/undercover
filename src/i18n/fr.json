@@ -78,5 +78,13 @@
   "fin.motCivils": "Mot des Civils : {mot}",
   "fin.motUndercover": "Mot des Undercover : {mot}",
   "fin.aucunMot": "aucun mot",
-  "fin.accueil": "Accueil"
+  "fin.accueil": "Accueil",
+  "devinette.titre": "Devinette de Mr. White",
+  "devinette.consigne": "{nom}, devine le mot des Civils.",
+  "devinette.libelle": "Ta réponse",
+  "devinette.valider": "Valider",
+  "devinette.erreur.vide": "La réponse ne peut pas être vide",
+  "devinette.erreur.tropLong": "30 caractères maximum",
+  "fin.titre.mrWhite": "Victoire de Mr. White",
+  "fin.mrWhite.gagnant": "{nom} a deviné le mot des Civils et gagne seul."
 }

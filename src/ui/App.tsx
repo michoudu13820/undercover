@@ -17,6 +17,7 @@ import {
 } from '../partie'
 import { Accueil } from './ecrans/Accueil'
 import { Discussion } from './ecrans/Discussion'
+import { Devinette } from './ecrans/Devinette'
 import { Distribution } from './ecrans/Distribution'
 import { Elimination } from './ecrans/Elimination'
 import { Fin } from './ecrans/Fin'
@@ -177,8 +178,10 @@ function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
       return <Vote {...commun} tirage={etat.tirage} />
     case 'elimination':
       return <Elimination {...commun} joueurId={etat.joueurId} />
+    case 'devinette':
+      return <Devinette {...commun} joueurId={etat.joueurId} />
     case 'terminee':
       // Pas d'abandon en fin de partie (Req-12) ; « Accueil » provisoire jusqu'à F-001-5.
-      return <Fin partie={partie} vainqueur={etat.vainqueur} surAccueil={surAbandon} />
+      return <Fin partie={partie} etat={etat} surAccueil={surAbandon} />
   }
 }

@@ -47,9 +47,14 @@ function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
     case 'vote':
       return valeur.tirage === null || estTexte(valeur.tirage)
     case 'elimination':
+    case 'devinette':
       return estTexte(valeur.joueurId)
     case 'terminee':
-      return valeur.vainqueur === 'civils' || valeur.vainqueur === 'infiltres'
+      return (
+        valeur.vainqueur === 'civils' ||
+        valeur.vainqueur === 'infiltres' ||
+        (valeur.vainqueur === 'mrWhite' && estTexte(valeur.gagnantId))
+      )
     default:
       return false
   }

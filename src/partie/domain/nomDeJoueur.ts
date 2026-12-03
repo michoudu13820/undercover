@@ -16,14 +16,14 @@ export function cleDeComparaison(nom: string): string {
 }
 
 /** Longueur en caractères perçus : un accent saisi décomposé (e + ◌́) compte pour un. */
-function longueur(nom: string): number {
-  return Array.from(nom.normalize('NFC')).length
+export function longueurPercue(texte: string): number {
+  return Array.from(texte.normalize('NFC')).length
 }
 
 export function validerNom(brut: string, existants: readonly string[]): ResultatValidationNom {
   const nom = normaliserNom(brut)
   if (nom === '') return { ok: false, erreur: 'vide' }
-  if (longueur(nom) > NB_MAX_CARACTERES_NOM) return { ok: false, erreur: 'tropLong' }
+  if (longueurPercue(nom) > NB_MAX_CARACTERES_NOM) return { ok: false, erreur: 'tropLong' }
   const cle = cleDeComparaison(nom)
   if (existants.some((existant) => cleDeComparaison(existant) === cle)) {
     return { ok: false, erreur: 'dejaPris' }

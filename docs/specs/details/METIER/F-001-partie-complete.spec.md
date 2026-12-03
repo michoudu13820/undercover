@@ -557,10 +557,10 @@ Feature: Jouer une partie complète d'Undercover
 - [x] Table de répartition par défaut et validation du réglage (Req-2) : `src/partie/domain/repartition.test.ts::répartition des rôles`, `src/partie/domain/preparation.test.ts::remet la proposition par défaut quand le nombre de joueurs change (ajout ou retrait)`
 - [x] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3) : `src/partie/domain/attribution.test.ts::cartes, joueurs et mots de la partie`, `src/partie/application/creerPartie.test.ts::créer une partie (lancement)`
 - [x] Tirage sans répétition récente (Req-3) : `src/mots/domain/banqueDeMots.test.ts::choisirPaire`, `src/mots/application/tirerPaire.test.ts::tirerPaire`, `src/mots/infrastructure/depotPairesRecentes.test.ts::dépôt des paires jouées récemment (undercover:pairesRecentes)`
-- [ ] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12) - Req-4, Req-5, Req-6, Req-8 et Req-12 couvertes (`src/partie/domain/partie.test.ts`, `src/partie/domain/partieVote.test.ts`, `src/partie/application/actionsPartie.test.ts`) ; devinette de Mr. White (Req-7) à venir (F-001-4)
+- [x] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12) : `src/partie/domain/partie.test.ts::machine à états de la partie`, `src/partie/domain/partieVote.test.ts::tour de parole, vote, élimination et victoire`, `src/partie/application/actionsPartie.test.ts::actions sur la partie en cours`
 - [x] Ordre de parole, Mr. White jamais premier (Req-5) : `src/partie/domain/regles.test.ts::règles du tour de parole et de la victoire`, `src/ui/ecrans/TourDeVote.test.tsx::tour de parole`
 - [x] Égalité tirée au sort (Req-6) : `src/partie/domain/partieVote.test.ts::tour de parole, vote, élimination et victoire`, `src/ui/ecrans/TourDeVote.test.tsx::vote et élimination`
-- [ ] Comparaison de la devinette (Req-7)
+- [x] Comparaison de la devinette (Req-7) : `src/partie/domain/devinette.test.ts::devinette de Mr. White`, `src/ui/ecrans/Devinette.test.tsx::devinette de Mr. White`
 - [x] Conditions de victoire, dans l'ordre (Req-8) : `src/partie/domain/regles.test.ts::règles du tour de parole et de la victoire`, `src/ui/ecrans/TourDeVote.test.tsx::fin de partie`
 - [ ] Barème de points (Req-9)
 - [ ] Résultat et limite de 200 parties (Req-10)

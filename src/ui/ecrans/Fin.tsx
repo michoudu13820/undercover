@@ -1,23 +1,31 @@
 import { useI18n } from '../../i18n/useI18n'
-import { motDe, roleDe, type Camp, type Partie } from '../../partie'
+import { motDe, roleDe, type EtatPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 
 interface Props {
   partie: Partie
-  vainqueur: Camp
+  etat: Extract<EtatPartie, { nom: 'terminee' }>
   /** Provisoire jusqu'à F-001-5 (résultat enregistré, « Rejouer ») : efface la partie. */
   surAccueil: () => void
 }
 
 /**
  * État `Terminee` (F-001 Req-8) : camp gagnant, rôle et mot de chaque joueur, les deux mots.
- * Pas d'abandon ici (Req-12) ; les points arrivent avec F-001-5.
+ * Victoire de Mr. White seul après une devinette juste (Req-7). Pas d'abandon ici (Req-12) ;
+ * les points arrivent avec F-001-5.
  */
-export function Fin({ partie, vainqueur, surAccueil }: Props) {
+export function Fin({ partie, etat, surAccueil }: Props) {
   const { t } = useI18n()
+  const gagnant =
+    etat.vainqueur === 'mrWhite'
+      ? partie.joueurs.find((joueur) => joueur.id === etat.gagnantId)?.nom
+      : undefined
   return (
     <main className="ecran ecran--fin">
-      <h1 className="ecran__titre">{t(`fin.titre.${vainqueur}`)}</h1>
+      <h1 className="ecran__titre">{t(`fin.titre.${etat.vainqueur}`)}</h1>
+      {gagnant !== undefined && (
+        <p className="fin__gagnant">{t('fin.mrWhite.gagnant', { nom: gagnant })}</p>
+      )}
       <ul className="fin__joueurs" aria-label={t('fin.joueurs')}>
         {partie.joueurs.map(({ id, nom, elimine }) => {
           const role = roleDe(partie, id)

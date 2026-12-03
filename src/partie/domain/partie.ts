@@ -1,7 +1,8 @@
 import type { Aleatoire } from '../../partage/aleatoire'
 import type { Carte, MotsDeLaPartie } from './attribution'
 import type { Joueur } from './joueur'
-import { tirerParmi, tirerPremier, vainqueur, type Camp } from './regles'
+import { estJuste, validerDevinette } from './devinette'
+import { roleDe, tirerParmi, tirerPremier, vainqueur, type Camp } from './regles'
 
 /**
  * États persistés d'une partie lancée (F-001, « Workflow ») ; `Preparation` vit dans l'interface,
@@ -10,14 +11,17 @@ import { tirerParmi, tirerPremier, vainqueur, type Camp } from './regles'
  * - discussion : `premier` = index du premier à parler (tiré au début du tour) ;
  * - vote : `tirage` = joueur tiré au sort après « Égalité », en attente de confirmation ;
  * - elimination : rôle de l'éliminé révélé à tous ;
- * - terminee : camp gagnant (la devinette de Mr. White arrive avec F-001-4).
+ * - devinette : le Mr. White éliminé tente de deviner le mot des Civils (Req-7) ;
+ * - terminee : camp gagnant, ou Mr. White seul (`gagnantId`) après une devinette juste.
  */
 export type EtatPartie =
   | { nom: 'distribution'; joueur: number; carte: number | null; retournee: boolean }
   | { nom: 'discussion'; premier: number }
   | { nom: 'vote'; tirage: string | null }
   | { nom: 'elimination'; joueurId: string }
+  | { nom: 'devinette'; joueurId: string }
   | { nom: 'terminee'; vainqueur: Camp }
+  | { nom: 'terminee'; vainqueur: 'mrWhite'; gagnantId: string }
 
 export interface Elimination {
   tour: number
@@ -51,11 +55,17 @@ export type ActionPartie =
   | { type: 'annulerTirage' }
   /** Élimination confirmée par OUI. */
   | { type: 'eliminer'; joueurId: string }
-  /** Après l'annonce de l'élimination : test de victoire, puis fin ou nouveau tour. */
+  /** Après l'annonce de l'élimination : devinette (Mr. White) ou test de victoire. */
   | { type: 'continuer' }
+  /** Réponse du Mr. White éliminé (Req-7). */
+  | { type: 'deviner'; reponse: string }
 
 export type RaisonRefus =
-  'etatIncompatible' | 'carteIndisponible' | 'joueurIndisponible' | 'egaliteInvalide'
+  | 'etatIncompatible'
+  | 'carteIndisponible'
+  | 'joueurIndisponible'
+  | 'egaliteInvalide'
+  | 'devinetteInvalide'
 
 export type ResultatTransition = { ok: true; partie: Partie } | { ok: false; raison: RaisonRefus }
 
@@ -109,21 +119,37 @@ export function transition(
         : refus('etatIncompatible')
     case 'vote':
       return transitionVote(partie, etat, action, aleatoire)
-    case 'elimination': {
+    case 'elimination':
       if (action.type !== 'continuer') return refus('etatIncompatible')
-      const camp = vainqueur(partie)
-      if (camp) return vers(partie, { nom: 'terminee', vainqueur: camp })
-      return {
-        ok: true,
-        partie: {
-          ...partie,
-          tour: partie.tour + 1,
-          etat: { nom: 'discussion', premier: tirerPremier(partie, aleatoire) },
-        },
+      if (roleDe(partie, etat.joueurId) === 'mrWhite') {
+        return vers(partie, { nom: 'devinette', joueurId: etat.joueurId })
       }
+      return testerVictoire(partie, aleatoire)
+    case 'devinette': {
+      if (action.type !== 'deviner') return refus('etatIncompatible')
+      const devinette = validerDevinette(action.reponse)
+      if (!devinette.ok) return refus('devinetteInvalide')
+      if (estJuste(devinette.reponse, partie.paire.motCivils)) {
+        return vers(partie, { nom: 'terminee', vainqueur: 'mrWhite', gagnantId: etat.joueurId })
+      }
+      return testerVictoire(partie, aleatoire)
     }
     case 'terminee':
       return refus('etatIncompatible')
+  }
+}
+
+/** Test de victoire (Req-8) : fin de partie, ou nouveau tour de parole (tour + 1). */
+function testerVictoire(partie: Partie, aleatoire: Aleatoire): ResultatTransition {
+  const camp = vainqueur(partie)
+  if (camp) return vers(partie, { nom: 'terminee', vainqueur: camp })
+  return {
+    ok: true,
+    partie: {
+      ...partie,
+      tour: partie.tour + 1,
+      etat: { nom: 'discussion', premier: tirerPremier(partie, aleatoire) },
+    },
   }
 }
 

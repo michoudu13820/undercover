@@ -78,5 +78,13 @@
   "fin.motCivils": "Civilian word: {mot}",
   "fin.motUndercover": "Undercover word: {mot}",
   "fin.aucunMot": "no word",
-  "fin.accueil": "Home"
+  "fin.accueil": "Home",
+  "devinette.titre": "Mr. White’s guess",
+  "devinette.consigne": "{nom}, guess the Civilian word.",
+  "devinette.libelle": "Your answer",
+  "devinette.valider": "Submit",
+  "devinette.erreur.vide": "The answer cannot be empty",
+  "devinette.erreur.tropLong": "30 characters maximum",
+  "fin.titre.mrWhite": "Mr. White wins",
+  "fin.mrWhite.gagnant": "{nom} guessed the Civilian word and wins alone."
 }

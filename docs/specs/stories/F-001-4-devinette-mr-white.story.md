@@ -84,13 +84,17 @@ Then  la partie est effacée sans résultat et l'accueil s'affiche (ou la devine
 - Couverture : 90 % des lignes de `src/partie/domain/`.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (cas nominal + erreur)
-- [ ] Tests passent (`/test`)
-- [ ] Revue passée (`/review`)
-- [ ] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées
+- [x] Code implémenté et testé (cas nominal + erreur)
+- [x] Tests passent (`/test`) : 299 Vitest, 8 Playwright (Chromium, WebKit)
+- [x] Revue passée (`/review`) : `docs/audits/2026-12-03-review-f001-4.md`
+- [x] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées
 
 ## Lacunes signalées
 aucune
 
 ## Statut
-🔵 À faire
+✅ Livrée le 2026-12-03. Écarts aux « Fichiers probablement concernés » : comparaison et
+bornes dans `src/partie/domain/devinette.ts` (réutilise `normaliserNom` / `cleDeComparaison` de
+`nomDeJoueur.ts`) ; état `devinette` et `terminee` (`vainqueur: 'mrWhite'`, `gagnantId`) dans
+`src/partie/domain/partie.ts`, test de victoire commun (`testerVictoire`) ; pas de cas d'usage
+`deviner` dédié, `appliquerAction` suffit.

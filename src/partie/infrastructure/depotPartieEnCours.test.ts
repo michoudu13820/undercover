@@ -85,6 +85,11 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
     ['avec un éliminé non textuel', { ...PARTIE, etat: { nom: 'elimination', joueurId: null } }],
     ['avec un vainqueur inconnu', { ...PARTIE, etat: { nom: 'terminee', vainqueur: 'personne' } }],
     [
+      'avec un Mr. White gagnant sans identifiant',
+      { ...PARTIE, etat: { nom: 'terminee', vainqueur: 'mrWhite' } },
+    ],
+    ['avec une devinette sans joueur', { ...PARTIE, etat: { nom: 'devinette' } }],
+    [
       'avec un joueur courant hors liste',
       { ...PARTIE, etat: { nom: 'distribution', joueur: 3, carte: null, retournee: false } },
     ],
@@ -132,6 +137,8 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
     ['vote avec tirage', { nom: 'vote', tirage: 'j2' }],
     ['élimination', { nom: 'elimination', joueurId: 'j3' }],
     ['fin', { nom: 'terminee', vainqueur: 'infiltres' }],
+    ['devinette', { nom: 'devinette', joueurId: 'j2' }],
+    ['fin par Mr. White', { nom: 'terminee', vainqueur: 'mrWhite', gagnantId: 'j2' }],
   ])('restitue une partie à l’état %s', (_cas, etat) => {
     const { depot } = creer()
     const partie: Partie = { ...PARTIE, etat }
