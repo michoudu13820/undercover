@@ -194,8 +194,9 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
   1. plus aucun Undercover ni Mr. White en vie → victoire des **Civils** ;
   2. sinon, 1 seul Civil en vie (ou aucun) → victoire des **Infiltrés** ;
   3. sinon → nouveau tour de parole (Req-5).
-- Écran de fin : camp gagnant, rôle et mot de chaque joueur, mot des Civils et des Undercover,
-  points gagnés par joueur (calculés par le barème, Req-9), et deux actions : « Rejouer avec les
+- Écran de fin : camp gagnant, mot des Civils et des Undercover (une seule fois, en tête), une
+  carte par joueur - prénom, points gagnés (barème, Req-9), rôle -, ceux qui ont marqué des points
+  d'abord, marqués « Gagnant » (UX-001, UX-010), et deux actions : « Rejouer avec les
   mêmes joueurs » (nouvelle partie lancée directement : même liste, même ordre, même répartition
   des rôles ; si le lancement échoue, préparation préremplie avec le message) et « Accueil »
   (décision utilisateur du 2026-12-03).

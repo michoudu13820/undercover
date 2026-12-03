@@ -442,25 +442,78 @@
   font-weight: 700;
 }
 
-.fin__joueurs {
-  list-style: none;
-  margin: 0 0 var(--space-5);
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.fin__joueur {
+/* Écran de fin (UX-001, UX-010) : les deux mots en tête, puis une carte compacte par joueur,
+   3 par rangée, gagnants d'abord. */
+.fin__mots {
+  margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  font-weight: 600;
+}
+
+.fin__mots p {
+  margin: 0;
+}
+
+.fin__joueurs {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.carte-fin {
+  min-height: 104px;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-lg);
   overflow-wrap: anywhere;
 }
 
-.fin__joueur--elimine {
+.carte-fin--gagnant {
+  border: 2px solid var(--color-accent);
+  box-shadow: var(--shadow-card);
+}
+
+.carte-fin__nom {
+  font-weight: 700;
+}
+
+.carte-fin__points {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.carte-fin--gagnant .carte-fin__points {
+  color: var(--color-accent);
+}
+
+.carte-fin__role {
   color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.carte-fin__badge {
+  margin-top: 2px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 /* Égalité : les ex aequo se choisissent par cartes ; non choisie = claire, choisie = pleine. */

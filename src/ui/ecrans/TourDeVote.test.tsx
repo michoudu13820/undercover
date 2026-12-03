@@ -260,11 +260,11 @@ describe('fin de partie', () => {
     expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
     const lignes = within(screen.getByRole('list', { name: 'Joueurs et rôles' }))
       .getAllByRole('listitem')
-      .map((li) => li.textContent)
+      .map((li) => Array.from(li.children, (enfant) => enfant.textContent).join(' · '))
     expect(lignes).toEqual([
-      'Alice · Civil · zèbre · 2 pts',
-      'Bruno · Civil · zèbre · 2 pts',
-      'Chloé · Undercover · girafe · 0 pts',
+      'Alice · 2 pts · Civil · Gagnant',
+      'Bruno · 2 pts · Civil · Gagnant',
+      'Chloé · 0 pts · Undercover',
     ])
     expect(screen.getByText('Mot des Civils : zèbre')).toBeInTheDocument()
     expect(screen.getByText('Mot des Undercover : girafe')).toBeInTheDocument()

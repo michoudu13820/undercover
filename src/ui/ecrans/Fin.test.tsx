@@ -47,10 +47,11 @@ async function jouer(noms: string[], elimines: string[]) {
   return app
 }
 
+/** Une carte par joueur : prénom · points · rôle (· Gagnant), dans l'ordre affiché. */
 const lignes = () =>
   within(screen.getByRole('list', { name: 'Joueurs et rôles' }))
     .getAllByRole('listitem')
-    .map((li) => li.textContent)
+    .map((li) => Array.from(li.children, (enfant) => enfant.textContent).join(' · '))
 
 /** Le stockage refuse d'écrire l'historique (quota par défaut) ; les autres clés restent écrites. */
 function historiquePlein(erreur: Error = new DOMException('plein', 'QuotaExceededError')) {
@@ -76,12 +77,28 @@ describe('points et enregistrement du résultat', () => {
 
     expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
     expect(lignes()).toEqual([
-      'Alice · Civil · zèbre · 2 pts',
-      'Bruno · Civil · zèbre · 2 pts',
-      'Chloé · Civil · zèbre · 2 pts',
-      'David · Undercover · girafe · 0 pts',
-      'Emma · Mr. White · aucun mot · 0 pts',
+      'Alice · 2 pts · Civil · Gagnant',
+      'Bruno · 2 pts · Civil · Gagnant',
+      'Chloé · 2 pts · Civil · Gagnant',
+      'David · 0 pts · Undercover',
+      'Emma · 0 pts · Mr. White',
     ])
+  })
+
+  // req: F-001.Req-8
+  // source: UX-010 (docs/specs/stories/UX-010-fin-mots-une-fois.story.md)
+  it('les deux mots apparaissent une seule fois, en haut de l’écran, pas sur les cartes', async () => {
+    await jouer(TROIS, ['Chloé'])
+
+    expect(screen.getAllByText(/zèbre/)).toHaveLength(1)
+    expect(screen.getAllByText(/girafe/)).toHaveLength(1)
+    const mots = screen.getByRole('region', { name: 'Les mots de la partie' })
+    expect(mots).toHaveTextContent('Mot des Civils : zèbre')
+    expect(mots).toHaveTextContent('Mot des Undercover : girafe')
+    expect(
+      mots.compareDocumentPosition(screen.getByRole('list', { name: 'Joueurs et rôles' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   // req: F-001.Req-9
@@ -89,12 +106,13 @@ describe('points et enregistrement du résultat', () => {
     await jouer(CINQ, ['Alice', 'Bruno'])
 
     expect(screen.getByRole('heading', { name: 'Victoire des Infiltrés' })).toBeInTheDocument()
+    // source: UX-001 - les gagnants (points marqués) viennent en premier.
     expect(lignes()).toEqual([
-      'Alice · Civil · zèbre · 0 pts',
-      'Bruno · Civil · zèbre · 0 pts',
-      'Chloé · Civil · zèbre · 0 pts',
-      'David · Undercover · girafe · 10 pts',
-      'Emma · Mr. White · aucun mot · 6 pts',
+      'David · 10 pts · Undercover · Gagnant',
+      'Emma · 6 pts · Mr. White · Gagnant',
+      'Alice · 0 pts · Civil',
+      'Bruno · 0 pts · Civil',
+      'Chloé · 0 pts · Civil',
     ])
   })
 
@@ -104,12 +122,12 @@ describe('points et enregistrement du résultat', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Ta réponse' }), ' ZEBRE ')
     await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
 
-    expect(lignes().map((ligne) => ligne?.split(' · ').at(-1))).toEqual([
-      '0 pts',
-      '0 pts',
-      '0 pts',
-      '0 pts',
-      '6 pts',
+    expect(lignes()).toEqual([
+      'Emma · 6 pts · Mr. White · Gagnant',
+      'Alice · 0 pts · Civil',
+      'Bruno · 0 pts · Civil',
+      'Chloé · 0 pts · Civil',
+      'David · 0 pts · Undercover',
     ])
     expect(historique()[0]).toMatchObject({ campGagnant: 'mrWhite', gagnantMrWhiteId: 'j5' })
   })

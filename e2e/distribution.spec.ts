@@ -173,16 +173,19 @@ test('la carte retournée et la tuile revue s’affichent par-dessus, sans déca
   const tuiles = page.getByRole('list', { name: 'Ordre de parole' })
   const tuile = (nom: string) =>
     tuiles.getByRole('button', { name: new RegExp(`^\\d+\\. ${nom}$`) })
-  await tuile('David').scrollIntoViewIfNeeded()
-  const avantTuiles = await Promise.all(
-    ['Bruno', 'Chloé', 'David'].map((n) => tuile(n).boundingBox()),
-  )
+  // Position dans la page (un défilement n'est pas un décalage), arrondie au pixel (le rendu
+  // varie de quelques centièmes de pixel d'un affichage à l'autre).
+  const dansLaPage = (nom: string) =>
+    tuile(nom).evaluate((element) => {
+      const { left, top } = element.getBoundingClientRect()
+      return { x: Math.round(left + window.scrollX), y: Math.round(top + window.scrollY) }
+    })
+  const positionsTuiles = () => Promise.all(['Bruno', 'Chloé', 'David'].map(dansLaPage))
+  const avantTuiles = await positionsTuiles()
   await tuile('Alice').click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
   await expect(page.getByTestId('mot-revele')).toBeInViewport({ ratio: 1 })
-  expect(await Promise.all(['Bruno', 'Chloé', 'David'].map((n) => tuile(n).boundingBox()))).toEqual(
-    avantTuiles,
-  )
+  expect(await positionsTuiles()).toEqual(avantTuiles)
 })
 
 // req: F-001.Req-5
@@ -308,10 +311,10 @@ test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot
 
   await expect(page.getByRole('heading', { name: 'Victoire des Civils' })).toBeVisible()
   // F-001-5 : points par joueur (2 par Civil, 0 à l'intrus), puis rejouer avec la même liste.
-  await expect(page.getByRole('list', { name: 'Joueurs et rôles' })).toContainText(
-    `${intrus} · Undercover`,
-  )
-  await expect(page.getByText(/· 2 pts$/)).toHaveCount(2)
+  const cartesFin = page.getByRole('list', { name: 'Joueurs et rôles' }).getByRole('listitem')
+  await expect(cartesFin.filter({ hasText: intrus })).toContainText('Undercover')
+  await expect(cartesFin.filter({ hasText: 'Gagnant' })).toHaveCount(2)
+  await expect(page.getByText('2 pts', { exact: true })).toHaveCount(2)
   const stockage = await page.evaluate(() => ({
     historique: localStorage.getItem('undercover:historique'),
     partieEnCours: localStorage.getItem('undercover:partieEnCours'),
