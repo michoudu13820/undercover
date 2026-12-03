@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: 5a7d98a
+sha: cdc63ec
 date: 2026-12-03
 ---
 
