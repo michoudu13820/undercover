@@ -33,5 +33,19 @@
   "preparation.role.civils": "Civils",
   "preparation.role.undercover": "Undercover",
   "preparation.role.mrWhite": "Mr. White",
-  "preparation.lancer": "Lancer"
+  "preparation.lancer": "Lancer",
+  "preparation.erreur.lancement": "Impossible de lancer : aucune paire de mots disponible.",
+  "preparation.erreur.lancementEchec": "Impossible de lancer la partie. Recharge l’application puis réessaie.",
+  "partie.abandonner": "Abandonner",
+  "partie.abandonner.question": "Abandonner la partie ?",
+  "distribution.titre": "Distribution des mots",
+  "distribution.consigne": "Passe le téléphone à {nom}, puis touche sa carte.",
+  "distribution.cartes.libelle": "Joueurs",
+  "distribution.confirmation": "Je confirme, je suis bien {nom}",
+  "distribution.tonMot": "Ton mot, {nom} :",
+  "distribution.mrWhite": "Tu es Mr. White",
+  "distribution.mrWhite.aide": "Tu n'as pas de mot : écoute les autres et fonds-toi dans le groupe.",
+  "distribution.masquer": "J’ai mémorisé, masquer",
+  "discussion.titre": "Tour de parole",
+  "discussion.aVenir": "Tous les mots sont distribués. Le tour de parole arrive dans une prochaine version."
 }

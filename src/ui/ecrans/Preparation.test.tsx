@@ -1,39 +1,18 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
-import { creerDepotJoueursMemorises } from '../../historique'
-import { creerStockageVersionne } from '../../partage/stockage/stockageVersionne'
-import { App } from '../App'
+import { describe, expect, it } from 'vitest'
+import { demarrerApp as demarrer, dependancesDeTest, HORODATAGE } from '../../test/demarrerApp'
 
-const HORODATAGE = '2026-12-02T10:15:30.000Z'
 const CLE = 'undercover:joueursMemorises'
 
 function stockageDeTest() {
-  const journal = { erreur: vi.fn() }
-  const stockage = creerStockageVersionne({
-    stockage: localStorage,
-    horloge: { maintenant: () => HORODATAGE },
-    journal,
-  })
-  return { stockage, journal, depot: creerDepotJoueursMemorises(stockage) }
+  const { journal, depotJoueursMemorises } = dependancesDeTest()
+  return { journal, depot: depotJoueursMemorises }
 }
 
 /** Mémorise une liste comme si une partie avait été lancée avec elle. */
 function partieLanceeAvec(noms: string[]) {
   stockageDeTest().depot.memoriser(noms)
-}
-
-/** Rend l'application ; rappeler la fonction après `unmount` simule une réouverture. */
-function demarrer() {
-  const { stockage, journal, depot } = stockageDeTest()
-  const rendu = render(
-    <App
-      stockage={stockage}
-      depotJoueursMemorises={depot}
-      preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
-    />,
-  )
-  return { ...rendu, journal }
 }
 
 async function ouvrirPreparation() {
@@ -233,18 +212,24 @@ describe('écran de préparation', () => {
 
     await userEvent.click(boutonLancer())
 
+    expect(
+      await screen.findByRole('heading', { name: 'Distribution des mots' }),
+    ).toBeInTheDocument()
     expect(stockageDeTest().depot.lire()).toEqual(['Alice', 'Bruno', 'Chloé', 'David', 'Emma'])
   })
 
   // req: F-001.Req-1
-  it('revient à l’accueil après « Lancer » (la distribution arrive avec F-001-2)', async () => {
+  // req: F-001.Req-4
+  it('quitte la préparation pour la distribution des mots après « Lancer »', async () => {
     partieLanceeAvec(['Alice', 'Bruno', 'Chloé'])
     demarrer()
     await ouvrirPreparation()
 
     await userEvent.click(boutonLancer())
 
-    expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Distribution des mots' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Joueurs' })).not.toBeInTheDocument()
   })
 

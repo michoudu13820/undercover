@@ -529,22 +529,23 @@ Feature: Jouer une partie complète d'Undercover
 ### Unit / intégration
 - [x] Normalisation et validation des noms (Req-1) : `src/partie/domain/nomDeJoueur.test.ts::nom de joueur`, `src/partie/domain/preparation.test.ts::préparation d’une partie`, `src/ui/ecrans/Preparation.test.tsx::écran de préparation`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::dépôt de la liste de joueurs mémorisée (undercover:joueursMemorises)`
 - [x] Table de répartition par défaut et validation du réglage (Req-2) : `src/partie/domain/repartition.test.ts::répartition des rôles`, `src/partie/domain/preparation.test.ts::remet la proposition par défaut quand le nombre de joueurs change (ajout ou retrait)`
-- [ ] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3)
-- [ ] Tirage sans répétition récente (Req-3)
-- [ ] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12)
+- [x] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3) : `src/partie/domain/attribution.test.ts::attribution des rôles et des mots`, `src/partie/application/creerPartie.test.ts::créer une partie (lancement)`
+- [x] Tirage sans répétition récente (Req-3) : `src/mots/domain/banqueDeMots.test.ts::choisirPaire`, `src/mots/application/tirerPaire.test.ts::tirerPaire`, `src/mots/infrastructure/depotPairesRecentes.test.ts::dépôt des paires jouées récemment (undercover:pairesRecentes)`
+- [ ] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12) - Req-4 et refus journalisés couverts (`src/partie/domain/partie.test.ts`, `src/partie/application/actionsPartie.test.ts`) ; Req-5 à Req-8 à venir (F-001-3 à F-001-5)
 - [ ] Ordre de parole, Mr. White jamais premier (Req-5)
 - [ ] Égalité tirée au sort (Req-6)
 - [ ] Comparaison de la devinette (Req-7)
 - [ ] Conditions de victoire, dans l'ordre (Req-8)
 - [ ] Barème de points (Req-9)
 - [ ] Résultat et limite de 200 parties (Req-10)
-- [ ] Persistance, reprise, migration, mise de côté des données corrompues, quota (Req-10, Req-11)
-- [ ] Composants : confirmation d'identité, masquage sur `visibilitychange`, mot absent du DOM (Req-4)
+- [ ] Persistance, reprise, migration, mise de côté des données corrompues, quota (Req-10, Req-11) - Req-11 couverte pour la distribution (`src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/partage/stockage/stockageVersionne.test.ts`) ; résultat et quota (Req-10) à venir (F-001-5)
+- [x] Composants : confirmation d'identité, masquage sur `visibilitychange`, mot absent du DOM (Req-4) : `src/ui/ecrans/Distribution.test.tsx::lancement et distribution des mots`
+- [x] Abandon : confirmé, refusé (NON, Échap), depuis la préparation, la distribution et le tour de parole (Req-12) : `src/ui/ecrans/Distribution.test.tsx::abandon de partie`, `src/partie/application/actionsPartie.test.ts::abandonner efface la partie en cours`
 
 ### E2E UI (`/e2e`)
 - [ ] Partie complète jusqu'à la victoire des Civils (Chromium, WebKit)
-- [ ] Rechargement pendant une révélation : carte masquée (TM-01)
-- [ ] Reprise d'une partie après fermeture
+- [x] Rechargement pendant une révélation : carte masquée (TM-01) : `e2e/distribution.spec.ts::rechargement pendant une révélation`
+- [ ] Reprise d'une partie après fermeture - reprise en distribution couverte (`e2e/distribution.spec.ts::reprise d’une partie après fermeture`) ; reprise à l'écran de vote à venir (F-001-3)
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.

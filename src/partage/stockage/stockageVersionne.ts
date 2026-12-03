@@ -27,6 +27,7 @@ export type ResultatEcriture =
 export interface StockageCleValeur {
   lire<T>(definition: DefinitionCle<T>): ResultatLecture<T>
   ecrire<T>(definition: DefinitionCle<T>, donnee: T): ResultatEcriture
+  effacer<T>(definition: DefinitionCle<T>): void
 }
 
 export interface DependancesStockage {
@@ -127,6 +128,9 @@ export function creerStockageVersionne({
         const quota = cause instanceof DOMException && cause.name === 'QuotaExceededError'
         return { ok: false, raison: quota ? 'quota' : 'autre', cause }
       }
+    },
+    effacer<T>(definition: DefinitionCle<T>): void {
+      stockage.removeItem(PREFIXE + definition.cle)
     },
   }
 }

@@ -1,0 +1,43 @@
+import { tirerPaire, type DependancesTirage, type DepotPairesRecentes } from '../../mots'
+import type { Aleatoire } from '../../partage/aleatoire'
+import { attribuerMots, attribuerRoles } from '../domain/attribution'
+import { nouvellePartie, type Partie } from '../domain/partie'
+import type { ConfigurationRoles } from '../domain/repartition'
+import type { DepotPartieEnCours } from '../infrastructure/depotPartieEnCours'
+
+export interface DependancesCreation extends Omit<DependancesTirage, 'pairesRecentes'> {
+  pairesRecentes: Pick<DepotPairesRecentes, 'lire' | 'ajouter'>
+  aleatoire: Aleatoire
+  depot: Pick<DepotPartieEnCours, 'enregistrer'>
+}
+
+export type ResultatCreation = { ok: true; partie: Partie } | { ok: false; raison: 'aucunePaire' }
+
+const ESPACE_ID = 36 ** 6
+
+/** Identifiant de corrélation tiré par l'aléatoire injecté (pas de crypto.randomUUID : HTTP en LAN). */
+function identifiantDePartie(aleatoire: Aleatoire): string {
+  const morceau = () => Math.floor(aleatoire.suivant() * ESPACE_ID).toString(36)
+  return `p-${morceau()}${morceau()}`
+}
+
+/**
+ * Cas d'usage « lancer » (F-001 Req-2, Req-3, Req-11) : tire la paire (comptée comme jouée dès
+ * maintenant), attribue rôles et mots, enregistre la partie puis la rend. La liste et la
+ * répartition ont été validées par la préparation.
+ */
+export async function creerPartie(
+  noms: readonly string[],
+  configuration: ConfigurationRoles,
+  { pairesRecentes, aleatoire, depot, ...tirage }: DependancesCreation,
+): Promise<ResultatCreation> {
+  const resultat = await tirerPaire({ ...tirage, pairesRecentes, aleatoire })
+  if (!resultat.ok) return { ok: false, raison: 'aucunePaire' }
+  pairesRecentes.ajouter(resultat.paire.id)
+  const joueurs = attribuerRoles(noms, configuration, aleatoire)
+  const mots = attribuerMots(resultat.paire.mots, aleatoire)
+  const partie = nouvellePartie(identifiantDePartie(aleatoire), joueurs, mots)
+  // Un échec d'écriture est journalisé par le stockage ; la partie continue en mémoire.
+  depot.enregistrer(partie)
+  return { ok: true, partie }
+}

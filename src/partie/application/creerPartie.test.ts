@@ -1,0 +1,100 @@
+import { describe, expect, it, vi } from 'vitest'
+import { creerPaire } from '../../mots/domain/paireDeMots'
+import type { Aleatoire } from '../../partage/aleatoire'
+import type { EntreeJournal } from '../../partage/journal'
+import type { Partie } from '../domain/partie'
+import { creerPartie, type DependancesCreation } from './creerPartie'
+
+const NOMS = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
+const CONFIGURATION = { undercover: 1, mrWhite: 1 }
+
+function dependances(surcharge: Partial<DependancesCreation> = {}) {
+  const recentes: string[] = []
+  const enregistrees: Partie[] = []
+  const journal = { erreur: vi.fn<(entree: EntreeJournal) => void>() }
+  // 0.99 : pas de mélange des rôles, mot des Civils = 2e mot de la paire.
+  const aleatoire: Aleatoire = { suivant: () => 0.99 }
+  const deps: DependancesCreation = {
+    chargerCandidates: async () => [creerPaire('chat', 'tigre')],
+    pairesRecentes: { lire: () => recentes, ajouter: (id) => recentes.push(id) },
+    aleatoire,
+    journal,
+    depot: {
+      enregistrer: (partie) => {
+        enregistrees.push(partie)
+        return { ok: true }
+      },
+    },
+    ...surcharge,
+  }
+  return { deps, recentes, enregistrees, journal }
+}
+
+describe('créer une partie (lancement)', () => {
+  // req: F-001.Req-2
+  // req: F-001.Req-3
+  it('tire la paire, attribue rôles et mots, et commence la distribution', async () => {
+    const { deps } = dependances()
+
+    const resultat = await creerPartie(NOMS, CONFIGURATION, deps)
+
+    if (!resultat.ok) throw new Error('lancement refusé')
+    const { partie } = resultat
+    expect(partie.paire).toEqual({ motCivils: 'tigre', motUndercover: 'chat' })
+    expect(partie.joueurs.map(({ nom, role }) => [nom, role])).toEqual([
+      ['Alice', 'civil'],
+      ['Bruno', 'civil'],
+      ['Chloé', 'civil'],
+      ['David', 'undercover'],
+      ['Emma', 'mrWhite'],
+    ])
+    expect(partie.etat).toEqual({ nom: 'distribution', joueur: 0, revele: false })
+    expect(partie.id).toMatch(/^p-[0-9a-z]+$/)
+  })
+
+  // req: F-001.Req-11
+  it('enregistre la partie créée avant de la rendre', async () => {
+    const { deps, enregistrees } = dependances()
+
+    const resultat = await creerPartie(NOMS, CONFIGURATION, deps)
+
+    expect(resultat.ok && enregistrees).toEqual([resultat.ok && resultat.partie])
+  })
+
+  // req: F-001.Req-3
+  it('ajoute la paire tirée aux paires récentes dès le lancement', async () => {
+    const { deps, recentes } = dependances()
+
+    await creerPartie(NOMS, CONFIGURATION, deps)
+
+    expect(recentes).toEqual(['chat|tigre'])
+  })
+
+  // req: F-001.Req-3
+  it('refuse le lancement sans paire disponible et journalise l’erreur (corrélation app)', async () => {
+    const { deps, enregistrees, recentes, journal } = dependances({
+      chargerCandidates: async () => [],
+    })
+
+    const resultat = await creerPartie(NOMS, CONFIGURATION, deps)
+
+    expect(resultat).toEqual({ ok: false, raison: 'aucunePaire' })
+    expect(enregistrees).toEqual([])
+    expect(recentes).toEqual([])
+    expect(journal.erreur).toHaveBeenCalledWith(
+      expect.objectContaining({ operation: 'mots.tirerPaire', correlation: 'app' }),
+    )
+  })
+
+  // req: F-001.Req-11
+  it('génère des identifiants de partie distincts selon l’aléatoire', async () => {
+    let n = 0
+    const valeurs = [0.11, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.37, 0.99]
+    const { deps } = dependances({ aleatoire: { suivant: () => valeurs[n++ % valeurs.length] } })
+
+    const a = await creerPartie(NOMS, CONFIGURATION, deps)
+    const b = await creerPartie(NOMS, CONFIGURATION, deps)
+
+    expect(a.ok && b.ok && a.partie.id !== b.partie.id).toBe(true)
+  })
+})

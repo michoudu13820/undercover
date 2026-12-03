@@ -1,33 +1,116 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DepotJoueursMemorises } from '../historique'
 import type { Langue } from '../i18n/catalogues'
 import { I18nProvider } from '../i18n/I18nProvider'
+import { CORRELATION_HORS_PARTIE } from '../partage/journal'
 import type { StockageCleValeur } from '../partage/stockage/stockageVersionne'
+import {
+  abandonner,
+  appliquerAction,
+  creerPartie,
+  reprendrePartie,
+  type ActionPartie,
+  type ConfigurationRoles,
+  type DependancesCreation,
+  type DepotPartieEnCours,
+  type Partie,
+} from '../partie'
 import { Accueil } from './ecrans/Accueil'
-import { Preparation } from './ecrans/Preparation'
+import { Discussion } from './ecrans/Discussion'
+import { Distribution } from './ecrans/Distribution'
+import { Preparation, type LancementRefuse } from './ecrans/Preparation'
 import { ecrirePreferences, lirePreferences, type Preferences } from './preferences'
 import { Topbar } from './Topbar'
+
+/** Ports de la partie, câblés dans main.tsx. */
+export interface DependancesPartie extends Omit<DependancesCreation, 'depot'> {
+  depot: DepotPartieEnCours
+}
 
 interface Props {
   stockage: StockageCleValeur
   depotJoueursMemorises: DepotJoueursMemorises
+  dependancesPartie: DependancesPartie
   preferencesParDefaut: Preferences
 }
 
-/** Navigation hors partie, sans routeur (ARCHITECTURE.md) ; rien n'en est persisté. */
-type Ecran = { nom: 'accueil' } | { nom: 'preparation'; nomsMemorises: readonly string[] }
+/**
+ * Écran choisi d'après l'état, sans routeur (ARCHITECTURE.md). Hors partie, rien n'est persisté ;
+ * une partie lancée l'est à chaque transition, avant le rendu.
+ */
+type Ecran =
+  | { nom: 'accueil' }
+  | { nom: 'preparation'; nomsMemorises: readonly string[]; lancementRefuse?: LancementRefuse }
+  | { nom: 'partie'; partie: Partie }
 
-export function App({ stockage, depotJoueursMemorises, preferencesParDefaut }: Props) {
+export function App({
+  stockage,
+  depotJoueursMemorises,
+  dependancesPartie,
+  preferencesParDefaut,
+}: Props) {
   const [preferences, setPreferences] = useState(() =>
     lirePreferences(stockage, preferencesParDefaut),
   )
-  const [ecran, setEcran] = useState<Ecran>({ nom: 'accueil' })
+  // Reprise automatique d'une partie en cours, carte masquée (F-001 Req-11).
+  const [ecran, setEcranAffiche] = useState<Ecran>(() => {
+    const partie = reprendrePartie(dependancesPartie.depot)
+    return partie ? { nom: 'partie', partie } : { nom: 'accueil' }
+  })
+  // Écran courant hors rendu : deux appuis rapides partent toujours du dernier état (double tap).
+  const ecranCourant = useRef(ecran)
+  const lancementEnCours = useRef(false)
 
-  // « Lancer » mémorise la liste ; la transition vers la distribution est livrée par F-001-2 :
-  // d'ici là, retour à l'accueil.
-  const lancer = (joueurs: readonly string[]) => {
-    depotJoueursMemorises.memoriser(joueurs)
-    setEcran({ nom: 'accueil' })
+  const allerA = useCallback((suivant: Ecran) => {
+    ecranCourant.current = suivant
+    setEcranAffiche(suivant)
+  }, [])
+
+  const lancer = async (joueurs: readonly string[], configuration: ConfigurationRoles) => {
+    if (lancementEnCours.current) return
+    lancementEnCours.current = true
+    try {
+      const resultat = await creerPartie(joueurs, configuration, dependancesPartie)
+      const courant = ecranCourant.current
+      if (courant.nom !== 'preparation') {
+        // Préparation quittée pendant le chargement : la partie créée n'est pas reprise.
+        if (resultat.ok) abandonner(dependancesPartie.depot)
+        return
+      }
+      if (resultat.ok) {
+        depotJoueursMemorises.memoriser(joueurs)
+        allerA({ nom: 'partie', partie: resultat.partie })
+      } else {
+        allerA({ ...courant, lancementRefuse: 'aucunePaire' })
+      }
+    } catch (cause) {
+      // Ex. chunk de la banque introuvable après un redéploiement (import dynamique).
+      dependancesPartie.journal.erreur({
+        operation: 'partie.lancer',
+        objet: 'partie',
+        cause,
+        correlation: CORRELATION_HORS_PARTIE,
+      })
+      const courant = ecranCourant.current
+      if (courant.nom === 'preparation') allerA({ ...courant, lancementRefuse: 'echec' })
+    } finally {
+      lancementEnCours.current = false
+    }
+  }
+
+  const agir = useCallback(
+    (action: ActionPartie) => {
+      const courant = ecranCourant.current
+      if (courant.nom !== 'partie') return
+      const partie = appliquerAction(courant.partie, action, dependancesPartie)
+      if (partie !== courant.partie) allerA({ nom: 'partie', partie })
+    },
+    [dependancesPartie, allerA],
+  )
+
+  const quitterLaPartie = () => {
+    abandonner(dependancesPartie.depot)
+    allerA({ nom: 'accueil' })
   }
 
   const changerPreferences = (modification: Partial<Preferences>) => {
@@ -52,20 +135,46 @@ export function App({ stockage, depotJoueursMemorises, preferencesParDefaut }: P
             changerPreferences({ theme: preferences.theme === 'sombre' ? 'clair' : 'sombre' })
           }
         />
-        {ecran.nom === 'preparation' ? (
+        {ecran.nom === 'partie' ? (
+          <EcranDePartie partie={ecran.partie} surAction={agir} surAbandon={quitterLaPartie} />
+        ) : ecran.nom === 'preparation' ? (
           <Preparation
             nomsMemorises={ecran.nomsMemorises}
+            lancementRefuse={ecran.lancementRefuse}
             surLancer={lancer}
-            surRetour={() => setEcran({ nom: 'accueil' })}
+            surRetour={() => allerA({ nom: 'accueil' })}
           />
         ) : (
           <Accueil
             surNouvellePartie={() =>
-              setEcran({ nom: 'preparation', nomsMemorises: depotJoueursMemorises.lire() })
+              allerA({ nom: 'preparation', nomsMemorises: depotJoueursMemorises.lire() })
             }
           />
         )}
       </div>
     </I18nProvider>
   )
+}
+
+interface PropsEcranDePartie {
+  partie: Partie
+  surAction: (action: ActionPartie) => void
+  surAbandon: () => void
+}
+
+function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
+  const { etat } = partie
+  if (etat.nom === 'distribution') {
+    return (
+      <Distribution
+        joueurs={partie.joueurs}
+        paire={partie.paire}
+        joueur={etat.joueur}
+        revele={etat.revele}
+        surAction={surAction}
+        surAbandon={surAbandon}
+      />
+    )
+  }
+  return <Discussion surAbandon={surAbandon} />
 }

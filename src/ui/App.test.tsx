@@ -1,30 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
-import { creerDepotJoueursMemorises } from '../historique'
+import { describe, expect, it } from 'vitest'
 import en from '../i18n/en.json'
-import { creerStockageVersionne } from '../partage/stockage/stockageVersionne'
-import { App } from './App'
-
-const HORODATAGE = '2026-12-02T10:15:30.000Z'
-
-/** Rend l'application sur le localStorage de jsdom ; rappeler la fonction simule un rechargement. */
-function demarrer() {
-  const journal = { erreur: vi.fn() }
-  const stockage = creerStockageVersionne({
-    stockage: localStorage,
-    horloge: { maintenant: () => HORODATAGE },
-    journal,
-  })
-  const rendu = render(
-    <App
-      stockage={stockage}
-      depotJoueursMemorises={creerDepotJoueursMemorises(stockage)}
-      preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
-    />,
-  )
-  return { ...rendu, journal }
-}
+import { demarrerApp as demarrer, HORODATAGE } from '../test/demarrerApp'
 
 describe('App', () => {
   // source: NF-001 design-system « Périmètre à instancier » (App shell, thème), ux-ui (i18n, mobile)

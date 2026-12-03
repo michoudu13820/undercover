@@ -1,0 +1,63 @@
+import { render } from '@testing-library/react'
+import { vi } from 'vitest'
+import { creerDepotJoueursMemorises } from '../historique'
+import { creerDepotPairesRecentes, type PaireDeMots } from '../mots'
+import { creerPaire } from '../mots/domain/paireDeMots'
+import type { Aleatoire } from '../partage/aleatoire'
+import type { EntreeJournal } from '../partage/journal'
+import { creerStockageVersionne } from '../partage/stockage/stockageVersionne'
+import { creerDepotPartieEnCours } from '../partie'
+import { App } from '../ui/App'
+
+export const HORODATAGE = '2026-12-02T10:15:30.000Z'
+
+export interface OptionsDemarrage {
+  /** Paires candidates au tirage ; défaut : la seule paire (« girafe », « zèbre »). */
+  candidates?: PaireDeMots[]
+  /** Défaut : 0.99 - rôles non mélangés (Civils, puis Undercover, puis Mr. White, dans l'ordre de
+   *  la liste) et mot des Civils = 2e mot de la paire (« zèbre »). */
+  aleatoire?: Aleatoire
+  /** Remplace le chargement des candidates (échec, chargement lent) ; prime sur `candidates`. */
+  chargerCandidates?: () => Promise<readonly PaireDeMots[]>
+}
+
+/** Dépendances de l'application sur le localStorage de jsdom, comme dans main.tsx. */
+export function dependancesDeTest({
+  candidates,
+  aleatoire,
+  chargerCandidates,
+}: OptionsDemarrage = {}) {
+  const journal = { erreur: vi.fn<(entree: EntreeJournal) => void>() }
+  const stockage = creerStockageVersionne({
+    stockage: localStorage,
+    horloge: { maintenant: () => HORODATAGE },
+    journal,
+  })
+  return {
+    journal,
+    stockage,
+    depotJoueursMemorises: creerDepotJoueursMemorises(stockage),
+    dependancesPartie: {
+      depot: creerDepotPartieEnCours(stockage),
+      pairesRecentes: creerDepotPairesRecentes(stockage),
+      chargerCandidates:
+        chargerCandidates ?? (async () => candidates ?? [creerPaire('girafe', 'zèbre')]),
+      aleatoire: aleatoire ?? { suivant: () => 0.99 },
+      journal,
+    },
+  }
+}
+
+/** Rend l'application ; la rappeler après `unmount` simule un rechargement ou une réouverture. */
+export function demarrerApp(options: OptionsDemarrage = {}) {
+  const deps = dependancesDeTest(options)
+  const rendu = render(
+    <App
+      stockage={deps.stockage}
+      depotJoueursMemorises={deps.depotJoueursMemorises}
+      dependancesPartie={deps.dependancesPartie}
+      preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
+    />,
+  )
+  return { ...rendu, ...deps }
+}

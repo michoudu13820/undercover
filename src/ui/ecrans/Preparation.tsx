@@ -15,19 +15,25 @@ import {
   type ErreurNom,
 } from '../../partie'
 import { Bouton } from '../composants/Bouton'
+import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { Confirmation } from '../composants/Confirmation'
+
+/** Aucune paire disponible (F-001 Req-3), ou échec inattendu (ex. banque non chargée). */
+export type LancementRefuse = 'aucunePaire' | 'echec'
 
 interface Props {
   /** Liste mémorisée de la dernière partie lancée (vide si absente ou illisible). */
   nomsMemorises: readonly string[]
-  /** Appelé avec la liste quand le lancement est possible (F-001 Req-1). */
-  surLancer: (joueurs: readonly string[]) => void
-  /** « Retour » : quitter sans lancer, confirmé si la préparation a changé (F-001 Req-1). */
+  /** Appelé avec la liste et la répartition quand le lancement est possible (F-001 Req-1, Req-2). */
+  surLancer: (joueurs: readonly string[], configuration: ConfigurationRoles) => void
+  /** Raison du refus du dernier lancement, s'il y en a eu un. */
+  lancementRefuse?: LancementRefuse
+  /** « Retour » ou « Abandonner » : quitter sans lancer ; la liste mémorisée est inchangée. */
   surRetour: () => void
 }
 
 /** État `Preparation` (F-001 Req-1, Req-2) : vit dans l'état d'interface, non persisté avant « Lancer ». */
-export function Preparation({ nomsMemorises, surLancer, surRetour }: Props) {
+export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surRetour }: Props) {
   const { t } = useI18n()
   const [etat, envoyer] = useReducer(reduirePreparation, nomsMemorises, creerPreparation)
   const [initiale] = useState(() => creerPreparation(nomsMemorises))
@@ -162,7 +168,9 @@ export function Preparation({ nomsMemorises, surLancer, surRetour }: Props) {
       )}
 
       <div className="ecran__actions">
-        <Bouton onClick={() => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())}>
+        <Bouton
+          onClick={() => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())}
+        >
           {t('preparation.retour')}
         </Bouton>
         {raisonLancement && (
@@ -170,14 +178,24 @@ export function Preparation({ nomsMemorises, surLancer, surRetour }: Props) {
             {t(`preparation.raison.${raisonLancement}`)}
           </p>
         )}
+        {lancementRefuse && (
+          <p className="champ__erreur" role="alert">
+            {t(
+              lancementRefuse === 'echec'
+                ? 'preparation.erreur.lancementEchec'
+                : 'preparation.erreur.lancement',
+            )}
+          </p>
+        )}
         <Bouton
           variante="primaire"
           disabled={raisonLancement !== null}
           aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
-          onClick={() => surLancer(joueurs)}
+          onClick={() => configuration && surLancer(joueurs, configuration)}
         >
           {t('preparation.lancer')}
         </Bouton>
+        <BoutonAbandonner surAbandon={surRetour} />
       </div>
 
       {confirmerRetour && (

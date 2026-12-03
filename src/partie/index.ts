@@ -26,3 +26,16 @@ export {
   type EtatPreparation,
   type RaisonLancementImpossible,
 } from './domain/preparation'
+export type { Joueur, Role } from './domain/joueur'
+export { motDe, type MotsDeLaPartie } from './domain/attribution'
+export type { ActionPartie, EtatPartie, Partie } from './domain/partie'
+export {
+  creerPartie,
+  type DependancesCreation,
+  type ResultatCreation,
+} from './application/creerPartie'
+export { abandonner, appliquerAction, reprendrePartie } from './application/actionsPartie'
+export {
+  creerDepotPartieEnCours,
+  type DepotPartieEnCours,
+} from './infrastructure/depotPartieEnCours'

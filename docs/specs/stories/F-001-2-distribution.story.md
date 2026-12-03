@@ -163,16 +163,21 @@ Then  aucun point n'est attribué (aucun résultat n'existe)
 - Couverture : 90 % des lignes de `src/partie/domain/`.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (cas nominal + erreur)
-- [ ] Tests passent (`/test`)
-- [ ] Revue passée (`/review`)
-- [ ] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées ; la
+- [x] Code implémenté et testé (cas nominal + erreur)
+- [x] Tests passent (`/test`) : 201 Vitest, 6 Playwright (Chromium, WebKit)
+- [x] Revue passée (`/review`)
+- [x] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées ; la
       fenêtre de confirmation citée comme composant dans design-system « Périmètre à instancier »
-- [ ] Test e2e TM-01 écrit et vert sur Chromium et WebKit (`/e2e`)
+      (avec `BoutonAbandonner` et la carte de distribution)
+- [x] Test e2e TM-01 écrit et vert sur Chromium et WebKit (`/e2e`) : `e2e/distribution.spec.ts`
 
 ## Lacunes signalées
 aucune (dépendance de livraison, pas une lacune : l'état `Discussion` atteint en fin de
 distribution n'a d'écran qu'avec F-001-3 ; d'ici là, « Abandonner » permet d'en sortir)
 
 ## Statut
-🔵 À faire
+✅ Livrée le 2026-12-03 - écarts aux « Fichiers probablement concernés » : la confirmation réutilise
+`src/ui/composants/Confirmation.tsx` (pas de `FenetreConfirmation.tsx`) ; `reveler` / `masquer` /
+`abandonner` / `reprendrePartie` réunis dans `src/partie/application/actionsPartie.ts` ; écran
+d'attente `src/ui/ecrans/Discussion.tsx` jusqu'à F-001-3 ; identifiant de partie tiré par le port
+`Aleatoire` (pas de `crypto.randomUUID`, indisponible en HTTP sur le réseau local).

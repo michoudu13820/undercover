@@ -39,6 +39,19 @@ describe('stockage clé-valeur versionné', () => {
     expect(stockage.lire(definition)).toEqual({ statut: 'present', donnee: { nom: 'partie' } })
   })
 
+  // req: F-001.Req-12
+  it('efface une clé : elle se lit ensuite « absent », les autres clés sont intactes', () => {
+    const stockage = creer()
+    stockage.ecrire(definition, { nom: 'partie' })
+    localStorage.setItem('undercover:joueursMemorises', 'intacte')
+
+    stockage.effacer(definition)
+
+    expect(localStorage.getItem('undercover:partieEnCours')).toBeNull()
+    expect(stockage.lire(definition)).toEqual({ statut: 'absent' })
+    expect(localStorage.getItem('undercover:joueursMemorises')).toBe('intacte')
+  })
+
   // source: NF-001 Exigences de test « Cas limite : clé absente → absent sans erreur »
   it('rend « absent » sans erreur journalisée quand la clé n’existe pas', () => {
     expect(creer().lire(definition)).toEqual({ statut: 'absent' })
@@ -206,7 +219,11 @@ describe('stockage clé-valeur versionné', () => {
       expect(resultat).toEqual({ statut: 'absent' })
       expect(localStorage.getItem('undercover:partieEnCours')).toBeNull()
       expect(journal.erreur).toHaveBeenCalledWith(
-        expect.objectContaining({ operation: 'stockage.lire', objet: 'partieEnCours', correlation: 'app' }),
+        expect.objectContaining({
+          operation: 'stockage.lire',
+          objet: 'partieEnCours',
+          correlation: 'app',
+        }),
       )
     })
 
@@ -232,7 +249,11 @@ describe('stockage clé-valeur versionné', () => {
       expect(resultat).toEqual({ statut: 'absent' })
       expect(localStorage.getItem(`undercover:corrompu:partieEnCours:${HORODATAGE}`)).not.toBeNull()
       expect(journal.erreur).toHaveBeenCalledWith(
-        expect.objectContaining({ operation: 'stockage.lire', objet: 'partieEnCours', cause: panne }),
+        expect.objectContaining({
+          operation: 'stockage.lire',
+          objet: 'partieEnCours',
+          cause: panne,
+        }),
       )
     })
   })
