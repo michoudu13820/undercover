@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: 277a89d
+sha: d1b52aa
 date: 2026-12-03
 ---
 
@@ -50,7 +50,7 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
 - Tout est committé ; aucun fichier en attente.
 
 ## Tests rouges
-- aucun (348 tests Vitest, 12 e2e Playwright verts ; couverture de référence 98,99 %).
+- aucun (348 tests Vitest, 14 e2e Playwright verts ; couverture de référence 99 %).
 
 ## Prochaines étapes
 1. Attendre la validation de F-001-5 par l'utilisateur.
