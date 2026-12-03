@@ -4,6 +4,7 @@ import type { ActionPartie, Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { Confirmation } from '../composants/Confirmation'
+import { remonterEnHaut } from '../defilement'
 
 interface Props {
   partie: Partie
@@ -39,6 +40,7 @@ export function Vote({ partie, tirage, surAction, surAbandon }: Props) {
       {egalite ? (
         <fieldset className="egalite">
           <legend className="egalite__legende">{t('vote.egalite.legende')}</legend>
+          <p className="egalite__consigne">{t('vote.egalite.consigne')}</p>
           <ul className="cibles">
             {vivants.map(({ id, nom }) => {
               const choisi = exAequo.includes(id)
@@ -93,7 +95,15 @@ export function Vote({ partie, tirage, surAction, surAbandon }: Props) {
               </li>
             ))}
           </ul>
-          <button type="button" className="carte carte--egalite" onClick={() => setEgalite(true)}>
+          <button
+            type="button"
+            className="carte carte--egalite"
+            onClick={() => {
+              setEgalite(true)
+              // UX-009 : l'égalité s'ouvre en haut (titre et consigne visibles).
+              remonterEnHaut()
+            }}
+          >
             {t('vote.egalite')}
           </button>
         </>

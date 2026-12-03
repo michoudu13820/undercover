@@ -126,6 +126,26 @@ test('élimination : grande carte, rôle en très grand', async ({ page }) => {
   expect(taille).toBeGreaterThanOrEqual(28)
 })
 
+// source: UX-008 et UX-009 (docs/specs/stories/UX-008-vote-egalite-visible.story.md,
+// docs/specs/stories/UX-009-egalite-consigne.story.md)
+test('vote à 6 joueurs : « Égalité » visible sans défiler ; l’égalité s’ouvre en haut de l’écran', async ({
+  page,
+}) => {
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'])
+  for (const numero of [1, 2, 3, 4, 5, 6]) {
+    await carte(page, `Carte ${numero}`).click()
+    await recacher(page)
+  }
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+
+  const egalite = page.getByRole('button', { name: 'Égalité' })
+  await expect(egalite).toBeInViewport({ ratio: 1 })
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await egalite.click()
+  await expect(page.getByRole('heading', { name: 'Vote' })).toBeInViewport()
+})
+
 // source: UX-003 (docs/specs/stories/UX-003-preparation-une-sortie.story.md)
 test('préparation à 12 joueurs : « Lancer » et « Retour » visibles sans défiler', async ({
   page,

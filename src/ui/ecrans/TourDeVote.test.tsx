@@ -189,6 +189,8 @@ describe('vote et élimination', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
 
     const groupe = screen.getByRole('group', { name: 'Joueurs ex aequo' })
+    // source: UX-009 - consigne explicite.
+    expect(groupe).toHaveTextContent('Touchez les joueurs à égalité, puis tirez au sort.')
     expect(within(groupe).queryByRole('checkbox')).not.toBeInTheDocument()
     for (const nom of TROIS) expect(exAequo(nom)).toHaveAttribute('aria-pressed', 'false')
 
