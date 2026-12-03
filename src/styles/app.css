@@ -354,8 +354,11 @@
   pointer-events: none;
 }
 
-/* Face visible : le mot prime, filigrane deux fois plus discret. */
-.carte--retournee::before {
+/* Face visible, cartes à texte (tour de parole, vote) : le texte prime, filigrane deux fois plus
+   discret (UX-007). */
+.carte--retournee::before,
+.tuile::before,
+.cible::before {
   opacity: calc(var(--opacity-filigrane) / 2);
 }
 
@@ -405,8 +408,13 @@
   box-shadow: none;
 }
 
-.carte--prise {
-  background: var(--color-control-border);
+/* Carte prise (UX-004) : indisponible par son fond creux et sa bordure en pointillés, mais
+   lisible à bout de bras - pas d'opacité réduite, contraste ≥ 4,5:1 dans les deux thèmes. */
+.carte.carte--prise {
+  opacity: 1;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border: 2px dashed var(--color-control-border);
 }
 
 /* « Clé. » : 4 caractères qui doivent tenir sur une carte de ~100 px. */

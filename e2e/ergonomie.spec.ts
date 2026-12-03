@@ -29,6 +29,79 @@ async function stocker(page: Page, cle: string, donnee: unknown) {
   )
 }
 
+async function lancerAvec(page: Page, noms: string[]) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click()
+  for (const nom of noms) {
+    await page.getByRole('textbox', { name: 'Nom du joueur' }).fill(nom)
+    await page.getByRole('button', { name: 'Ajouter' }).click()
+  }
+  await page.getByRole('button', { name: 'Lancer' }).click()
+  await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
+}
+
+const carte = (page: Page, nom: string) =>
+  page.getByRole('list', { name: 'Cartes' }).getByRole('button', { name: nom, exact: true })
+const recacher = (page: Page) =>
+  page.getByRole('button', { name: /Touche la carte pour la recacher/ }).press('Enter')
+
+for (const theme of ['light', 'dark'] as const) {
+  // source: UX-004 (docs/specs/stories/UX-004-cartes-prises-lisibles.story.md)
+  test(`carte prise lisible en thème ${theme === 'light' ? 'clair' : 'sombre'} : contraste ≥ 4,5:1`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
+    await lancerAvec(page, ['Clément', 'Mathilde', 'Léa'])
+    await carte(page, 'Carte 1').click()
+    await recacher(page)
+
+    const mesure = await carte(page, 'Carte 1, prise par Clément').evaluate((element) => {
+      const rgb = (couleur: string) => (couleur.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+      const luminance = ([r, g, b]: number[]) => {
+        const canal = (c: number) => {
+          const v = c / 255
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        }
+        return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+      }
+      const style = getComputedStyle(element)
+      const texte = getComputedStyle(element.querySelector('.carte__dos')!)
+      const [l1, l2] = [luminance(rgb(texte.color)), luminance(rgb(style.backgroundColor))]
+      return {
+        contraste: (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05),
+        opacite: Number(style.opacity),
+      }
+    })
+
+    expect(mesure.opacite).toBe(1)
+    expect(mesure.contraste).toBeGreaterThanOrEqual(4.5)
+  })
+}
+
+// source: UX-007 (docs/specs/stories/UX-007-filigrane-discret.story.md)
+test('filigrane deux fois plus discret sur les cartes à texte (tour de parole) que face cachée', async ({
+  page,
+}) => {
+  const noms = ['Alice', 'Bruno', 'Chloé']
+  await lancerAvec(page, noms)
+  const opaciteFiligrane = (element: Element) =>
+    Number(getComputedStyle(element, '::before').opacity)
+  const faceCachee = await carte(page, 'Carte 1').evaluate(opaciteFiligrane)
+  for (const numero of [1, 2, 3]) {
+    await carte(page, `Carte ${numero}`).click()
+    await recacher(page)
+  }
+
+  const parole = await page
+    .getByRole('list', { name: 'Ordre de parole' })
+    .getByRole('button')
+    .first()
+    .evaluate(opaciteFiligrane)
+
+  expect(faceCachee).toBeGreaterThan(0)
+  expect(parole).toBeCloseTo(faceCachee / 2, 3)
+})
+
 // source: UX-003 (docs/specs/stories/UX-003-preparation-une-sortie.story.md)
 test('préparation à 12 joueurs : « Lancer » et « Retour » visibles sans défiler', async ({
   page,
