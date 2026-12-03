@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: 964a07a
+sha: 8a2951c
 date: 2026-12-03
 ---
 
@@ -11,7 +11,7 @@ F-001 - Jouer une partie complète d'Undercover sur un téléphone partagé (spe
 
 ## Étape du parcours
 Implémentation 2/6 : F-001-1 (préparation) et F-001-2 (distribution, reprise, abandon) livrées et
-committées (HEAD 964a07a), en attente de validation utilisateur. Prochaine story : F-001-3
+committées (HEAD 8a2951c ; distribution révisée le 2026-12-03 : choix de carte), en attente de validation utilisateur. Prochaine story : F-001-3
 (tour de parole, vote, victoire) - `docs/specs/stories/F-001-3-tour-vote-victoire.story.md`.
 
 ## Décisions prises
@@ -31,11 +31,17 @@ committées (HEAD 964a07a), en attente de validation utilisateur. Prochaine stor
   mot des Civils « zèbre ») ; tests e2e sans sélecteur CSS (`data-testid`, règle `validate_e2e_convention`).
 - `docs/specs/critical-flows.md` : écrire « a ecrire (ID) » sans accents.
 
+- Distribution révisée (utilisateur, 2026-12-03) : l'app mélange une carte face cachée par joueur
+  et n'attribue aucun rôle ; chacun, dans l'ordre de la liste, touche une carte (sans
+  confirmation), elle se retourne, la retoucher la recache grisée ; rôle = `roleDe(partie, id)`
+  depuis `partie.cartes`. Req-13 : tuiles `src/ui/composants/TuilesJoueurs.tsx` pour revoir son mot
+  avec confirmation, état d'interface seulement - F-001-3 doit les afficher aussi sur le vote.
+
 ## Fichiers touchés
-- Tout est committé (HEAD 964a07a) ; aucun fichier en attente.
+- Tout est committé (HEAD 8a2951c) ; aucun fichier en attente.
 
 ## Tests rouges
-- aucun (203 tests Vitest, 6 e2e Playwright verts ; couverture de référence 98,40 %).
+- aucun (219 tests Vitest, 6 e2e Playwright verts ; couverture de référence 98,54 %).
 
 ## Prochaines étapes
 1. Attendre la validation de F-001-2 par l'utilisateur.
