@@ -264,7 +264,8 @@
   font-weight: 600;
 }
 
-/* Mobile first : un téléphone passé de main en main, des cartes grandes, 2 par rangée. */
+/* Mobile first : un téléphone passé de main en main ; cartes 3 par rangée (choix utilisateur),
+   tuiles des joueurs 2 par rangée pour des noms lisibles. */
 .cartes,
 .tuiles {
   list-style: none;
@@ -272,15 +273,12 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-3);
   perspective: 800px;
 }
 
-/* Écran large en paysage (l'app reste limitée à 480 px au-delà de 768 px) : 3 par rangée. */
-@media (min-width: 560px) and (max-width: 767px) {
-  .cartes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.cartes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* La carte retournée prend toute la largeur pour un mot lisible. */
@@ -319,7 +317,7 @@
 }
 
 .carte__dos {
-  font-size: 3.5rem;
+  font-size: 3rem;
   font-weight: 700;
 }
 

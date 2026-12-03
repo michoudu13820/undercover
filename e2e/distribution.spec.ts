@@ -45,19 +45,20 @@ test('rechargement pendant qu’une carte est retournée : elle revient cachée,
 
 // req: F-001.Req-4
 // source: retour utilisateur du 2026-12-03 (cartes plus grosses, mobile first, téléphone partagé)
-test('sur un téléphone (360×640), les cartes sont grandes : 2 par rangée, faciles à toucher', async ({
+test('sur un téléphone (360×640), les cartes sont grandes : 3 par rangée, faciles à toucher', async ({
   page,
 }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'])
 
   const boites = await Promise.all(
-    [1, 2, 3].map((numero) => carte(page, `Carte ${numero}`).boundingBox()),
+    [1, 2, 3, 4].map((numero) => carte(page, `Carte ${numero}`).boundingBox()),
   )
-  const [une, deux, trois] = boites.map((boite) => boite!)
-  expect(une.width).toBeGreaterThanOrEqual(140)
-  expect(une.height).toBeGreaterThanOrEqual(180)
+  const [une, deux, trois, quatre] = boites.map((boite) => boite!)
+  expect(une.width).toBeGreaterThanOrEqual(96)
+  expect(une.height).toBeGreaterThanOrEqual(128)
   expect(deux.y).toBe(une.y)
-  expect(trois.y).toBeGreaterThan(une.y)
+  expect(trois.y).toBe(une.y)
+  expect(quatre.y).toBeGreaterThan(une.y)
 
   await carte(page, 'Carte 1').click()
   const retournee = await page
