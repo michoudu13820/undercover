@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: 4a7254e
+sha: 5b788f4
 date: 2026-12-03
 ---
 
@@ -59,7 +59,7 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
    backlog), commit, arrêt pour validation.
 
 ## Questions ouvertes
-- IHM : cartes agrandies mobile first (retour utilisateur du 2026-12-03, `.cartes` 2 par rangée) ;
+- IHM : cartes agrandies mobile first (retour utilisateur du 2026-12-03, `.cartes` 3 par rangée, tuiles 2) ;
   autres écrans (tuiles, vote, fin) à revoir dans le même esprit si l'utilisateur le demande.
 - Permissions des commandes de la stack absentes de `.claude/settings.json` - à ajouter par l'utilisateur.
 - Focus clavier perdu quand « Monter » amène un joueur en tête (bouton désactivé) - audit `/accessibility`.
