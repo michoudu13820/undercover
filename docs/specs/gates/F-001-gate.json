@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-001",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-001.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [{ "fichier": "src/ui/ecrans/Preparation.test.tsx", "nom": "écran de préparation" }],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-2",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [{ "fichier": "src/partie/domain/repartition.test.ts", "nom": "répartition des rôles" }],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-3",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        { "fichier": "src/partie/domain/attribution.test.ts", "nom": "cartes, joueurs et mots de la partie" },
+        { "fichier": "src/mots/application/tirerPaire.test.ts", "nom": "tirerPaire" }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-4",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        { "fichier": "src/ui/ecrans/Distribution.test.tsx", "nom": "lancement et distribution des mots" },
+        { "fichier": "e2e/distribution.spec.ts", "nom": "rechargement pendant qu’une carte est retournée" }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-5",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [{ "fichier": "src/ui/ecrans/TourDeVote.test.tsx", "nom": "tour de parole" }],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-6",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [{ "fichier": "src/ui/ecrans/TourDeVote.test.tsx", "nom": "vote et élimination" }],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-7",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        { "fichier": "src/ui/ecrans/Devinette.test.tsx", "nom": "devinette de Mr. White" },
+        { "fichier": "src/partie/domain/devinette.test.ts", "nom": "devinette de Mr. White" }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-8",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        { "fichier": "src/ui/ecrans/TourDeVote.test.tsx", "nom": "fin de partie" },
+        { "fichier": "src/ui/ecrans/Fin.test.tsx", "nom": "actions de fin de partie" }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-9",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [{ "fichier": "src/classement/domain/bareme.test.ts", "nom": "barème de points" }],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-10",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        { "fichier": "src/ui/ecrans/Fin.test.tsx", "nom": "points et enregistrement du résultat" },
+        { "fichier": "src/historique/infrastructure/depotHistorique.test.ts", "nom": "dépôt de l’historique (undercover:historique)" }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-11",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        { "fichier": "src/ui/Reprise.test.tsx", "nom": "reprise d’une partie à chaque état" },
+        { "fichier": "src/ui/Reprise.test.tsx", "nom": "partie en cours corrompue" },
+        { "fichier": "e2e/distribution.spec.ts", "nom": "reprise après fermeture au vote du tour 2" }
+      ],
+      "note": "Tests de caractérisation vus échouer sur une mutation temporaire de reprendrePartie."
+    },
+    {
+      "id": "F-001.Req-12",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [{ "fichier": "src/ui/ecrans/Distribution.test.tsx", "nom": "abandon de partie" }],
+      "note": ""
+    },
+    {
+      "id": "F-001.Req-13",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [{ "fichier": "src/ui/ecrans/Distribution.test.tsx", "nom": "revoir son mot pendant la partie" }],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

@@ -65,14 +65,18 @@ Then  la partie reprend à son état
 - E2E : partie complète et reprise, verts sur Chromium et WebKit (TM-01 déjà couvert en F-001-2).
 
 ## Definition of Done
-- [ ] Code implémenté et testé (cas nominal + erreur)
-- [ ] Tests passent (`/test`), e2e exécutés et verts (`/e2e`)
-- [ ] Revue passée (`/review`)
-- [ ] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées, `docs/specs/critical-flows.md` cite les tests e2e
-- [ ] F-001 clôturé dans `docs/backlog.md` une fois les 6 stories livrées
+- [x] Code implémenté et testé (cas nominal + erreur)
+- [x] Tests passent (`/test`), e2e exécutés et verts (`/e2e`) : 354 Vitest, 20 Playwright (Chromium, WebKit)
+- [x] Revue passée (`/review`) : `docs/audits/2026-12-03-review-f001-6.md`
+- [x] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées, `docs/specs/critical-flows.md` cite les tests e2e
+- [x] F-001 clôturé dans `docs/backlog.md` une fois les 6 stories livrées
 
 ## Lacunes signalées
 aucune
 
 ## Statut
-🔵 À faire
+✅ Livrée le 2026-12-03. Écarts aux « Fichiers probablement concernés » : aucun code de production
+à changer (la reprise de chaque état existait depuis F-001-2 à F-001-5) ; tests de reprise par état
+et de donnée corrompue dans `src/ui/Reprise.test.tsx` (tests de caractérisation, vus échouer sur
+une mutation de `reprendrePartie`) ; e2e dans `e2e/distribution.spec.ts` (partie complète,
+reprise en distribution et au vote du tour 2) plutôt que dans deux nouveaux fichiers.

@@ -240,6 +240,44 @@ test('reprise d’une partie après fermeture : même joueur, cartes prises gris
   await expect(page.getByTestId('mot-revele')).toHaveCount(0)
 })
 
+// req: F-001.Req-11
+// source: story F-001-6 (reprise à un état avancé, Chromium et WebKit)
+test('reprise après fermeture au vote du tour 2 : l’éliminé du tour 1 n’est plus désignable', async ({
+  page,
+}) => {
+  const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
+  await lancerAvec(page, noms)
+  const mots: string[] = []
+  for (const numero of [1, 2, 3, 4, 5]) {
+    await carte(page, `Carte ${numero}`).click()
+    mots.push((await page.getByTestId('mot-revele').textContent()) ?? '')
+    await recacher(page)
+  }
+  // 5 joueurs : 3 Civils (même mot), 1 Undercover, 1 Mr. White. Éliminer un Civil laisse 2 Civils
+  // et 2 infiltrés en vie : la partie continue au tour 2.
+  const motCivils = mots.find((mot) => mots.filter((m) => m === mot).length === 3)
+  const civil = noms[mots.indexOf(motCivils!)]
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+  await page
+    .getByRole('list', { name: 'Désigner l’éliminé' })
+    .getByRole('button', { name: civil })
+    .click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await expect(page.getByText('Tour 2')).toBeVisible()
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+
+  await page.goto('about:blank')
+  await page.goto('/')
+
+  await expect(page.getByRole('heading', { name: 'Vote' })).toBeVisible()
+  const cibles = page.getByRole('list', { name: 'Désigner l’éliminé' }).getByRole('button')
+  await expect(cibles).toHaveCount(4)
+  await expect(
+    page.getByRole('list', { name: 'Désigner l’éliminé' }).getByRole('button', { name: civil }),
+  ).toHaveCount(0)
+})
+
 // req: F-001.Req-4
 // req: F-001.Req-5
 // req: F-001.Req-6

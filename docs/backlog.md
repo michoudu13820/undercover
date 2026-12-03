@@ -12,7 +12,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
-| F-001 | Jouer une partie complète (spec `docs/specs/details/METIER/F-001-partie-complete.spec.md`) ✅ spécifié ; stories : `docs/specs/stories/F-001-1-preparation.story.md`, `docs/specs/stories/F-001-2-distribution.story.md`, `docs/specs/stories/F-001-3-tour-vote-victoire.story.md`, `docs/specs/stories/F-001-4-devinette-mr-white.story.md`, `docs/specs/stories/F-001-5-resultat-points.story.md`, `docs/specs/stories/F-001-6-reprise-abandon.story.md` | P1 | XL | In Progress (F-001-1 à F-001-5 livrées) | v1 | - |
+| F-001 | Jouer une partie complète - livré, détail dans `docs/done.md` | P1 | XL | Done (2026-12-03) | v1 | - |
 | F-002 | Gérer ses paires de mots perso (ajout, suppression, tirage avec la banque) | P2 | M | TODO | v1 | - |
 | F-003 | Écran Historique des parties (liste, détail d'un résultat, effacement) | P2 | M | TODO | v1 | - |
 | F-004 | Écran Classement (points cumulés par joueur, dérivés de l'historique) | P2 | S | TODO | v1 | - |
@@ -26,6 +26,12 @@ remet en question la décision `registerType: 'prompt'` de `docs/ARCHITECTURE.md
 F-006 : fiche `docs/specs/proposals/icone-espion.md` ; icône originale dessinée en SVG
 (`public/icone-espion.svg`, `public/apple-touch-icon-espion.png`) plutôt que l'aperçu sous trame
 de `source-image/spy-icon.png` ; icônes 192/512 du manifest à faire avec NF-002.
+
+Points ouverts à la clôture de F-001 (2026-12-03), à trier : `source-image/` (aperçu sous trame,
+non committé) à supprimer ou ignorer ; focus clavier perdu quand « Monter » amène un joueur en tête
+(audit `/accessibility`) ; fichiers antérieurs à F-001-2 non formatés par Prettier (dette mineure) ;
+masquage sur `visibilitychange` à vérifier sur un vrai Safari iOS ; permissions des commandes de
+la stack absentes de `.claude/settings.json`.
 
 ## ⚙️ Valeur opérationnelle
 

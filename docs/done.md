@@ -20,3 +20,22 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - 337 paires FR (`src/mots/infrastructure/banque-fr.json`), chargées en lazy ; test de validité (plus de 200, sans doublon, 2 mots distincts de 1 à 30 caractères).
 - Identifiant de paire normalisé (`src/mots/domain/paireDeMots.ts`), tirage sans répétition récente (`banqueDeMots.ts`), dépôt `undercover:pairesRecentes` limité à 50, cas d'usage `tirerPaire` journalisant l'échec ; contrat public `src/mots/index.ts`.
 - Banque relue par l'utilisateur le 2026-12-02 (337 paires après retouches) ; `index.ts` (réexports) absent du rapport de couverture.
+
+## F-001 - Jouer une partie complète (livré le 2026-12-03)
+
+- Spec : `docs/specs/details/METIER/F-001-partie-complete.spec.md` ; stories F-001-1 à F-001-6
+  (`docs/specs/stories/F-001-*.story.md`) ; revues `docs/audits/2026-12-03-review*.md`.
+- Préparation (3 à 20 joueurs, liste mémorisée, répartition réglable), distribution par cartes
+  face cachée choisies par chaque joueur (le mot n'est dans le DOM que carte retournée, masquage en
+  arrière-plan), tour de parole en cartes numérotées (revoir son mot après confirmation), vote en
+  cartes avec égalité tirée au sort, élimination, devinette de Mr. White, fin avec points (barème
+  pur de `classement`), résultat dans l'historique (200 parties, sans doublon, quota : réessayer
+  ou continuer sans enregistrer), « Rejouer » avec les mêmes joueurs et la même répartition.
+- Reprise exacte à chaque état après fermeture, donnée corrompue mise de côté ; abandon confirmé
+  dans tout état sauf la fin.
+- Interface mobile first (retours utilisateur du 2026-12-03) : cartes 3 par rangée, carte
+  retournée en surbrillance par-dessus l'écran, chaque écran repart en haut ; icône d'espion (F-006).
+- Tests clés : `src/ui/ecrans/*.test.tsx`, `src/ui/Reprise.test.tsx`, `src/partie/**/*.test.ts`,
+  e2e `e2e/distribution.spec.ts` (Chromium, WebKit).
+- Limites : masquage sur `visibilitychange` non vérifié sur un vrai Safari iOS ; écrans
+  Historique et Classement à venir (F-003, F-004).
