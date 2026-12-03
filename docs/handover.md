@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: c5884b0
+sha: 277a89d
 date: 2026-12-03
 ---
 
@@ -32,7 +32,8 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
 - Fin de partie (F-001-5) : `ecranDePartie` (`src/ui/App.tsx`) transforme une partie terminée en
   écran `fin` : `resultatDe` (`src/partie/domain/resultat.ts`) puis `enregistrerFin` (historique, puis
   partie en cours effacée). Résultat sans points, identifié par l'id de partie (jamais en double) ;
-  barème `src/classement/domain/bareme.ts`. Échec d'écriture : « Réessayer » ou « Continuer sans enregistrer » (confirmé).
+  barème `src/classement/domain/bareme.ts`. « Rejouer » relance directement (`pourRejouer` :
+  mêmes joueurs, même répartition). Échec d'écriture : « Réessayer » ou « Continuer sans enregistrer » (confirmé).
 - Double tap : un clic de `detail > 1` est ignoré sur les boutons qui changent d'écran au même
   emplacement (carte retournée, « Continuer », « Passer au vote »).
 - Tests UI : démarrage commun `src/test/demarrerApp.tsx` (aléatoire 0.99 = rôles non mélangés,
@@ -49,7 +50,7 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
 - Tout est committé ; aucun fichier en attente.
 
 ## Tests rouges
-- aucun (346 tests Vitest, 12 e2e Playwright verts ; couverture de référence 98,99 %).
+- aucun (348 tests Vitest, 12 e2e Playwright verts ; couverture de référence 98,99 %).
 
 ## Prochaines étapes
 1. Attendre la validation de F-001-5 par l'utilisateur.
