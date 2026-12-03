@@ -1,7 +1,7 @@
 ---
 item: F-001
 branche: main
-sha: 9fc5192
+sha: 4a7254e
 date: 2026-12-03
 ---
 
@@ -32,7 +32,7 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
 - Fin de partie (F-001-5) : `ecranDePartie` (`src/ui/App.tsx`) transforme une partie terminée en
   écran `fin` : `resultatDe` (`src/partie/domain/resultat.ts`) puis `enregistrerFin` (historique, puis
   partie en cours effacée). Résultat sans points, identifié par l'id de partie (jamais en double) ;
-  barème `src/classement/domain/bareme.ts`. Échec d'écriture : seul « Réessayer » est proposé.
+  barème `src/classement/domain/bareme.ts`. Échec d'écriture : « Réessayer » ou « Continuer sans enregistrer » (confirmé).
 - Double tap : un clic de `detail > 1` est ignoré sur les boutons qui changent d'écran au même
   emplacement (carte retournée, « Continuer », « Passer au vote »).
 - Tests UI : démarrage commun `src/test/demarrerApp.tsx` (aléatoire 0.99 = rôles non mélangés,
@@ -49,7 +49,7 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
 - Tout est committé ; aucun fichier en attente.
 
 ## Tests rouges
-- aucun (336 tests Vitest, 8 e2e Playwright verts ; couverture de référence 98,98 %).
+- aucun (339 tests Vitest, 10 e2e Playwright verts ; couverture de référence 98,99 %).
 
 ## Prochaines étapes
 1. Attendre la validation de F-001-5 par l'utilisateur.
@@ -59,9 +59,8 @@ du résultat dans l'historique). F-001-5 en attente de validation. Prochaine sto
    backlog), commit, arrêt pour validation.
 
 ## Questions ouvertes
-- Écran de fin quand l'enregistrement échoue durablement : pas de sortie sans enregistrer (seul
-  « Réessayer ») - à trancher par l'utilisateur.
-- IHM jugée perfectible par l'utilisateur (validation de F-001-4) - pistes à recueillir.
+- IHM : cartes agrandies mobile first (retour utilisateur du 2026-12-03, `.cartes` 2 par rangée) ;
+  autres écrans (tuiles, vote, fin) à revoir dans le même esprit si l'utilisateur le demande.
 - Permissions des commandes de la stack absentes de `.claude/settings.json` - à ajouter par l'utilisateur.
 - Focus clavier perdu quand « Monter » amène un joueur en tête (bouton désactivé) - audit `/accessibility`.
 - Prettier : plusieurs fichiers antérieurs à F-001-2 ne sont pas formatés (`preparation.ts`,
