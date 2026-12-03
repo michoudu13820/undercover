@@ -4,6 +4,8 @@ import { Bouton } from './Bouton'
 
 interface Props {
   question: string
+  /** Conséquence de OUI, lue avec la question (ex. « Le résultat sera perdu »). */
+  detail?: string
   surOui: () => void
   surNon: () => void
 }
@@ -12,9 +14,10 @@ interface Props {
  * Fenêtre de confirmation OUI / NON (modale de référence de la famille « confirmations ») :
  * focalisée sur NON à l'ouverture, Échap = NON (F-001, exigences d'accessibilité).
  */
-export function Confirmation({ question, surOui, surNon }: Props) {
+export function Confirmation({ question, detail, surOui, surNon }: Props) {
   const { t } = useI18n()
   const idQuestion = useId()
+  const idDetail = useId()
   const boutonNon = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -28,6 +31,7 @@ export function Confirmation({ question, surOui, surNon }: Props) {
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={idQuestion}
+        aria-describedby={detail ? idDetail : undefined}
         onKeyDown={(evenement) => {
           if (evenement.key === 'Escape') surNon()
         }}
@@ -35,6 +39,7 @@ export function Confirmation({ question, surOui, surNon }: Props) {
         <p id={idQuestion} className="confirmation__question">
           {question}
         </p>
+        {detail && <p id={idDetail}>{detail}</p>}
         <div className="confirmation__actions">
           <Bouton ref={boutonNon} onClick={surNon}>
             {t('commun.non')}

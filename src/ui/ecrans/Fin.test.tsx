@@ -176,6 +176,44 @@ describe('points et enregistrement du résultat', () => {
   })
 
   // req: F-001.Req-10
+  it('échec d’écriture : « Continuer sans enregistrer » demande confirmation ; NON reste sur la fin', async () => {
+    historiquePlein()
+    await jouer(TROIS, ['Chloé'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer sans enregistrer' }))
+    const fenetre = screen.getByRole('alertdialog', { name: 'Continuer sans enregistrer ?' })
+    expect(fenetre).toHaveTextContent('Le résultat de cette partie sera perdu.')
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Non' }))
+
+    expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
+    expect(partieEnCours()).not.toBeNull()
+  })
+
+  // req: F-001.Req-10
+  it('échec d’écriture : « Continuer sans enregistrer » confirmé ramène à l’accueil, partie effacée, rien d’enregistré', async () => {
+    historiquePlein()
+    await jouer(TROIS, ['Chloé'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer sans enregistrer' }))
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+    )
+
+    expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
+    expect(partieEnCours()).toBeNull()
+    expect(historique()).toBeUndefined()
+  })
+
+  // req: F-001.Req-10
+  it('résultat enregistré : « Continuer sans enregistrer » n’est pas proposé', async () => {
+    await jouer(TROIS, ['Chloé'])
+
+    expect(
+      screen.queryByRole('button', { name: 'Continuer sans enregistrer' }),
+    ).not.toBeInTheDocument()
+  })
+
+  // req: F-001.Req-10
   // req: F-001.Req-11
   it('une partie terminée non enregistrée est enregistrée à la réouverture', async () => {
     const espion = historiquePlein()

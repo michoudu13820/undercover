@@ -89,6 +89,9 @@
   "fin.mrWhite.gagnant": "{nom} a deviné le mot des Civils et gagne seul.",
   "fin.points": "{points} pts",
   "fin.rejouer": "Rejouer avec les mêmes joueurs",
+  "fin.sansEnregistrer": "Continuer sans enregistrer",
+  "fin.sansEnregistrer.question": "Continuer sans enregistrer ?",
+  "fin.sansEnregistrer.detail": "Le résultat de cette partie sera perdu.",
   "fin.reessayer": "Réessayer",
   "fin.erreur.quota": "Le résultat n’a pas pu être enregistré : la mémoire de l’application est pleine. Libère de l’espace sur le téléphone, puis réessaie.",
   "fin.erreur.autre": "Le résultat n’a pas pu être enregistré : le stockage du navigateur est indisponible. Réessaie ; si l’échec persiste, recharge l’application."

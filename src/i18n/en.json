@@ -89,6 +89,9 @@
   "fin.mrWhite.gagnant": "{nom} guessed the Civilian word and wins alone.",
   "fin.points": "{points} pts",
   "fin.rejouer": "Play again with the same players",
+  "fin.sansEnregistrer": "Continue without saving",
+  "fin.sansEnregistrer.question": "Continue without saving?",
+  "fin.sansEnregistrer.detail": "The result of this game will be lost.",
   "fin.reessayer": "Try again",
   "fin.erreur.quota": "The result could not be saved: the app storage is full. Free up space on the phone, then try again.",
   "fin.erreur.autre": "The result could not be saved: browser storage is unavailable. Try again; if it keeps failing, reload the app."

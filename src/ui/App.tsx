@@ -172,6 +172,7 @@ export function App({
             resultat={ecran.resultat}
             enregistrement={ecran.enregistrement}
             surReessayer={reessayerEnregistrement}
+            surContinuerSansEnregistrer={quitterLaPartie}
             surRejouer={() =>
               allerA({
                 nom: 'preparation',
