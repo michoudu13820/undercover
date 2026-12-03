@@ -194,7 +194,9 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
   3. sinon → nouveau tour de parole (Req-5).
 - Écran de fin : camp gagnant, rôle et mot de chaque joueur, mot des Civils et des Undercover,
   points gagnés par joueur (calculés par le barème, Req-9), et deux actions : « Rejouer avec les
-  mêmes joueurs » (préparation préremplie) et « Accueil ».
+  mêmes joueurs » (nouvelle partie lancée directement : même liste, même ordre, même répartition
+  des rôles ; si le lancement échoue, préparation préremplie avec le message) et « Accueil »
+  (décision utilisateur du 2026-12-03).
 
 **Cas limites**
 - Partie à 3 joueurs (2 Civils, 1 Undercover) : éliminer un Civil au 1er tour → victoire des

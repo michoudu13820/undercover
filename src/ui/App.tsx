@@ -10,6 +10,7 @@ import {
   appliquerAction,
   creerPartie,
   enregistrerFin,
+  pourRejouer,
   reprendrePartie,
   resultatDe,
   type ActionPartie,
@@ -90,14 +91,24 @@ export function App({
     setEcranAffiche(suivant)
   }, [])
 
+  /**
+   * Lancement depuis la préparation, ou « Rejouer » depuis la fin. Un refus ramène à la
+   * préparation (préremplie) avec son message ; un écran quitté pendant le chargement annule tout.
+   */
   const lancer = async (joueurs: readonly string[], configuration: ConfigurationRoles) => {
     if (lancementEnCours.current) return
     lancementEnCours.current = true
+    const depart = ecranCourant.current
+    const refuser = (lancementRefuse: LancementRefuse) =>
+      allerA(
+        depart.nom === 'preparation'
+          ? { ...depart, lancementRefuse }
+          : { nom: 'preparation', nomsMemorises: joueurs, lancementRefuse },
+      )
     try {
       const resultat = await creerPartie(joueurs, configuration, dependancesPartie)
-      const courant = ecranCourant.current
-      if (courant.nom !== 'preparation') {
-        // Préparation quittée pendant le chargement : la partie créée n'est pas reprise.
+      if (ecranCourant.current !== depart) {
+        // Écran quitté pendant le chargement : la partie créée n'est pas reprise.
         if (resultat.ok) abandonner(dependancesPartie.depot)
         return
       }
@@ -105,7 +116,7 @@ export function App({
         depotJoueursMemorises.memoriser(joueurs)
         allerA(ecranDePartie(resultat.partie, dependancesPartie))
       } else {
-        allerA({ ...courant, lancementRefuse: 'aucunePaire' })
+        refuser('aucunePaire')
       }
     } catch (cause) {
       // Ex. chunk de la banque introuvable après un redéploiement (import dynamique).
@@ -115,8 +126,7 @@ export function App({
         cause,
         correlation: CORRELATION_HORS_PARTIE,
       })
-      const courant = ecranCourant.current
-      if (courant.nom === 'preparation') allerA({ ...courant, lancementRefuse: 'echec' })
+      if (ecranCourant.current === depart) refuser('echec')
     } finally {
       lancementEnCours.current = false
     }
@@ -173,12 +183,10 @@ export function App({
             enregistrement={ecran.enregistrement}
             surReessayer={reessayerEnregistrement}
             surContinuerSansEnregistrer={quitterLaPartie}
-            surRejouer={() =>
-              allerA({
-                nom: 'preparation',
-                nomsMemorises: ecran.resultat.joueurs.map((joueur) => joueur.nom),
-              })
-            }
+            surRejouer={() => {
+              const { noms, configuration } = pourRejouer(ecran.resultat)
+              void lancer(noms, configuration)
+            }}
             surAccueil={() => allerA({ nom: 'accueil' })}
           />
         ) : ecran.nom === 'preparation' ? (

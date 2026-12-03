@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { creerPaire } from '../../mots/domain/paireDeMots'
 import { demarrerApp, dependancesDeTest, HORODATAGE } from '../../test/demarrerApp'
 
 // Aléatoire par défaut (0.99) : cartes non mélangées, mot des Civils « zèbre ».
@@ -262,11 +263,93 @@ describe('actions de fin de partie', () => {
 
   // req: F-001.Req-1
   // req: F-001.Req-8
-  it('« Rejouer avec les mêmes joueurs » ouvre la préparation préremplie', async () => {
-    await jouer(TROIS, ['Chloé'])
+  it('« Rejouer avec les mêmes joueurs » relance directement une partie : mêmes joueurs, même répartition', async () => {
+    dependancesDeTest().depotJoueursMemorises.memoriser(CINQ)
+    demarrerApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
+    // Répartition réglée hors défaut (à 5 : 1 Undercover, 1 Mr. White) : sans Mr. White.
+    await userEvent.click(screen.getByRole('button', { name: 'Mr. White : un de moins' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
+    await screen.findByRole('heading', { name: 'Distribution des mots' })
+    for (const [i] of CINQ.entries()) {
+      await userEvent.click(
+        within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
+          name: `Carte ${i + 1}`,
+        }),
+      )
+      await userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+    }
+    // Cartes non mélangées : Alice, Bruno, Chloé, David Civils, Emma Undercover.
+    await userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'Désigner l’éliminé' })).getByRole('button', {
+        name: 'Emma',
+      }),
+    )
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+    const premiere = historique()[0].id
 
     await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))
 
+    expect(
+      await screen.findByRole('heading', { name: 'Distribution des mots' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Au tour d’Alice : choisis une carte.')).toBeInTheDocument()
+    const nouvelle = partieEnCours().donnee
+    expect(nouvelle).toMatchObject({
+      etat: { nom: 'distribution', joueur: 0, carte: null, retournee: false },
+      tour: 1,
+      eliminations: [],
+    })
+    expect(historique().map((r: { id: string }) => r.id)).toEqual([premiere])
+    expect(nouvelle.joueurs.map((joueur: { nom: string }) => joueur.nom)).toEqual(CINQ)
+    expect(nouvelle.cartes.map((carte: { role: string }) => carte.role).sort()).toEqual([
+      'civil',
+      'civil',
+      'civil',
+      'civil',
+      'undercover',
+    ])
+  })
+
+  // req: F-001.Req-3
+  // req: F-001.Req-8
+  it('« Rejouer » sans paire disponible : la préparation s’affiche avec le message, préremplie', async () => {
+    let chargements = 0
+    dependancesDeTest().depotJoueursMemorises.memoriser(TROIS)
+    demarrerApp({
+      chargerCandidates: async () => (chargements++ === 0 ? [creerPaire('girafe', 'zèbre')] : []),
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
+    await screen.findByRole('heading', { name: 'Distribution des mots' })
+    for (const [i] of TROIS.entries()) {
+      await userEvent.click(
+        within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
+          name: `Carte ${i + 1}`,
+        }),
+      )
+      await userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'Désigner l’éliminé' })).getByRole('button', {
+        name: 'Chloé',
+      }),
+    )
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Impossible de lancer : aucune paire de mots disponible.',
+    )
     expect(screen.getByRole('heading', { name: 'Joueurs' })).toBeInTheDocument()
     const liste = screen.getByRole('list', { name: 'Ordre de parole' })
     for (const nom of TROIS) expect(within(liste).getByText(nom)).toBeInTheDocument()

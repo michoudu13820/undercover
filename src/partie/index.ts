@@ -46,7 +46,7 @@ export {
   type DependancesCreation,
   type ResultatCreation,
 } from './application/creerPartie'
-export { resultatDe } from './domain/resultat'
+export { pourRejouer, resultatDe } from './domain/resultat'
 export { abandonner, appliquerAction, reprendrePartie } from './application/actionsPartie'
 export { enregistrerFin, type DependancesFin, type ResultatFin } from './application/enregistrerFin'
 export {

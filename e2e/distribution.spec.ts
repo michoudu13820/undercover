@@ -163,6 +163,6 @@ test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot
   expect(JSON.parse(stockage.historique ?? 'null')?.donnee).toHaveLength(1)
   expect(stockage.partieEnCours).toBeNull()
   await page.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }).click()
-  await expect(page.getByRole('heading', { name: 'Joueurs' })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Ordre de parole' })).toContainText('Alice')
+  await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
+  await expect(page.getByText('Au tour d’Alice : choisis une carte.')).toBeVisible()
 })

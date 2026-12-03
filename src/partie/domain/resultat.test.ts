@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Role } from './joueur'
 import type { PartieTerminee } from './partie'
-import { resultatDe } from './resultat'
+import { pourRejouer, resultatDe } from './resultat'
 
 const DATE = '2026-12-03T10:00:00.000Z'
 
@@ -74,5 +74,21 @@ describe('résultat d’une partie terminée', () => {
       gagnantMrWhiteId: 'j5',
     })
     expect(resultatDe(infiltres, DATE)).not.toHaveProperty('gagnantMrWhiteId')
+  })
+})
+
+describe('rejouer une partie terminée', () => {
+  // req: F-001.Req-8
+  it('reprend les mêmes joueurs, dans le même ordre, et la même répartition des rôles', () => {
+    const terminee = partie(
+      ['undercover', 'civil', 'mrWhite', 'civil', 'undercover'],
+      { nom: 'terminee', vainqueur: 'infiltres' },
+      [['j2', 1]],
+    )
+
+    expect(pourRejouer(resultatDe(terminee, DATE))).toEqual({
+      noms: ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'],
+      configuration: { undercover: 2, mrWhite: 1 },
+    })
   })
 })

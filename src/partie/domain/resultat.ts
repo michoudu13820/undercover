@@ -1,6 +1,22 @@
 import type { ResultatDePartie } from '../../historique'
 import type { PartieTerminee } from './partie'
 import { roleDe } from './regles'
+import type { ConfigurationRoles } from './repartition'
+
+/**
+ * « Rejouer avec les mêmes joueurs » (choix utilisateur du 2026-12-03) : même liste, même ordre,
+ * même répartition des rôles, déduite des rôles du résultat (rien de plus n'est stocké).
+ */
+export function pourRejouer(resultat: ResultatDePartie): {
+  noms: string[]
+  configuration: ConfigurationRoles
+} {
+  const nombre = (role: string) => resultat.joueurs.filter((joueur) => joueur.role === role).length
+  return {
+    noms: resultat.joueurs.map((joueur) => joueur.nom),
+    configuration: { undercover: nombre('undercover'), mrWhite: nombre('mrWhite') },
+  }
+}
 
 /**
  * `ResultatDePartie` publié en fin de partie (F-001 Req-10). La date vient du port `Horloge` de
