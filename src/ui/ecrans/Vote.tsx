@@ -4,7 +4,6 @@ import type { ActionPartie, Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { Confirmation } from '../composants/Confirmation'
-import { TuilesJoueurs } from '../composants/TuilesJoueurs'
 
 interface Props {
   partie: Partie
@@ -16,7 +15,8 @@ interface Props {
 
 /**
  * État `Vote` (F-001 Req-6) : le groupe vote à voix haute, puis on désigne l'éliminé, confirmé par
- * « Éliminer <nom> ? » ; « Égalité » tire l'éliminé au sort parmi au moins 2 ex aequo.
+ * « Éliminer <nom> ? » ; « Égalité » tire l'éliminé au sort parmi au moins 2 ex aequo. Une carte
+ * par joueur en vie ; pas de tuiles pour revoir son mot ici (choix utilisateur du 2026-12-03).
  */
 export function Vote({ partie, tirage, surAction, surAbandon }: Props) {
   const { t } = useI18n()
@@ -71,13 +71,15 @@ export function Vote({ partie, tirage, surAction, surAbandon }: Props) {
           <ul className="cibles" aria-label={t('vote.liste')}>
             {vivants.map(({ id, nom }) => (
               <li key={id}>
-                <Bouton className="cible" onClick={() => setDesigne(id)}>
+                <button type="button" className="carte cible" onClick={() => setDesigne(id)}>
                   {nom}
-                </Bouton>
+                </button>
               </li>
             ))}
           </ul>
-          <Bouton onClick={() => setEgalite(true)}>{t('vote.egalite')}</Bouton>
+          <button type="button" className="carte carte--egalite" onClick={() => setEgalite(true)}>
+            {t('vote.egalite')}
+          </button>
         </>
       )}
 
@@ -86,10 +88,6 @@ export function Vote({ partie, tirage, surAction, surAbandon }: Props) {
           {t('vote.tirage', { nom: nomDe(tirage) })}
         </p>
       )}
-
-      <section className="revoir" aria-label={t('vote.revoir')}>
-        <TuilesJoueurs partie={partie} />
-      </section>
 
       <div className="ecran__actions">
         <BoutonAbandonner surAbandon={surAbandon} />

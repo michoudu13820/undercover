@@ -95,7 +95,7 @@ describe('tour de parole', () => {
 describe('vote et élimination', () => {
   // req: F-001.Req-6
   // req: F-001.Req-13
-  it('liste les joueurs en vie à désigner ; les tuiles restent consultables', async () => {
+  it('propose une carte par joueur en vie à désigner, et « Égalité » ; aucune tuile pour revoir son mot', async () => {
     await jusquAuTourDeParole(TROIS)
     await passerAuVote()
 
@@ -104,7 +104,9 @@ describe('vote et élimination', () => {
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(TROIS)
-    expect(screen.getByRole('list', { name: 'Joueurs' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Égalité' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Joueurs' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Revoir son mot/)).not.toBeInTheDocument()
   })
 
   // req: F-001.Req-6

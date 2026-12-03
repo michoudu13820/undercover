@@ -108,7 +108,8 @@ attribue pas de rôle ; pas de confirmation d'identité à la distribution).
 **Critères d'acceptation**
 - L'écran annonce « Au tour de <nom> : choisis une carte » et dispose autant de cartes face cachée
   que de joueurs, sans nom ni indice de rôle ; les cartes déjà prises sont grisées, inactives et
-  portent l'initiale du joueur qui l'a prise (décision utilisateur du 2026-12-03).
+  portent les 3 premières lettres du prénom suivies d'un point (« Clément » → « Clé. ») ; un
+  prénom de 3 lettres ou moins reste entier (décisions utilisateur du 2026-12-03).
 - Toucher une carte libre la retourne : elle affiche le mot de son rôle (Civil, Undercover) ou
   « Tu es Mr. White » (sans mot) ; cette carte devient celle du joueur dont c'est le tour.
 - Toucher la carte retournée la recache : elle devient grisée et c'est au tour du joueur suivant.
@@ -130,7 +131,7 @@ Une fois les mots distribués, chaque joueur peut revoir son mot (décision util
 2026-12-03).
 
 **Critères d'acceptation**
-- Pendant le tour de parole et le vote, une tuile par joueur (son nom, face cachée) est affichée.
+- Pendant le tour de parole (pas au vote : décision utilisateur du 2026-12-03), une tuile par joueur (son nom, face cachée) est affichée.
 - Toucher sa tuile ouvre « Je confirme, je suis bien <nom> » OUI / NON ; OUI retourne la tuile
   (mot ou « Tu es Mr. White »), NON ou Échap ne révèle rien.
 - Toucher la tuile retournée la recache ; une seule tuile retournée à la fois.
@@ -157,9 +158,9 @@ Une fois les mots distribués, chaque joueur peut revoir son mot (décision util
 Le groupe vote à voix haute ; une personne désigne dans l'app le joueur éliminé.
 
 **Critères d'acceptation**
-- L'écran de vote liste les joueurs en vie ; en toucher un ouvre la confirmation « Éliminer
-  <nom> ? » OUI / NON.
-- Un bouton « Égalité » permet de sélectionner au moins 2 joueurs ex aequo ; l'app tire l'éliminé
+- L'écran de vote présente une carte par joueur en vie (3 par rangée sur téléphone) ; en toucher
+  une ouvre la confirmation « Éliminer <nom> ? » OUI / NON.
+- Une carte « Égalité », la plus grande de l'écran, permet de sélectionner au moins 2 joueurs ex aequo ; l'app tire l'éliminé
   au sort parmi eux et l'annonce, puis demande la même confirmation.
 - Après « Égalité » et le tirage, NON ramène à l'écran de vote sans élimination.
 - OUI élimine le joueur et révèle son rôle à tous (Civil, Undercover ou Mr. White) ; un joueur
@@ -418,7 +419,7 @@ Feature: Jouer une partie complète d'Undercover
   Scenario: Recacher la carte et passer au joueur suivant
     Given la carte d'Alice est retournée
     When Alice touche la carte
-    Then la carte est grisée, porte l'initiale "A" et aucun mot n'est présent à l'écran ni dans le DOM
+    Then la carte est grisée, porte "Ali." et aucun mot n'est présent à l'écran ni dans le DOM
     And c'est le tour du joueur suivant dans la liste, qui ne peut choisir qu'une carte libre
 
   Scenario: Masquage automatique en arrière-plan
@@ -572,7 +573,7 @@ Feature: Jouer une partie complète d'Undercover
 - [x] Persistance, reprise, migration, mise de côté des données corrompues, quota (Req-10, Req-11) : `src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/partage/stockage/stockageVersionne.test.ts`, `src/partie/application/enregistrerFin.test.ts::enregistrement de la fin de partie`, `src/ui/ecrans/Fin.test.tsx::points et enregistrement du résultat`
 - [x] Actions de fin de partie : « Rejouer avec les mêmes joueurs », « Accueil » (Req-8) : `src/ui/ecrans/Fin.test.tsx::actions de fin de partie`
 - [x] Composants : choix et retournement d'une carte, masquage sur `visibilitychange`, mot absent du DOM (Req-4) : `src/ui/ecrans/Distribution.test.tsx::lancement et distribution des mots`
-- [x] Revoir son mot pendant la partie : tuiles, confirmation d'identité, masquage, jamais enregistré (Req-13) : `src/ui/ecrans/Distribution.test.tsx::revoir son mot pendant la partie` ; sur l'écran de vote : à venir (F-001-3)
+- [x] Revoir son mot pendant la partie : tuiles, confirmation d'identité, masquage, jamais enregistré (Req-13) : `src/ui/ecrans/Distribution.test.tsx::revoir son mot pendant la partie` ; absentes du vote : `src/ui/ecrans/TourDeVote.test.tsx::vote et élimination`
 - [x] Abandon : confirmé, refusé (NON, Échap), depuis la préparation, la distribution, le tour de parole, le vote et l'élimination ; absent en fin de partie (Req-12) : `src/ui/ecrans/Distribution.test.tsx::abandon de partie`, `src/ui/ecrans/TourDeVote.test.tsx::abandon et reprise pendant le jeu`, `src/partie/application/actionsPartie.test.ts::abandonner efface la partie en cours`
 
 ### E2E UI (`/e2e`)

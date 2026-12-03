@@ -192,7 +192,7 @@ describe('lancement et distribution des mots', () => {
 
     expect(motsDansLeDom()).toEqual([])
     expect(cartePrise(3, 'Alice')).toBeDisabled()
-    expect(cartePrise(3, 'Alice')).toHaveTextContent(/^A$/)
+    expect(cartePrise(3, 'Alice')).toHaveTextContent(/^Ali\.$/)
     expect(screen.getByText('Au tour de Bruno : choisis une carte.')).toBeInTheDocument()
     for (const numero of [1, 2, 4, 5]) expect(carte(numero)).toBeEnabled()
     expect(carte(1)).toHaveFocus()
@@ -277,8 +277,8 @@ describe('lancement et distribution des mots', () => {
     demarrerApp()
 
     expect(screen.getByText('Au tour de Chloé : choisis une carte.')).toBeInTheDocument()
-    expect(cartePrise(1, 'Alice')).toHaveTextContent(/^A$/)
-    expect(cartePrise(2, 'Bruno')).toHaveTextContent(/^B$/)
+    expect(cartePrise(1, 'Alice')).toHaveTextContent(/^Ali\.$/)
+    expect(cartePrise(2, 'Bruno')).toHaveTextContent(/^Bru\.$/)
     expect(cartePrise(2, 'Bruno')).toBeDisabled()
     expect(carte(3)).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Nouvelle partie' })).not.toBeInTheDocument()

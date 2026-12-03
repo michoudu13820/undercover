@@ -71,6 +71,38 @@ test('sur un téléphone (360×640), les cartes sont grandes : 3 par rangée, fa
   await expect(page.getByText('Au tour de Bruno : choisis une carte.')).toBeInViewport()
 })
 
+// req: F-001.Req-6
+// source: retour utilisateur du 2026-12-03 (vote en cartes, « Égalité » la plus grosse)
+test('au vote, sur un téléphone : une carte par joueur, 3 par rangée, et « Égalité » la plus grande', async ({
+  page,
+}) => {
+  const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid']
+  await lancerAvec(page, noms)
+  for (const numero of noms.keys()) {
+    await carte(page, `Carte ${numero + 1}`).click()
+    await recacher(page)
+  }
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+
+  const cibles = page.getByRole('list', { name: 'Désigner l’éliminé' })
+  const [une, deux, trois, quatre] = (
+    await Promise.all(
+      ['Alice', 'Bruno', 'Chloé', 'David'].map((nom) =>
+        cibles.getByRole('button', { name: nom }).boundingBox(),
+      ),
+    )
+  ).map((boite) => boite!)
+  expect(une.width).toBeGreaterThanOrEqual(96)
+  expect(une.height).toBeGreaterThanOrEqual(96)
+  expect(deux.y).toBe(une.y)
+  expect(trois.y).toBe(une.y)
+  expect(quatre.y).toBeGreaterThan(une.y)
+
+  const egalite = (await page.getByRole('button', { name: 'Égalité' }).boundingBox())!
+  expect(egalite.width).toBeGreaterThan(une.width * 2)
+  expect(egalite.height).toBeGreaterThanOrEqual(une.height)
+})
+
 // req: F-001.Req-4
 // req: F-001.Req-11
 test('reprise d’une partie après fermeture : même joueur, cartes prises grisées', async ({

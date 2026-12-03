@@ -2,6 +2,7 @@ import { useEffect, useRef, type MouseEvent } from 'react'
 import { deNom } from '../../i18n/elision'
 import { useI18n } from '../../i18n/useI18n'
 import { motDe, type ActionPartie, type EtatPartie, type Partie } from '../../partie'
+import { abregerNom } from '../abreviation'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { FaceCarte } from '../composants/FaceCarte'
 
@@ -95,7 +96,7 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
                   <FaceCarte mot={motDe(carte.role, partie.paire)} />
                 ) : (
                   <span className="carte__dos" aria-hidden="true">
-                    {prise ? initiale(proprietaire) : '?'}
+                    {prise ? abregerNom(proprietaire) : '?'}
                   </span>
                 )}
               </button>
@@ -109,9 +110,4 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
       </div>
     </main>
   )
-}
-
-/** Initiale d'un nom (premier caractère, en majuscule) : marque la carte prise (Req-4). */
-function initiale(nom: string): string {
-  return (Array.from(nom.trim())[0] ?? '').toLocaleUpperCase('fr')
 }
