@@ -1,3 +1,4 @@
+import type { Aleatoire } from '../../partage/aleatoire'
 import type { Journal } from '../../partage/journal'
 import { aLaReprise, transition, type ActionPartie, type Partie } from '../domain/partie'
 import type { DepotPartieEnCours } from '../infrastructure/depotPartieEnCours'
@@ -5,6 +6,8 @@ import type { DepotPartieEnCours } from '../infrastructure/depotPartieEnCours'
 export interface DependancesAction {
   depot: Pick<DepotPartieEnCours, 'enregistrer'>
   journal: Journal
+  /** Premier à parler, tirage d'égalité. */
+  aleatoire: Aleatoire
 }
 
 /**
@@ -15,9 +18,9 @@ export interface DependancesAction {
 export function appliquerAction(
   partie: Partie,
   action: ActionPartie,
-  { depot, journal }: DependancesAction,
+  { depot, journal, aleatoire }: DependancesAction,
 ): Partie {
-  const resultat = transition(partie, action)
+  const resultat = transition(partie, action, aleatoire)
   if (!resultat.ok) {
     journal.erreur({
       operation: 'partie.transition',

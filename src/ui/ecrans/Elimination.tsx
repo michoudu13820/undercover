@@ -1,0 +1,39 @@
+import { useI18n } from '../../i18n/useI18n'
+import { roleDe, type ActionPartie, type Partie } from '../../partie'
+import { Bouton } from '../composants/Bouton'
+import { BoutonAbandonner } from '../composants/BoutonAbandonner'
+
+interface Props {
+  partie: Partie
+  joueurId: string
+  surAction: (action: ActionPartie) => void
+  surAbandon: () => void
+}
+
+/** État `Elimination` (F-001 Req-6) : le rôle de l'éliminé est révélé à tous. */
+export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) {
+  const { t } = useI18n()
+  const nom = partie.joueurs.find((joueur) => joueur.id === joueurId)?.nom ?? ''
+  const role = roleDe(partie, joueurId)
+  return (
+    <main className="ecran ecran--elimination">
+      <h1 className="ecran__titre">{t('elimination.titre')}</h1>
+      <p className="elimination__annonce">{t('elimination.annonce', { nom })}</p>
+      {role && (
+        <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
+      )}
+      <div className="ecran__actions">
+        <Bouton
+          variante="primaire"
+          onClick={(evenement) => {
+            // 2e appui d'un double tap arrivé ici après « Éliminer ? » OUI : ignoré.
+            if (evenement.detail <= 1) surAction({ type: 'continuer' })
+          }}
+        >
+          {t('elimination.continuer')}
+        </Bouton>
+        <BoutonAbandonner surAbandon={surAbandon} />
+      </div>
+    </main>
+  )
+}

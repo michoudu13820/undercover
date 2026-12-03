@@ -131,10 +131,10 @@ Then chaque joueur peut revoir son mot par sa tuile, après confirmation d'ident
 - Couverture : 90 % des lignes de `src/partie/domain/`.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (cas nominal + erreur)
-- [ ] Tests passent (`/test`)
-- [ ] Revue passée (`/review`)
-- [ ] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées ; modale
+- [x] Code implémenté et testé (cas nominal + erreur)
+- [x] Tests passent (`/test`) : 274 Vitest, 8 Playwright (Chromium, WebKit)
+- [x] Revue passée (`/review`) : `docs/audits/2026-12-03-review-f001-3.md`
+- [x] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées ; modale
       de confirmation d'élimination citée comme référence dans design-system « Périmètre à instancier »
 
 ## Lacunes signalées
@@ -143,4 +143,10 @@ avant F-001-4, cette tranche se démontre sur des parties sans Mr. White (3-4 jo
 ou F-001-3 et F-001-4 se livrent ensemble. La sortie de `Terminee` arrive avec F-001-5.
 
 ## Statut
-🔵 À faire
+✅ Livrée le 2026-12-03. Écarts aux « Fichiers probablement concernés » : règles dans
+`src/partie/domain/regles.ts` (ordre de parole, tirages, victoire), machine à états étendue dans
+`src/partie/domain/partie.ts` (le test de victoire n'est pas un état persisté : il se calcule à
+« Continuer ») ; pas de cas d'usage `voter` dédié, `appliquerAction` suffit ; tirage d'égalité
+enregistré dans l'état `vote` (un rechargement ne relance pas le sort) ; tuiles des joueurs sur
+le tour de parole et le vote (Req-13). Provisoire : « Accueil » en fin de partie efface la partie
+sans résultat (F-001-5) ; un Mr. White éliminé passe au test de victoire sans devinette (F-001-4).

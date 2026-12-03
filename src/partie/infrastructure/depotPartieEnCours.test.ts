@@ -39,7 +39,7 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
   // req: F-001.Req-11
   it('restitue la partie enregistrée, à l’identique', () => {
     const { depot } = creer()
-    const discussion: Partie = { ...PARTIE, etat: { nom: 'discussion' } }
+    const discussion: Partie = { ...PARTIE, etat: { nom: 'discussion', premier: 1 } }
 
     expect(depot.enregistrer(PARTIE)).toEqual({ ok: true })
     expect(depot.lire()).toEqual(PARTIE)
@@ -80,6 +80,10 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
     ['avec moins de cartes que de joueurs', { ...PARTIE, cartes: PARTIE.cartes.slice(1) }],
     ['avec un joueur sans nom', { ...PARTIE, joueurs: [{ ...PARTIE.joueurs[0], nom: null }] }],
     ['avec un état inconnu', { ...PARTIE, etat: { nom: 'pause' } }],
+    ['avec un premier à parler hors liste', { ...PARTIE, etat: { nom: 'discussion', premier: 3 } }],
+    ['avec un tirage non textuel', { ...PARTIE, etat: { nom: 'vote', tirage: 2 } }],
+    ['avec un éliminé non textuel', { ...PARTIE, etat: { nom: 'elimination', joueurId: null } }],
+    ['avec un vainqueur inconnu', { ...PARTIE, etat: { nom: 'terminee', vainqueur: 'personne' } }],
     [
       'avec un joueur courant hors liste',
       { ...PARTIE, etat: { nom: 'distribution', joueur: 3, carte: null, retournee: false } },
@@ -120,6 +124,19 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
     }
     depot.enregistrer(retournee)
     expect(depot.lire()).toEqual(retournee)
+  })
+
+  // req: F-001.Req-11
+  it.each<[string, Partie['etat']]>([
+    ['vote sans tirage', { nom: 'vote', tirage: null }],
+    ['vote avec tirage', { nom: 'vote', tirage: 'j2' }],
+    ['élimination', { nom: 'elimination', joueurId: 'j3' }],
+    ['fin', { nom: 'terminee', vainqueur: 'infiltres' }],
+  ])('restitue une partie à l’état %s', (_cas, etat) => {
+    const { depot } = creer()
+    const partie: Partie = { ...PARTIE, etat }
+    depot.enregistrer(partie)
+    expect(depot.lire()).toEqual(partie)
   })
 
   // req: F-001.Req-11

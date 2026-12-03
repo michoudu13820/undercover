@@ -1,15 +1,23 @@
+import type { Aleatoire } from '../../partage/aleatoire'
 import type { Carte, MotsDeLaPartie } from './attribution'
-import type { Joueur, Role } from './joueur'
+import type { Joueur } from './joueur'
+import { tirerParmi, tirerPremier, vainqueur, type Camp } from './regles'
 
 /**
  * États persistés d'une partie lancée (F-001, « Workflow ») ; `Preparation` vit dans l'interface,
- * non persistée. Les états suivants (vote, devinette, fin) arrivent avec F-001-3 à F-001-5.
- * Distribution : `carte` = carte choisie par le joueur courant (null avant son choix),
- * `retournee` = face visible.
+ * non persistée. Le test de victoire n'est pas un état : il se calcule en sortant de l'élimination.
+ * - distribution : `carte` = carte choisie par le joueur courant (null avant son choix) ;
+ * - discussion : `premier` = index du premier à parler (tiré au début du tour) ;
+ * - vote : `tirage` = joueur tiré au sort après « Égalité », en attente de confirmation ;
+ * - elimination : rôle de l'éliminé révélé à tous ;
+ * - terminee : camp gagnant (la devinette de Mr. White arrive avec F-001-4).
  */
 export type EtatPartie =
   | { nom: 'distribution'; joueur: number; carte: number | null; retournee: boolean }
-  | { nom: 'discussion' }
+  | { nom: 'discussion'; premier: number }
+  | { nom: 'vote'; tirage: string | null }
+  | { nom: 'elimination'; joueurId: string }
+  | { nom: 'terminee'; vainqueur: Camp }
 
 export interface Elimination {
   tour: number
@@ -36,8 +44,18 @@ export type ActionPartie =
   | { type: 'recacher' }
   /** Page passée en arrière-plan (TM-02) : recacher sans changer de joueur. */
   | { type: 'masquerAutomatiquement' }
+  | { type: 'passerAuVote' }
+  /** « Égalité » : l'éliminé est tiré au sort parmi au moins 2 joueurs en vie. */
+  | { type: 'tirerEgalite'; joueurIds: readonly string[] }
+  /** NON à la confirmation après un tirage d'égalité : retour au vote. */
+  | { type: 'annulerTirage' }
+  /** Élimination confirmée par OUI. */
+  | { type: 'eliminer'; joueurId: string }
+  /** Après l'annonce de l'élimination : test de victoire, puis fin ou nouveau tour. */
+  | { type: 'continuer' }
 
-export type RaisonRefus = 'etatIncompatible' | 'carteIndisponible'
+export type RaisonRefus =
+  'etatIncompatible' | 'carteIndisponible' | 'joueurIndisponible' | 'egaliteInvalide'
 
 export type ResultatTransition = { ok: true; partie: Partie } | { ok: false; raison: RaisonRefus }
 
@@ -58,24 +76,70 @@ export function nouvellePartie(
   }
 }
 
-/** Rôle d'un joueur : celui de sa carte, null s'il n'en a pas encore choisi. */
-export function roleDe(partie: Partie, joueurId: string): Role | null {
-  return partie.cartes.find((carte) => carte.joueurId === joueurId)?.role ?? null
+/** L'abandon est possible dans tous les états sauf la fin (F-001 Req-12). */
+export function peutAbandonner(partie: Partie): boolean {
+  return partie.etat.nom !== 'terminee'
 }
 
 const refus = (raison: RaisonRefus): ResultatTransition => ({ ok: false, raison })
+const vers = (partie: Partie, etat: EtatPartie): ResultatTransition => ({
+  ok: true,
+  partie: { ...partie, etat },
+})
 
-/** Transition pure `(partie, action) → partie` ; une transition invalide est refusée. */
-export function transition(partie: Partie, action: ActionPartie): ResultatTransition {
+const enVie = (partie: Partie, joueurId: string) =>
+  partie.joueurs.some((joueur) => joueur.id === joueurId && !joueur.elimine)
+
+/**
+ * Transition pure `(partie, action) → partie` ; l'aléatoire (premier à parler, égalité) est un
+ * port injecté. Une transition invalide est refusée.
+ */
+export function transition(
+  partie: Partie,
+  action: ActionPartie,
+  aleatoire: Aleatoire,
+): ResultatTransition {
   const { etat } = partie
-  if (etat.nom !== 'distribution') return refus('etatIncompatible')
+  switch (etat.nom) {
+    case 'distribution':
+      return transitionDistribution(partie, etat, action, aleatoire)
+    case 'discussion':
+      return action.type === 'passerAuVote'
+        ? vers(partie, { nom: 'vote', tirage: null })
+        : refus('etatIncompatible')
+    case 'vote':
+      return transitionVote(partie, etat, action, aleatoire)
+    case 'elimination': {
+      if (action.type !== 'continuer') return refus('etatIncompatible')
+      const camp = vainqueur(partie)
+      if (camp) return vers(partie, { nom: 'terminee', vainqueur: camp })
+      return {
+        ok: true,
+        partie: {
+          ...partie,
+          tour: partie.tour + 1,
+          etat: { nom: 'discussion', premier: tirerPremier(partie, aleatoire) },
+        },
+      }
+    }
+    case 'terminee':
+      return refus('etatIncompatible')
+  }
+}
+
+function transitionDistribution(
+  partie: Partie,
+  etat: Extract<EtatPartie, { nom: 'distribution' }>,
+  action: ActionPartie,
+  aleatoire: Aleatoire,
+): ResultatTransition {
   switch (action.type) {
     case 'choisirCarte': {
       if (etat.retournee) return refus('etatIncompatible')
       if (etat.carte !== null) {
         // Après un masquage automatique : seule sa propre carte peut être retournée.
         if (action.carte !== etat.carte) return refus('carteIndisponible')
-        return { ok: true, partie: { ...partie, etat: { ...etat, retournee: true } } }
+        return vers(partie, { ...etat, retournee: true })
       }
       const choisie = partie.cartes[action.carte]
       if (!choisie || choisie.joueurId !== null) return refus('carteIndisponible')
@@ -94,15 +158,54 @@ export function transition(partie: Partie, action: ActionPartie): ResultatTransi
     case 'recacher': {
       if (!etat.retournee) return refus('etatIncompatible')
       const suivant = etat.joueur + 1
-      const prochain: EtatPartie =
-        suivant < partie.joueurs.length
-          ? { nom: 'distribution', joueur: suivant, carte: null, retournee: false }
-          : { nom: 'discussion' }
-      return { ok: true, partie: { ...partie, etat: prochain } }
+      return suivant < partie.joueurs.length
+        ? vers(partie, { nom: 'distribution', joueur: suivant, carte: null, retournee: false })
+        : vers(partie, { nom: 'discussion', premier: tirerPremier(partie, aleatoire) })
     }
     case 'masquerAutomatiquement':
       if (!etat.retournee) return refus('etatIncompatible')
-      return { ok: true, partie: { ...partie, etat: { ...etat, retournee: false } } }
+      return vers(partie, { ...etat, retournee: false })
+    default:
+      return refus('etatIncompatible')
+  }
+}
+
+function transitionVote(
+  partie: Partie,
+  etat: Extract<EtatPartie, { nom: 'vote' }>,
+  action: ActionPartie,
+  aleatoire: Aleatoire,
+): ResultatTransition {
+  switch (action.type) {
+    case 'tirerEgalite': {
+      if (etat.tirage !== null) return refus('etatIncompatible')
+      const ids = action.joueurIds
+      const valide =
+        ids.length >= 2 && new Set(ids).size === ids.length && ids.every((id) => enVie(partie, id))
+      if (!valide) return refus('egaliteInvalide')
+      return vers(partie, { nom: 'vote', tirage: tirerParmi(ids, aleatoire) })
+    }
+    case 'annulerTirage':
+      if (etat.tirage === null) return refus('etatIncompatible')
+      return vers(partie, { nom: 'vote', tirage: null })
+    case 'eliminer': {
+      const { joueurId } = action
+      if (!enVie(partie, joueurId)) return refus('joueurIndisponible')
+      if (etat.tirage !== null && etat.tirage !== joueurId) return refus('joueurIndisponible')
+      return {
+        ok: true,
+        partie: {
+          ...partie,
+          joueurs: partie.joueurs.map((joueur) =>
+            joueur.id === joueurId ? { ...joueur, elimine: true } : joueur,
+          ),
+          eliminations: [...partie.eliminations, { tour: partie.tour, joueurId }],
+          etat: { nom: 'elimination', joueurId },
+        },
+      }
+    }
+    default:
+      return refus('etatIncompatible')
   }
 }
 

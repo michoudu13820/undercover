@@ -356,3 +356,81 @@
     animation: none;
   }
 }
+
+/* Tour de parole, vote, élimination, fin (F-001 Req-5 à Req-8). */
+.ecran__surtitre {
+  margin: calc(-1 * var(--space-4)) 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.ordre-parole,
+.cibles,
+.fin__joueurs {
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ordre-parole {
+  counter-reset: ordre;
+}
+
+.ordre-parole__joueur,
+.fin__joueur {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.ordre-parole__joueur::before {
+  counter-increment: ordre;
+  content: counter(ordre) '. ';
+  color: var(--color-text-secondary);
+}
+
+.fin__joueur--elimine {
+  color: var(--color-text-secondary);
+}
+
+.cible {
+  width: 100%;
+}
+
+.revoir {
+  margin-top: var(--space-5);
+}
+
+.egalite {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.egalite__choix {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.egalite__choix input {
+  width: 24px;
+  height: 24px;
+}
+
+.vote__tirage,
+.elimination__annonce {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.tuile--eliminee {
+  text-decoration: line-through;
+}

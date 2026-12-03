@@ -87,4 +87,7 @@ const NEUTRES = new Set([
   'topbar.langue.en',
   'preparation.role.undercover',
   'preparation.role.mrWhite',
+  'role.undercover',
+  'role.mrWhite',
+  'vote.titre',
 ])

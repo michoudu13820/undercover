@@ -1,0 +1,316 @@
+import { fireEvent, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { demarrerApp, dependancesDeTest } from '../../test/demarrerApp'
+
+// Aléatoire par défaut (demarrerApp, 0.99) : cartes non mélangées, mot des Civils « zèbre »,
+// premier à parler = dernier candidat hors Mr. White, tirage d'égalité = dernier ex aequo.
+// 3 joueurs : Alice (Civile), Bruno (Civil), Chloé (Undercover) → premier : Chloé.
+// 5 joueurs : Alice, Bruno, Chloé Civils, David Undercover, Emma Mr. White → premier : David.
+const TROIS = ['Alice', 'Bruno', 'Chloé']
+const CINQ = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
+const CLE_PARTIE = 'undercover:partieEnCours'
+const partieStockee = () => JSON.parse(localStorage.getItem(CLE_PARTIE) ?? 'null')?.donnee
+
+/** Lance une partie et distribue : chaque joueur prend la carte de même rang. */
+async function jusquAuTourDeParole(noms: string[]) {
+  dependancesDeTest().depotJoueursMemorises.memoriser(noms)
+  const app = demarrerApp()
+  await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
+  await screen.findByRole('heading', { name: 'Distribution des mots' })
+  for (const [i] of noms.entries()) {
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
+        name: `Carte ${i + 1}`,
+      }),
+    )
+    await userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+  }
+  return app
+}
+
+const oui = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' })
+const non = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' })
+const ordre = () =>
+  within(screen.getByRole('list', { name: 'Ordre de parole' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+const cibles = () => screen.getByRole('list', { name: 'Désigner l’éliminé' })
+const designer = (nom: string) =>
+  userEvent.click(within(cibles()).getByRole('button', { name: nom }))
+const passerAuVote = () => userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
+
+async function eliminer(nom: string) {
+  await designer(nom)
+  await userEvent.click(oui())
+}
+
+describe('tour de parole', () => {
+  // req: F-001.Req-5
+  // req: F-001.Req-13
+  it('affiche le tour, l’ordre de parole depuis le premier tiré, aucun rôle, et les tuiles', async () => {
+    await jusquAuTourDeParole(TROIS)
+
+    expect(screen.getByRole('heading', { name: 'Tour de parole' })).toBeInTheDocument()
+    expect(screen.getByText('Tour 1')).toBeInTheDocument()
+    expect(ordre()).toEqual(['Chloé', 'Alice', 'Bruno'])
+    expect(within(screen.getByRole('main')).queryByText(/Civil|Undercover|Mr\. White/)).toBeNull()
+    expect(screen.getByRole('list', { name: 'Joueurs' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Abandonner' })).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-5
+  it('ignore le 2e appui d’un double tap arrivé sur « Passer au vote » (après « Continuer »)', async () => {
+    await jusquAuTourDeParole(TROIS)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Passer au vote' }), { detail: 2 })
+
+    expect(screen.getByRole('heading', { name: 'Tour de parole' })).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-8
+  it('ignore le 2e appui d’un double tap arrivé sur « Continuer » (après « Éliminer ? » OUI)', async () => {
+    await jusquAuTourDeParole(CINQ)
+    await passerAuVote()
+    await eliminer('Alice')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }), { detail: 2 })
+
+    expect(screen.getByRole('heading', { name: 'Élimination' })).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-5
+  // req: F-001.Req-11
+  it('« Passer au vote » ouvre le vote, enregistré avant l’affichage', async () => {
+    await jusquAuTourDeParole(TROIS)
+
+    await passerAuVote()
+
+    expect(screen.getByRole('heading', { name: 'Vote' })).toBeInTheDocument()
+    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+  })
+})
+
+describe('vote et élimination', () => {
+  // req: F-001.Req-6
+  // req: F-001.Req-13
+  it('liste les joueurs en vie à désigner ; les tuiles restent consultables', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+
+    expect(
+      within(cibles())
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(TROIS)
+    expect(screen.getByRole('list', { name: 'Joueurs' })).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-6
+  it.each([
+    ['NON', () => userEvent.click(non())],
+    ['Échap', () => userEvent.keyboard('{Escape}')],
+  ])('ne change rien sur %s à « Éliminer Bruno ? »', async (_cas, refuser) => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await designer('Bruno')
+    expect(screen.getByRole('alertdialog', { name: 'Éliminer Bruno ?' })).toBeInTheDocument()
+
+    await refuser()
+
+    expect(screen.getByRole('heading', { name: 'Vote' })).toBeInTheDocument()
+    expect(partieStockee().eliminations).toEqual([])
+  })
+
+  // req: F-001.Req-6
+  it('OUI élimine le joueur et révèle son rôle à tous', async () => {
+    await jusquAuTourDeParole(CINQ)
+    await passerAuVote()
+
+    await eliminer('Alice')
+
+    expect(screen.getByRole('heading', { name: 'Élimination' })).toBeInTheDocument()
+    expect(screen.getByText('Alice quitte la partie.')).toBeInTheDocument()
+    expect(screen.getByText('Son rôle : Civil')).toBeInTheDocument()
+    expect(partieStockee().eliminations).toEqual([{ tour: 1, joueurId: 'j1' }])
+  })
+
+  // req: F-001.Req-6
+  // req: F-001.Req-8
+  // req: F-001.Req-13
+  it('la partie continue : tour 2, l’éliminé ne parle plus, n’est plus désignable, sa tuile montre son rôle', async () => {
+    await jusquAuTourDeParole(CINQ)
+    await passerAuVote()
+    await eliminer('Alice')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    expect(screen.getByText('Tour 2')).toBeInTheDocument()
+    expect(ordre()).not.toContain('Alice')
+    const tuileAlice = within(screen.getByRole('list', { name: 'Joueurs' })).getByRole('button', {
+      name: /Alice/,
+    })
+    expect(tuileAlice).toBeDisabled()
+    expect(tuileAlice).toHaveTextContent('Civil')
+    await passerAuVote()
+    expect(within(cibles()).queryByRole('button', { name: 'Alice' })).not.toBeInTheDocument()
+  })
+
+  // req: F-001.Req-6
+  it('égalité : « Annuler » revient à la liste des joueurs à désigner, sans tirage', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    expect(within(cibles()).getAllByRole('button')).toHaveLength(3)
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+  })
+
+  // req: F-001.Req-6
+  it('égalité : tirage impossible à moins de 2 joueurs, avec la raison', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Alice' }))
+
+    const tirer = screen.getByRole('button', { name: 'Tirer au sort' })
+    expect(tirer).toBeDisabled()
+    expect(tirer).toHaveAccessibleDescription('Sélectionne au moins 2 joueurs')
+  })
+
+  // req: F-001.Req-6
+  it('égalité : l’app tire l’éliminé parmi les ex aequo et demande « Éliminer Chloé ? » ; NON ramène au vote', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Alice' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Chloé' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tirer au sort' }))
+
+    expect(screen.getByText('Le sort désigne Chloé')).toBeInTheDocument()
+    expect(screen.getByRole('alertdialog', { name: 'Éliminer Chloé ?' })).toBeInTheDocument()
+    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: 'j3' })
+
+    await userEvent.click(non())
+
+    expect(screen.queryByText('Le sort désigne Chloé')).not.toBeInTheDocument()
+    expect(within(cibles()).getAllByRole('button')).toHaveLength(3)
+    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+    expect(partieStockee().eliminations).toEqual([])
+  })
+
+  // req: F-001.Req-6
+  // req: F-001.Req-11
+  it('égalité : recharger ne relance pas le tirage ; OUI élimine le joueur tiré', async () => {
+    const app = await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Alice' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Chloé' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tirer au sort' }))
+
+    app.unmount()
+    demarrerApp({ aleatoire: { suivant: () => 0 } })
+
+    expect(screen.getByRole('alertdialog', { name: 'Éliminer Chloé ?' })).toBeInTheDocument()
+    await userEvent.click(oui())
+    expect(screen.getByText('Chloé quitte la partie.')).toBeInTheDocument()
+  })
+})
+
+describe('fin de partie', () => {
+  // req: F-001.Req-8
+  it('victoire des Civils : camp gagnant, rôle et mot de chaque joueur, les deux mots', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await eliminer('Chloé')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
+    const lignes = within(screen.getByRole('list', { name: 'Joueurs et rôles' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent)
+    expect(lignes).toEqual([
+      'Alice · Civil · zèbre',
+      'Bruno · Civil · zèbre',
+      'Chloé · Undercover · girafe',
+    ])
+    expect(screen.getByText('Mot des Civils : zèbre')).toBeInTheDocument()
+    expect(screen.getByText('Mot des Undercover : girafe')).toBeInTheDocument()
+    expect(partieStockee().etat).toEqual({ nom: 'terminee', vainqueur: 'civils' })
+  })
+
+  // req: F-001.Req-8
+  it('victoire des Infiltrés : partie à 3 joueurs perdue en un tour ; Mr. White sans mot', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await eliminer('Bruno')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    expect(screen.getByRole('heading', { name: 'Victoire des Infiltrés' })).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-12
+  it('ne propose pas « Abandonner » ; « Accueil » efface la partie', async () => {
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    await eliminer('Chloé')
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    expect(screen.queryByRole('button', { name: 'Abandonner' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Accueil' }))
+
+    expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
+    expect(partieStockee()).toBeUndefined()
+  })
+})
+
+describe('abandon et reprise pendant le jeu', () => {
+  // req: F-001.Req-12
+  it.each([
+    ['le vote', async () => passerAuVote()],
+    [
+      'l’élimination',
+      async () => {
+        await passerAuVote()
+        await eliminer('Alice')
+      },
+    ],
+  ])('abandonne depuis %s après confirmation', async (_cas, aller) => {
+    await jusquAuTourDeParole(CINQ)
+    await aller()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abandonner' }))
+    await userEvent.click(oui())
+
+    expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
+    expect(partieStockee()).toBeUndefined()
+  })
+
+  // req: F-001.Req-11
+  it('reprend une partie au vote du tour 2, avec l’éliminé du tour 1', async () => {
+    const app = await jusquAuTourDeParole(CINQ)
+    await passerAuVote()
+    await eliminer('Alice')
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+    await passerAuVote()
+
+    app.unmount()
+    demarrerApp()
+
+    expect(screen.getByRole('heading', { name: 'Vote' })).toBeInTheDocument()
+    expect(
+      within(cibles())
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Bruno', 'Chloé', 'David', 'Emma'])
+  })
+})

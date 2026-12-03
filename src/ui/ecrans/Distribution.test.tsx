@@ -264,7 +264,7 @@ describe('lancement et distribution des mots', () => {
 
     expect(screen.getByRole('heading', { name: 'Tour de parole' })).toBeInTheDocument()
     expect(motsDansLeDom()).toEqual([])
-    expect(partieStockee().etat).toEqual({ nom: 'discussion' })
+    expect(partieStockee().etat).toEqual({ nom: 'discussion', premier: 3 })
   })
 
   // req: F-001.Req-11

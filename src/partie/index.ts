@@ -28,7 +28,8 @@ export {
 } from './domain/preparation'
 export type { Joueur, Role } from './domain/joueur'
 export { motDe, type Carte, type MotsDeLaPartie } from './domain/attribution'
-export { roleDe, type ActionPartie, type EtatPartie, type Partie } from './domain/partie'
+export { peutAbandonner, type ActionPartie, type EtatPartie, type Partie } from './domain/partie'
+export { ordreDeParole, roleDe, type Camp } from './domain/regles'
 export {
   creerPartie,
   type DependancesCreation,

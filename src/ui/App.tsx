@@ -18,6 +18,9 @@ import {
 import { Accueil } from './ecrans/Accueil'
 import { Discussion } from './ecrans/Discussion'
 import { Distribution } from './ecrans/Distribution'
+import { Elimination } from './ecrans/Elimination'
+import { Fin } from './ecrans/Fin'
+import { Vote } from './ecrans/Vote'
 import { Preparation, type LancementRefuse } from './ecrans/Preparation'
 import { ecrirePreferences, lirePreferences, type Preferences } from './preferences'
 import { Topbar } from './Topbar'
@@ -164,10 +167,18 @@ interface PropsEcranDePartie {
 
 function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
   const { etat } = partie
-  if (etat.nom === 'distribution') {
-    return (
-      <Distribution partie={partie} etat={etat} surAction={surAction} surAbandon={surAbandon} />
-    )
+  const commun = { partie, surAction, surAbandon }
+  switch (etat.nom) {
+    case 'distribution':
+      return <Distribution {...commun} etat={etat} />
+    case 'discussion':
+      return <Discussion {...commun} premier={etat.premier} />
+    case 'vote':
+      return <Vote {...commun} tirage={etat.tirage} />
+    case 'elimination':
+      return <Elimination {...commun} joueurId={etat.joueurId} />
+    case 'terminee':
+      // Pas d'abandon en fin de partie (Req-12) ; « Accueil » provisoire jusqu'à F-001-5.
+      return <Fin partie={partie} vainqueur={etat.vainqueur} surAccueil={surAbandon} />
   }
-  return <Discussion partie={partie} surAbandon={surAbandon} />
 }

@@ -54,3 +54,34 @@ test('reprise d’une partie après fermeture : même joueur, cartes prises gris
   await expect(carte(page, 'Carte 2')).toBeEnabled()
   await expect(page.getByTestId('mot-revele')).toHaveCount(0)
 })
+
+// req: F-001.Req-4
+// req: F-001.Req-5
+// req: F-001.Req-6
+// req: F-001.Req-8
+test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot est éliminé', async ({
+  page,
+}) => {
+  const noms = ['Alice', 'Bruno', 'Chloé']
+  await lancerAvec(page, noms)
+  const mots: string[] = []
+  for (const numero of [1, 2, 3]) {
+    await carte(page, `Carte ${numero}`).click()
+    mots.push((await page.getByTestId('mot-revele').textContent()) ?? '')
+    await page.getByText('Touche la carte pour la recacher').click()
+  }
+  // 3 joueurs : 2 Civils (même mot) et 1 Undercover (l'autre mot).
+  const intrus = noms[mots.findIndex((mot) => mots.filter((m) => m === mot).length === 1)]
+
+  await expect(page.getByRole('heading', { name: 'Tour de parole' })).toBeVisible()
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+  await page
+    .getByRole('list', { name: 'Désigner l’éliminé' })
+    .getByRole('button', { name: intrus })
+    .click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await expect(page.getByText('Son rôle : Undercover')).toBeVisible()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Victoire des Civils' })).toBeVisible()
+})

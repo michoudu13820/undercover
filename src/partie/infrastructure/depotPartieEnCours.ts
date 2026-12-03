@@ -34,14 +34,25 @@ const estElimination = (valeur: unknown): valeur is Elimination =>
 /** Une carte par joueur : `nb` borne à la fois le joueur courant et la carte courante. */
 function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
   if (!estObjet(valeur)) return false
-  if (valeur.nom === 'discussion') return true
-  return (
-    valeur.nom === 'distribution' &&
-    estEntier(valeur.joueur, 0) &&
-    valeur.joueur < nb &&
-    (valeur.carte === null || (estEntier(valeur.carte, 0) && valeur.carte < nb)) &&
-    typeof valeur.retournee === 'boolean'
-  )
+  const indice = (v: unknown) => estEntier(v, 0) && v < nb
+  switch (valeur.nom) {
+    case 'distribution':
+      return (
+        indice(valeur.joueur) &&
+        (valeur.carte === null || indice(valeur.carte)) &&
+        typeof valeur.retournee === 'boolean'
+      )
+    case 'discussion':
+      return indice(valeur.premier)
+    case 'vote':
+      return valeur.tirage === null || estTexte(valeur.tirage)
+    case 'elimination':
+      return estTexte(valeur.joueurId)
+    case 'terminee':
+      return valeur.vainqueur === 'civils' || valeur.vainqueur === 'infiltres'
+    default:
+      return false
+  }
 }
 
 /** Garde écrite à la main (ARCHITECTURE.md, « Validation du stockage »). */

@@ -46,6 +46,7 @@ describe('actions sur la partie en cours', () => {
       {
         depot,
         journal: journal(),
+        aleatoire: { suivant: () => 0 },
       },
     )
 
@@ -64,6 +65,7 @@ describe('actions sur la partie en cours', () => {
       {
         depot,
         journal: trace,
+        aleatoire: { suivant: () => 0 },
       },
     )
 
@@ -80,6 +82,20 @@ describe('actions sur la partie en cours', () => {
     expect(String((entree.cause as Error).message)).toContain('etatIncompatible')
     // Aucune donnée personnelle ni mot dans la trace.
     expect(JSON.stringify(entree) + (entree.cause as Error).message).not.toMatch(/Alice|chat|tigre/)
+  })
+
+  // req: F-001.Req-6
+  it('transmet l’aléatoire injecté aux transitions (tirage d’égalité)', () => {
+    const vote: Partie = { ...PARTIE, etat: { nom: 'vote', tirage: null } }
+    const depot = depotEnMemoire(vote)
+
+    const tiree = appliquerAction(
+      vote,
+      { type: 'tirerEgalite', joueurIds: ['j1', 'j3'] },
+      { depot, journal: journal(), aleatoire: { suivant: () => 0.9 } },
+    )
+
+    expect(tiree.etat).toEqual({ nom: 'vote', tirage: 'j3' })
   })
 
   // req: F-001.Req-11

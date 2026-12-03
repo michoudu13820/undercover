@@ -1,0 +1,118 @@
+import { useId, useState } from 'react'
+import { useI18n } from '../../i18n/useI18n'
+import type { ActionPartie, Partie } from '../../partie'
+import { Bouton } from '../composants/Bouton'
+import { BoutonAbandonner } from '../composants/BoutonAbandonner'
+import { Confirmation } from '../composants/Confirmation'
+import { TuilesJoueurs } from '../composants/TuilesJoueurs'
+
+interface Props {
+  partie: Partie
+  /** Joueur tiré au sort après « Égalité », en attente de confirmation (enregistré). */
+  tirage: string | null
+  surAction: (action: ActionPartie) => void
+  surAbandon: () => void
+}
+
+/**
+ * État `Vote` (F-001 Req-6) : le groupe vote à voix haute, puis on désigne l'éliminé, confirmé par
+ * « Éliminer <nom> ? » ; « Égalité » tire l'éliminé au sort parmi au moins 2 ex aequo.
+ */
+export function Vote({ partie, tirage, surAction, surAbandon }: Props) {
+  const { t } = useI18n()
+  const [designe, setDesigne] = useState<string | null>(null)
+  const [egalite, setEgalite] = useState(false)
+  const [exAequo, setExAequo] = useState<readonly string[]>([])
+  const idRaison = useId()
+  const vivants = partie.joueurs.filter((joueur) => !joueur.elimine)
+  const nomDe = (id: string) => partie.joueurs.find((joueur) => joueur.id === id)?.nom ?? ''
+  const tirageImpossible = exAequo.length < 2
+
+  const basculer = (id: string) =>
+    setExAequo((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+
+  return (
+    <main className="ecran ecran--vote">
+      <h1 className="ecran__titre">{t('vote.titre')}</h1>
+      <p className="distribution__consigne">{t('vote.consigne')}</p>
+
+      {egalite ? (
+        <fieldset className="egalite">
+          <legend>{t('vote.egalite.legende')}</legend>
+          {vivants.map(({ id, nom }) => (
+            <label key={id} className="egalite__choix">
+              <input type="checkbox" checked={exAequo.includes(id)} onChange={() => basculer(id)} />
+              {nom}
+            </label>
+          ))}
+          {tirageImpossible && (
+            <p id={idRaison} className="raison">
+              {t('vote.egalite.raison')}
+            </p>
+          )}
+          <div className="ecran__actions">
+            <Bouton
+              variante="primaire"
+              disabled={tirageImpossible}
+              aria-describedby={tirageImpossible ? idRaison : undefined}
+              onClick={() => {
+                surAction({ type: 'tirerEgalite', joueurIds: exAequo })
+                setEgalite(false)
+                setExAequo([])
+              }}
+            >
+              {t('vote.egalite.tirer')}
+            </Bouton>
+            <Bouton onClick={() => setEgalite(false)}>{t('vote.egalite.annuler')}</Bouton>
+          </div>
+        </fieldset>
+      ) : (
+        <>
+          <ul className="cibles" aria-label={t('vote.liste')}>
+            {vivants.map(({ id, nom }) => (
+              <li key={id}>
+                <Bouton className="cible" onClick={() => setDesigne(id)}>
+                  {nom}
+                </Bouton>
+              </li>
+            ))}
+          </ul>
+          <Bouton onClick={() => setEgalite(true)}>{t('vote.egalite')}</Bouton>
+        </>
+      )}
+
+      {tirage !== null && (
+        <p className="vote__tirage" role="status">
+          {t('vote.tirage', { nom: nomDe(tirage) })}
+        </p>
+      )}
+
+      <section className="revoir" aria-label={t('vote.revoir')}>
+        <TuilesJoueurs partie={partie} />
+      </section>
+
+      <div className="ecran__actions">
+        <BoutonAbandonner surAbandon={surAbandon} />
+      </div>
+
+      {tirage !== null ? (
+        <Confirmation
+          question={t('vote.confirmation', { nom: nomDe(tirage) })}
+          surOui={() => surAction({ type: 'eliminer', joueurId: tirage })}
+          surNon={() => surAction({ type: 'annulerTirage' })}
+        />
+      ) : (
+        designe !== null && (
+          <Confirmation
+            question={t('vote.confirmation', { nom: nomDe(designe) })}
+            surOui={() => {
+              setDesigne(null)
+              surAction({ type: 'eliminer', joueurId: designe })
+            }}
+            surNon={() => setDesigne(null)}
+          />
+        )
+      )}
+    </main>
+  )
+}

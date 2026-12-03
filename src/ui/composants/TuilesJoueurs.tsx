@@ -40,18 +40,20 @@ export function TuilesJoueurs({ partie }: Props) {
   return (
     <>
       <ol className="tuiles" aria-label={t('tuiles.libelle')}>
-        {partie.joueurs.map(({ id, nom }) => {
+        {partie.joueurs.map(({ id, nom, elimine }) => {
           const visible = retournee === id
           const role = roleDe(partie, id)
           return (
             <li key={id} className={visible ? 'cartes__retournee' : undefined}>
               <button
                 type="button"
-                className={`carte tuile${visible ? ' carte--retournee' : ''}`}
-                disabled={retournee !== null && !visible}
+                className={`carte tuile${visible ? ' carte--retournee' : ''}${elimine ? ' tuile--eliminee' : ''}`}
+                disabled={elimine || (retournee !== null && !visible)}
                 onClick={(evenement) => toucher(id, evenement)}
               >
                 <span className="tuile__nom">{nom}</span>
+                {/* Éliminé : rôle révélé à tous (Req-6), sans confirmation (Req-13). */}
+                {elimine && role && <span className="carte__aide">{t(`role.${role}`)}</span>}
                 {visible && role && <FaceCarte mot={motDe(role, partie.paire)} />}
               </button>
             </li>

@@ -4,11 +4,15 @@ import type { Joueur } from './joueur'
 import {
   aLaReprise,
   nouvellePartie,
-  roleDe,
-  transition,
+  transition as transitionPure,
   type ActionPartie,
   type Partie,
 } from './partie'
+import { roleDe } from './regles'
+
+/** Aléatoire fixe (0) : premier à parler = premier candidat hors Mr. White. */
+const transition = (p: Partie, action: ActionPartie) =>
+  transitionPure(p, action, { suivant: () => 0 })
 
 const JOUEURS: Joueur[] = [
   { id: 'j1', nom: 'Alice', elimine: false },
@@ -92,7 +96,7 @@ describe('machine à états de la partie', () => {
   it('passe au tour de parole quand le dernier joueur recache sa carte', () => {
     const fin = jouer(partie(), choisir(0), recacher, choisir(1), recacher, choisir(2), recacher)
 
-    expect(fin.etat).toEqual({ nom: 'discussion' })
+    expect(fin.etat).toEqual({ nom: 'discussion', premier: 0 })
     expect(fin.cartes.map((carte) => carte.joueurId)).toEqual(['j1', 'j2', 'j3'])
     expect(transition(fin, choisir(0))).toEqual({ ok: false, raison: 'etatIncompatible' })
   })
@@ -123,7 +127,7 @@ describe('machine à états de la partie', () => {
       carte: 2,
       retournee: false,
     })
-    const discussion = { ...partie(), etat: { nom: 'discussion' as const } }
+    const discussion: Partie = { ...partie(), etat: { nom: 'discussion', premier: 0 } }
     expect(aLaReprise(discussion)).toBe(discussion)
   })
 
