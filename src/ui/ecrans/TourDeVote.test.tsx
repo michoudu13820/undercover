@@ -238,13 +238,13 @@ describe('fin de partie', () => {
       .getAllByRole('listitem')
       .map((li) => li.textContent)
     expect(lignes).toEqual([
-      'Alice · Civil · zèbre',
-      'Bruno · Civil · zèbre',
-      'Chloé · Undercover · girafe',
+      'Alice · Civil · zèbre · 2 pts',
+      'Bruno · Civil · zèbre · 2 pts',
+      'Chloé · Undercover · girafe · 0 pts',
     ])
     expect(screen.getByText('Mot des Civils : zèbre')).toBeInTheDocument()
     expect(screen.getByText('Mot des Undercover : girafe')).toBeInTheDocument()
-    expect(partieStockee().etat).toEqual({ nom: 'terminee', vainqueur: 'civils' })
+    expect(partieStockee()).toBeUndefined()
   })
 
   // req: F-001.Req-8
@@ -259,7 +259,7 @@ describe('fin de partie', () => {
   })
 
   // req: F-001.Req-12
-  it('ne propose pas « Abandonner » ; « Accueil » efface la partie', async () => {
+  it('ne propose pas « Abandonner » ; « Accueil » ramène à l’accueil sans partie en cours', async () => {
     await jusquAuTourDeParole(TROIS)
     await passerAuVote()
     await eliminer('Chloé')

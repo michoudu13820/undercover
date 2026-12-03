@@ -562,15 +562,16 @@ Feature: Jouer une partie complète d'Undercover
 - [x] Égalité tirée au sort (Req-6) : `src/partie/domain/partieVote.test.ts::tour de parole, vote, élimination et victoire`, `src/ui/ecrans/TourDeVote.test.tsx::vote et élimination`
 - [x] Comparaison de la devinette (Req-7) : `src/partie/domain/devinette.test.ts::devinette de Mr. White`, `src/ui/ecrans/Devinette.test.tsx::devinette de Mr. White`
 - [x] Conditions de victoire, dans l'ordre (Req-8) : `src/partie/domain/regles.test.ts::règles du tour de parole et de la victoire`, `src/ui/ecrans/TourDeVote.test.tsx::fin de partie`
-- [ ] Barème de points (Req-9)
-- [ ] Résultat et limite de 200 parties (Req-10)
-- [ ] Persistance, reprise, migration, mise de côté des données corrompues, quota (Req-10, Req-11) - Req-11 couverte pour la distribution (`src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/partage/stockage/stockageVersionne.test.ts`) ; résultat et quota (Req-10) à venir (F-001-5)
+- [x] Barème de points (Req-9) : `src/classement/domain/bareme.test.ts::barème de points`, `src/ui/ecrans/Fin.test.tsx::points et enregistrement du résultat`
+- [x] Résultat et limite de 200 parties (Req-10) : `src/partie/domain/resultat.test.ts::résultat d’une partie terminée`, `src/historique/domain/resultatDePartie.test.ts::historique des résultats`, `src/historique/infrastructure/depotHistorique.test.ts::dépôt de l’historique (undercover:historique)`
+- [x] Persistance, reprise, migration, mise de côté des données corrompues, quota (Req-10, Req-11) : `src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/partage/stockage/stockageVersionne.test.ts`, `src/partie/application/enregistrerFin.test.ts::enregistrement de la fin de partie`, `src/ui/ecrans/Fin.test.tsx::points et enregistrement du résultat`
+- [x] Actions de fin de partie : « Rejouer avec les mêmes joueurs », « Accueil » (Req-8) : `src/ui/ecrans/Fin.test.tsx::actions de fin de partie`
 - [x] Composants : choix et retournement d'une carte, masquage sur `visibilitychange`, mot absent du DOM (Req-4) : `src/ui/ecrans/Distribution.test.tsx::lancement et distribution des mots`
 - [x] Revoir son mot pendant la partie : tuiles, confirmation d'identité, masquage, jamais enregistré (Req-13) : `src/ui/ecrans/Distribution.test.tsx::revoir son mot pendant la partie` ; sur l'écran de vote : à venir (F-001-3)
 - [x] Abandon : confirmé, refusé (NON, Échap), depuis la préparation, la distribution, le tour de parole, le vote et l'élimination ; absent en fin de partie (Req-12) : `src/ui/ecrans/Distribution.test.tsx::abandon de partie`, `src/ui/ecrans/TourDeVote.test.tsx::abandon et reprise pendant le jeu`, `src/partie/application/actionsPartie.test.ts::abandonner efface la partie en cours`
 
 ### E2E UI (`/e2e`)
-- [x] Partie complète jusqu'à la victoire des Civils (Chromium, WebKit) : `e2e/distribution.spec.ts::partie jusqu’à la victoire des Civils` (enregistrement du résultat : F-001-5)
+- [x] Partie complète jusqu'à la victoire des Civils (Chromium, WebKit) : `e2e/distribution.spec.ts::partie jusqu’à la victoire des Civils` (points affichés, « Rejouer »)
 - [x] Rechargement pendant qu'une carte est retournée : carte cachée (TM-01) : `e2e/distribution.spec.ts::rechargement pendant qu’une carte est retournée`
 - [ ] Reprise d'une partie après fermeture - reprise en distribution couverte (`e2e/distribution.spec.ts::reprise d’une partie après fermeture`) ; reprise à l'écran de vote à venir (F-001-3)
 

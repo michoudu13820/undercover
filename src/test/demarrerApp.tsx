@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { vi } from 'vitest'
-import { creerDepotJoueursMemorises } from '../historique'
+import { creerDepotHistorique, creerDepotJoueursMemorises } from '../historique'
 import { creerDepotPairesRecentes, type PaireDeMots } from '../mots'
 import { creerPaire } from '../mots/domain/paireDeMots'
 import type { Aleatoire } from '../partage/aleatoire'
@@ -28,11 +28,8 @@ export function dependancesDeTest({
   chargerCandidates,
 }: OptionsDemarrage = {}) {
   const journal = { erreur: vi.fn<(entree: EntreeJournal) => void>() }
-  const stockage = creerStockageVersionne({
-    stockage: localStorage,
-    horloge: { maintenant: () => HORODATAGE },
-    journal,
-  })
+  const horloge = { maintenant: () => HORODATAGE }
+  const stockage = creerStockageVersionne({ stockage: localStorage, horloge, journal })
   return {
     journal,
     stockage,
@@ -44,6 +41,8 @@ export function dependancesDeTest({
         chargerCandidates ?? (async () => candidates ?? [creerPaire('girafe', 'zèbre')]),
       aleatoire: aleatoire ?? { suivant: () => 0.99 },
       journal,
+      historique: creerDepotHistorique(stockage),
+      horloge,
     },
   }
 }

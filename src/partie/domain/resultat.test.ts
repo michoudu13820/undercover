@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import type { Role } from './joueur'
+import type { PartieTerminee } from './partie'
+import { resultatDe } from './resultat'
+
+const DATE = '2026-12-03T10:00:00.000Z'
+
+/** Joueur i = carte i ; `elimines` : [joueurId, tour]. */
+function partie(
+  roles: Role[],
+  etat: PartieTerminee['etat'],
+  elimines: [string, number][] = [],
+): PartieTerminee {
+  const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
+  return {
+    id: 'p-42',
+    joueurs: roles.map((_, i) => ({
+      id: `j${i + 1}`,
+      nom: noms[i],
+      elimine: elimines.some(([id]) => id === `j${i + 1}`),
+    })),
+    cartes: roles.map((role, i) => ({ role, joueurId: `j${i + 1}` })),
+    paire: { motCivils: 'éléphant', motUndercover: 'mammouth' },
+    etat,
+    tour: 2,
+    eliminations: elimines.map(([joueurId, tour]) => ({ tour, joueurId })),
+  }
+}
+
+const CINQ: Role[] = ['civil', 'civil', 'civil', 'undercover', 'mrWhite']
+
+describe('résultat d’une partie terminée', () => {
+  // req: F-001.Req-10
+  it('contient la date, les joueurs (rôle, tour d’élimination ou survivant), la paire, le camp gagnant et les éliminations, sans points', () => {
+    const terminee = partie(CINQ, { nom: 'terminee', vainqueur: 'civils' }, [
+      ['j5', 1],
+      ['j4', 2],
+    ])
+
+    const resultat = resultatDe(terminee, DATE)
+
+    expect(resultat).toEqual({
+      id: 'p-42',
+      date: DATE,
+      joueurs: [
+        { id: 'j1', nom: 'Alice', role: 'civil', elimineAuTour: null },
+        { id: 'j2', nom: 'Bruno', role: 'civil', elimineAuTour: null },
+        { id: 'j3', nom: 'Chloé', role: 'civil', elimineAuTour: null },
+        { id: 'j4', nom: 'David', role: 'undercover', elimineAuTour: 2 },
+        { id: 'j5', nom: 'Emma', role: 'mrWhite', elimineAuTour: 1 },
+      ],
+      paire: { motCivils: 'éléphant', motUndercover: 'mammouth' },
+      campGagnant: 'civils',
+      eliminations: [
+        { tour: 1, joueurId: 'j5' },
+        { tour: 2, joueurId: 'j4' },
+      ],
+    })
+    expect(JSON.stringify(resultat)).not.toMatch(/point/i)
+  })
+
+  // req: F-001.Req-10
+  it('porte le Mr. White gagnant seulement en cas de victoire de Mr. White', () => {
+    const mrWhite = partie(CINQ, { nom: 'terminee', vainqueur: 'mrWhite', gagnantId: 'j5' }, [
+      ['j5', 1],
+    ])
+    const infiltres = partie(CINQ, { nom: 'terminee', vainqueur: 'infiltres' }, [
+      ['j1', 1],
+      ['j2', 2],
+    ])
+
+    expect(resultatDe(mrWhite, DATE)).toMatchObject({
+      campGagnant: 'mrWhite',
+      gagnantMrWhiteId: 'j5',
+    })
+    expect(resultatDe(infiltres, DATE)).not.toHaveProperty('gagnantMrWhiteId')
+  })
+})

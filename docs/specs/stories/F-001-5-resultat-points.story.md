@@ -106,13 +106,18 @@ Then  l'accueil s'affiche, sans partie en cours
   avec le seul résultat.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (cas nominal + erreur)
-- [ ] Tests passent (`/test`)
-- [ ] Revue passée (`/review`)
-- [ ] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées
+- [x] Code implémenté et testé (cas nominal + erreur)
+- [x] Tests passent (`/test`) : 336 Vitest, 8 Playwright (Chromium, WebKit)
+- [x] Revue passée (`/review`) : `docs/audits/2026-12-03-review-f001-5.md`
+- [x] Documentation mise à jour si applicable (`/docs-update`) : cases de la spec cochées
 
 ## Lacunes signalées
 aucune
 
 ## Statut
-🔵 À faire
+✅ Livrée le 2026-12-03. Écarts aux « Fichiers probablement concernés » : construction du résultat
+dans `src/partie/domain/resultat.ts` (`resultatDe`, typé sur `PartieTerminee`) ; enchaînement
+« enregistrer puis effacer la partie en cours » dans `src/partie/application/enregistrerFin.ts` ;
+le résultat porte l'`id` de la partie (et chaque joueur son `id`) : un même résultat n'est jamais
+ajouté deux fois (nouvelle tentative, réouverture d'une partie terminée non enregistrée). Tant
+que le résultat n'est pas enregistré, l'écran de fin ne propose que « Réessayer ».

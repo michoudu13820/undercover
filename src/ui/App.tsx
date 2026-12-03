@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { DepotJoueursMemorises } from '../historique'
+import type { DepotHistorique, DepotJoueursMemorises, ResultatDePartie } from '../historique'
 import type { Langue } from '../i18n/catalogues'
 import { I18nProvider } from '../i18n/I18nProvider'
+import type { Horloge } from '../partage/horloge'
 import { CORRELATION_HORS_PARTIE } from '../partage/journal'
 import type { StockageCleValeur } from '../partage/stockage/stockageVersionne'
 import {
   abandonner,
   appliquerAction,
   creerPartie,
+  enregistrerFin,
   reprendrePartie,
+  resultatDe,
   type ActionPartie,
   type ConfigurationRoles,
   type DependancesCreation,
   type DepotPartieEnCours,
   type Partie,
+  type PartieEnJeu,
+  type ResultatFin,
 } from '../partie'
 import { Accueil } from './ecrans/Accueil'
 import { Discussion } from './ecrans/Discussion'
@@ -29,6 +34,9 @@ import { Topbar } from './Topbar'
 /** Ports de la partie, câblés dans main.tsx. */
 export interface DependancesPartie extends Omit<DependancesCreation, 'depot'> {
   depot: DepotPartieEnCours
+  historique: DepotHistorique
+  /** Date du résultat (ISO 8601 UTC). */
+  horloge: Horloge
 }
 
 interface Props {
@@ -45,7 +53,19 @@ interface Props {
 type Ecran =
   | { nom: 'accueil' }
   | { nom: 'preparation'; nomsMemorises: readonly string[]; lancementRefuse?: LancementRefuse }
-  | { nom: 'partie'; partie: Partie }
+  | { nom: 'partie'; partie: PartieEnJeu }
+  | { nom: 'fin'; resultat: ResultatDePartie; enregistrement: ResultatFin }
+
+/**
+ * Écran d'une partie ; une partie terminée devient son résultat, enregistré dans l'historique
+ * (la partie en cours est alors effacée). Rejoué sans doublon après un échec ou une réouverture.
+ */
+function ecranDePartie(partie: Partie, deps: DependancesPartie): Ecran {
+  const { etat } = partie
+  if (etat.nom !== 'terminee') return { nom: 'partie', partie: { ...partie, etat } }
+  const resultat = resultatDe({ ...partie, etat }, deps.horloge.maintenant())
+  return { nom: 'fin', resultat, enregistrement: enregistrerFin(resultat, deps) }
+}
 
 export function App({
   stockage,
@@ -59,7 +79,7 @@ export function App({
   // Reprise automatique d'une partie en cours, carte masquée (F-001 Req-11).
   const [ecran, setEcranAffiche] = useState<Ecran>(() => {
     const partie = reprendrePartie(dependancesPartie.depot)
-    return partie ? { nom: 'partie', partie } : { nom: 'accueil' }
+    return partie ? ecranDePartie(partie, dependancesPartie) : { nom: 'accueil' }
   })
   // Écran courant hors rendu : deux appuis rapides partent toujours du dernier état (double tap).
   const ecranCourant = useRef(ecran)
@@ -83,7 +103,7 @@ export function App({
       }
       if (resultat.ok) {
         depotJoueursMemorises.memoriser(joueurs)
-        allerA({ nom: 'partie', partie: resultat.partie })
+        allerA(ecranDePartie(resultat.partie, dependancesPartie))
       } else {
         allerA({ ...courant, lancementRefuse: 'aucunePaire' })
       }
@@ -107,10 +127,16 @@ export function App({
       const courant = ecranCourant.current
       if (courant.nom !== 'partie') return
       const partie = appliquerAction(courant.partie, action, dependancesPartie)
-      if (partie !== courant.partie) allerA({ nom: 'partie', partie })
+      if (partie !== courant.partie) allerA(ecranDePartie(partie, dependancesPartie))
     },
     [dependancesPartie, allerA],
   )
+
+  const reessayerEnregistrement = () => {
+    const courant = ecranCourant.current
+    if (courant.nom !== 'fin' || courant.enregistrement.ok) return
+    allerA({ ...courant, enregistrement: enregistrerFin(courant.resultat, dependancesPartie) })
+  }
 
   const quitterLaPartie = () => {
     abandonner(dependancesPartie.depot)
@@ -141,6 +167,19 @@ export function App({
         />
         {ecran.nom === 'partie' ? (
           <EcranDePartie partie={ecran.partie} surAction={agir} surAbandon={quitterLaPartie} />
+        ) : ecran.nom === 'fin' ? (
+          <Fin
+            resultat={ecran.resultat}
+            enregistrement={ecran.enregistrement}
+            surReessayer={reessayerEnregistrement}
+            surRejouer={() =>
+              allerA({
+                nom: 'preparation',
+                nomsMemorises: ecran.resultat.joueurs.map((joueur) => joueur.nom),
+              })
+            }
+            surAccueil={() => allerA({ nom: 'accueil' })}
+          />
         ) : ecran.nom === 'preparation' ? (
           <Preparation
             nomsMemorises={ecran.nomsMemorises}
@@ -161,7 +200,7 @@ export function App({
 }
 
 interface PropsEcranDePartie {
-  partie: Partie
+  partie: PartieEnJeu
   surAction: (action: ActionPartie) => void
   surAbandon: () => void
 }
@@ -180,8 +219,5 @@ function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
       return <Elimination {...commun} joueurId={etat.joueurId} />
     case 'devinette':
       return <Devinette {...commun} joueurId={etat.joueurId} />
-    case 'terminee':
-      // Pas d'abandon en fin de partie (Req-12) ; « Accueil » provisoire jusqu'à F-001-5.
-      return <Fin partie={partie} etat={etat} surAccueil={surAbandon} />
   }
 }

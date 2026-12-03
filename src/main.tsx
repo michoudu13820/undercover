@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { creerDepotJoueursMemorises } from './historique'
+import { creerDepotHistorique, creerDepotJoueursMemorises } from './historique'
 import { chargerBanqueIntegree, creerDepotPairesRecentes } from './mots'
 import { aleatoireNavigateur } from './partage/aleatoire'
 import { horlogeSysteme } from './partage/horloge'
@@ -25,6 +25,8 @@ const dependancesPartie = {
   chargerCandidates: chargerBanqueIntegree,
   aleatoire: aleatoireNavigateur,
   journal,
+  historique: creerDepotHistorique(stockage),
+  horloge: horlogeSysteme,
 }
 
 const themeSysteme = window.matchMedia?.('(prefers-color-scheme: dark)').matches

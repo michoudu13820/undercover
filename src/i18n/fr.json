@@ -86,5 +86,10 @@
   "devinette.erreur.vide": "La réponse ne peut pas être vide",
   "devinette.erreur.tropLong": "30 caractères maximum",
   "fin.titre.mrWhite": "Victoire de Mr. White",
-  "fin.mrWhite.gagnant": "{nom} a deviné le mot des Civils et gagne seul."
+  "fin.mrWhite.gagnant": "{nom} a deviné le mot des Civils et gagne seul.",
+  "fin.points": "{points} pts",
+  "fin.rejouer": "Rejouer avec les mêmes joueurs",
+  "fin.reessayer": "Réessayer",
+  "fin.erreur.quota": "Le résultat n’a pas pu être enregistré : la mémoire de l’application est pleine. Libère de l’espace sur le téléphone, puis réessaie.",
+  "fin.erreur.autre": "Le résultat n’a pas pu être enregistré : le stockage du navigateur est indisponible. Réessaie ; si l’échec persiste, recharge l’application."
 }

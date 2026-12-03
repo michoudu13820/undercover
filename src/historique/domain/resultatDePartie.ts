@@ -1,0 +1,77 @@
+/** Rôles et camps du contrat publié par `partie` (mêmes valeurs que son domaine). */
+export type RoleJoueur = 'civil' | 'undercover' | 'mrWhite'
+export type CampGagnant = 'civils' | 'infiltres' | 'mrWhite'
+
+export interface JoueurDuResultat {
+  id: string
+  nom: string
+  role: RoleJoueur
+  /** null : survivant. */
+  elimineAuTour: number | null
+}
+
+/**
+ * Contrat `ResultatDePartie` (F-001 Req-10), publié par `partie` en fin de partie. Les points n'y
+ * figurent pas : le barème de `classement` les recalcule à l'affichage.
+ */
+export interface ResultatDePartie {
+  /** Id de la partie : un même résultat n'est jamais enregistré deux fois. */
+  id: string
+  /** ISO 8601 UTC. */
+  date: string
+  joueurs: readonly JoueurDuResultat[]
+  paire: { motCivils: string; motUndercover: string }
+  campGagnant: CampGagnant
+  eliminations: readonly { tour: number; joueurId: string }[]
+  /** Présent seulement en victoire de Mr. White (devinette juste). */
+  gagnantMrWhiteId?: string
+}
+
+export type Historique = readonly ResultatDePartie[]
+
+/** Les plus anciennes au-delà sont supprimées (F-001 Req-10, TM-12). */
+export const MAX_PARTIES_HISTORIQUE = 200
+
+/** Ajoute en fin (du plus ancien au plus récent), sans doublon d'id, en gardant les 200 derniers. */
+export function ajouterAHistorique(historique: Historique, resultat: ResultatDePartie): Historique {
+  if (historique.some((r) => r.id === resultat.id)) return historique
+  return [...historique, resultat].slice(-MAX_PARTIES_HISTORIQUE)
+}
+
+type Objet = Record<string, unknown>
+const estObjet = (v: unknown): v is Objet =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const estTexte = (v: unknown): v is string => typeof v === 'string'
+const estTour = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1
+const ROLES: readonly unknown[] = ['civil', 'undercover', 'mrWhite']
+const CAMPS: readonly unknown[] = ['civils', 'infiltres', 'mrWhite']
+
+const estJoueur = (v: unknown): v is JoueurDuResultat =>
+  estObjet(v) &&
+  estTexte(v.id) &&
+  estTexte(v.nom) &&
+  ROLES.includes(v.role) &&
+  (v.elimineAuTour === null || estTour(v.elimineAuTour))
+
+function estResultat(v: unknown): v is ResultatDePartie {
+  if (!estObjet(v)) return false
+  const { joueurs, paire, eliminations } = v
+  return (
+    estTexte(v.id) &&
+    estTexte(v.date) &&
+    Array.isArray(joueurs) &&
+    joueurs.every(estJoueur) &&
+    estObjet(paire) &&
+    estTexte(paire.motCivils) &&
+    estTexte(paire.motUndercover) &&
+    CAMPS.includes(v.campGagnant) &&
+    Array.isArray(eliminations) &&
+    eliminations.every((e) => estObjet(e) && estTour(e.tour) && estTexte(e.joueurId)) &&
+    (v.campGagnant === 'mrWhite' ? estTexte(v.gagnantMrWhiteId) : true)
+  )
+}
+
+/** Garde écrite à la main (ARCHITECTURE.md, « Validation du stockage »). */
+export function estHistorique(valeur: unknown): valeur is Historique {
+  return Array.isArray(valeur) && valeur.every(estResultat)
+}

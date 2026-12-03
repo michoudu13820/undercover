@@ -41,6 +41,11 @@ export interface Partie {
   eliminations: readonly Elimination[]
 }
 
+/** Partie à l'état `terminee` : celle dont on publie le résultat. */
+export type PartieTerminee = Partie & { etat: Extract<EtatPartie, { nom: 'terminee' }> }
+/** Partie encore jouée : tout état sauf `terminee`. */
+export type PartieEnJeu = Partie & { etat: Exclude<EtatPartie, { nom: 'terminee' }> }
+
 export type ActionPartie =
   /** Choisir une carte libre, ou retourner à nouveau la sienne après un masquage automatique. */
   | { type: 'choisirCarte'; carte: number }

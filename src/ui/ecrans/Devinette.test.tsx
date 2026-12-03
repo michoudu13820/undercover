@@ -65,7 +65,7 @@ describe('devinette de Mr. White', () => {
 
     expect(screen.getByRole('heading', { name: 'Victoire de Mr. White' })).toBeInTheDocument()
     expect(screen.getByText('Emma a deviné le mot des Civils et gagne seul.')).toBeInTheDocument()
-    expect(partieStockee().etat).toEqual({ nom: 'terminee', vainqueur: 'mrWhite', gagnantId: 'j5' })
+    expect(partieStockee()).toBeUndefined()
     expect(screen.queryByRole('button', { name: 'Abandonner' })).not.toBeInTheDocument()
   })
 

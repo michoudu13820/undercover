@@ -1,0 +1,246 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { demarrerApp, dependancesDeTest, HORODATAGE } from '../../test/demarrerApp'
+
+// Aléatoire par défaut (0.99) : cartes non mélangées, mot des Civils « zèbre ».
+// 3 joueurs : Alice, Bruno Civils, Chloé Undercover.
+// 5 joueurs : Alice, Bruno, Chloé Civils, David Undercover, Emma Mr. White.
+const TROIS = ['Alice', 'Bruno', 'Chloé']
+const CINQ = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
+const lireCle = (cle: string) => JSON.parse(localStorage.getItem(`undercover:${cle}`) ?? 'null')
+const historique = () => lireCle('historique')?.donnee
+const partieEnCours = () => lireCle('partieEnCours')
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+/** Lance, distribue, puis élimine dans l'ordre ; `Continuer` après chaque élimination. */
+async function jouer(noms: string[], elimines: string[]) {
+  dependancesDeTest().depotJoueursMemorises.memoriser(noms)
+  const app = demarrerApp()
+  await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
+  await screen.findByRole('heading', { name: 'Distribution des mots' })
+  for (const [i] of noms.entries()) {
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
+        name: `Carte ${i + 1}`,
+      }),
+    )
+    await userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+  }
+  for (const nom of elimines) {
+    await userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'Désigner l’éliminé' })).getByRole('button', {
+        name: nom,
+      }),
+    )
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+  }
+  return app
+}
+
+const lignes = () =>
+  within(screen.getByRole('list', { name: 'Joueurs et rôles' }))
+    .getAllByRole('listitem')
+    .map((li) => li.textContent)
+
+/** Le stockage refuse d'écrire l'historique (quota par défaut) ; les autres clés restent écrites. */
+function historiquePlein(erreur: Error = new DOMException('plein', 'QuotaExceededError')) {
+  const original = Storage.prototype.setItem
+  return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+    this: Storage,
+    cle: string,
+    valeur: string,
+  ) {
+    if (cle === 'undercover:historique') throw erreur
+    original.call(this, cle, valeur)
+  })
+}
+
+describe('points et enregistrement du résultat', () => {
+  // req: F-001.Req-8
+  // req: F-001.Req-9
+  it('victoire des Civils : chaque Civil, éliminé ou non, gagne 2 points ; le camp perdant 0', async () => {
+    await jouer(CINQ, ['Alice', 'David', 'Emma'])
+    // Emma (Mr. White) éliminée : devinette ratée → plus d'infiltré en vie.
+    await userEvent.type(screen.getByRole('textbox', { name: 'Ta réponse' }), 'lion')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
+
+    expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
+    expect(lignes()).toEqual([
+      'Alice · Civil · zèbre · 2 pts',
+      'Bruno · Civil · zèbre · 2 pts',
+      'Chloé · Civil · zèbre · 2 pts',
+      'David · Undercover · girafe · 0 pts',
+      'Emma · Mr. White · aucun mot · 0 pts',
+    ])
+  })
+
+  // req: F-001.Req-9
+  it('victoire des Infiltrés : 10 points à l’Undercover en vie, 6 au Mr. White en vie', async () => {
+    await jouer(CINQ, ['Alice', 'Bruno'])
+
+    expect(screen.getByRole('heading', { name: 'Victoire des Infiltrés' })).toBeInTheDocument()
+    expect(lignes()).toEqual([
+      'Alice · Civil · zèbre · 0 pts',
+      'Bruno · Civil · zèbre · 0 pts',
+      'Chloé · Civil · zèbre · 0 pts',
+      'David · Undercover · girafe · 10 pts',
+      'Emma · Mr. White · aucun mot · 6 pts',
+    ])
+  })
+
+  // req: F-001.Req-9
+  it('victoire de Mr. White : 6 points au seul Mr. White qui a deviné', async () => {
+    await jouer(CINQ, ['Emma'])
+    await userEvent.type(screen.getByRole('textbox', { name: 'Ta réponse' }), ' ZEBRE ')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
+
+    expect(lignes().map((ligne) => ligne?.split(' · ').at(-1))).toEqual([
+      '0 pts',
+      '0 pts',
+      '0 pts',
+      '0 pts',
+      '6 pts',
+    ])
+    expect(historique()[0]).toMatchObject({ campGagnant: 'mrWhite', gagnantMrWhiteId: 'j5' })
+  })
+
+  // req: F-001.Req-10
+  it('en fin de partie, le résultat est ajouté à l’historique, sans points, et la partie en cours effacée', async () => {
+    await jouer(TROIS, ['Chloé'])
+
+    expect(historique()).toEqual([
+      {
+        id: expect.stringMatching(/^p-/),
+        date: HORODATAGE,
+        joueurs: [
+          { id: 'j1', nom: 'Alice', role: 'civil', elimineAuTour: null },
+          { id: 'j2', nom: 'Bruno', role: 'civil', elimineAuTour: null },
+          { id: 'j3', nom: 'Chloé', role: 'undercover', elimineAuTour: 1 },
+        ],
+        paire: { motCivils: 'zèbre', motUndercover: 'girafe' },
+        campGagnant: 'civils',
+        eliminations: [{ tour: 1, joueurId: 'j3' }],
+      },
+    ])
+    expect(partieEnCours()).toBeNull()
+  })
+
+  // req: F-001.Req-10
+  it('quota dépassé : message actionnable, écran de fin conservé ; « Réessayer » enregistre ensuite', async () => {
+    const espion = historiquePlein()
+    const app = await jouer(TROIS, ['Chloé'])
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Le résultat n’a pas pu être enregistré : la mémoire de l’application est pleine.',
+    )
+    expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Accueil' })).not.toBeInTheDocument()
+    expect(historique()).toBeUndefined()
+    expect(partieEnCours()).not.toBeNull()
+    expect(app.journal.erreur).toHaveBeenCalledWith(
+      expect.objectContaining({
+        operation: 'partie.enregistrerResultat',
+        objet: 'historique',
+        correlation: partieEnCours().donnee.id,
+      }),
+    )
+
+    espion.mockRestore()
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(historique()).toHaveLength(1)
+    expect(partieEnCours()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Accueil' })).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-10
+  it('autre échec d’écriture : message distinct, « Réessayer » proposé', async () => {
+    historiquePlein(new Error('stockage indisponible'))
+    await jouer(TROIS, ['Chloé'])
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Le résultat n’a pas pu être enregistré : le stockage du navigateur est indisponible.',
+    )
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+    expect(partieEnCours()).not.toBeNull()
+  })
+
+  // req: F-001.Req-10
+  // req: F-001.Req-11
+  it('une partie terminée non enregistrée est enregistrée à la réouverture', async () => {
+    const espion = historiquePlein()
+    const app = await jouer(TROIS, ['Chloé'])
+    espion.mockRestore()
+
+    app.unmount()
+    demarrerApp()
+
+    expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
+    expect(historique()).toHaveLength(1)
+    expect(partieEnCours()).toBeNull()
+  })
+
+  // req: F-001.Req-10
+  it('à la 201e partie, la plus ancienne disparaît', async () => {
+    const anciennes = Array.from({ length: 200 }, (_, i) => ({
+      id: `ancienne-${i}`,
+      date: HORODATAGE,
+      joueurs: [{ id: 'j1', nom: 'Alice', role: 'civil', elimineAuTour: null }],
+      paire: { motCivils: 'chat', motUndercover: 'tigre' },
+      campGagnant: 'civils',
+      eliminations: [],
+    }))
+    localStorage.setItem(
+      'undercover:historique',
+      JSON.stringify({ schemaVersion: 1, donnee: anciennes }),
+    )
+
+    await jouer(TROIS, ['Chloé'])
+
+    const ids = historique().map((r: { id: string }) => r.id)
+    expect(ids).toHaveLength(200)
+    expect(ids[0]).toBe('ancienne-1')
+    expect(ids.at(-1)).toMatch(/^p-/)
+  })
+})
+
+describe('actions de fin de partie', () => {
+  // req: F-001.Req-12
+  it('ne propose pas « Abandonner »', async () => {
+    await jouer(TROIS, ['Chloé'])
+
+    expect(screen.queryByRole('button', { name: 'Abandonner' })).not.toBeInTheDocument()
+  })
+
+  // req: F-001.Req-1
+  // req: F-001.Req-8
+  it('« Rejouer avec les mêmes joueurs » ouvre la préparation préremplie', async () => {
+    await jouer(TROIS, ['Chloé'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))
+
+    expect(screen.getByRole('heading', { name: 'Joueurs' })).toBeInTheDocument()
+    const liste = screen.getByRole('list', { name: 'Ordre de parole' })
+    for (const nom of TROIS) expect(within(liste).getByText(nom)).toBeInTheDocument()
+  })
+
+  // req: F-001.Req-8
+  it('« Accueil » ramène à l’accueil, sans partie en cours', async () => {
+    await jouer(TROIS, ['Chloé'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Accueil' }))
+
+    expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
+    expect(partieEnCours()).toBeNull()
+  })
+})

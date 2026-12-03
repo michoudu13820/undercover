@@ -90,4 +90,5 @@ const NEUTRES = new Set([
   'role.undercover',
   'role.mrWhite',
   'vote.titre',
+  'fin.points',
 ])

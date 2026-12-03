@@ -1,3 +1,3 @@
 # Niveau de reference de la couverture globale (%), lu par scripts/validate_coverage_convention.sh.
 # Il ne monte que par --enregistrer ; une baisse voulue se reporte a la main, avec sa raison.
-98.88
+98.98

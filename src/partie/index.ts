@@ -28,7 +28,13 @@ export {
 } from './domain/preparation'
 export type { Joueur, Role } from './domain/joueur'
 export { motDe, type Carte, type MotsDeLaPartie } from './domain/attribution'
-export { peutAbandonner, type ActionPartie, type EtatPartie, type Partie } from './domain/partie'
+export {
+  peutAbandonner,
+  type ActionPartie,
+  type EtatPartie,
+  type Partie,
+  type PartieEnJeu,
+} from './domain/partie'
 export { ordreDeParole, roleDe, type Camp } from './domain/regles'
 export {
   NB_MAX_CARACTERES_DEVINETTE,
@@ -40,7 +46,9 @@ export {
   type DependancesCreation,
   type ResultatCreation,
 } from './application/creerPartie'
+export { resultatDe } from './domain/resultat'
 export { abandonner, appliquerAction, reprendrePartie } from './application/actionsPartie'
+export { enregistrerFin, type DependancesFin, type ResultatFin } from './application/enregistrerFin'
 export {
   creerDepotPartieEnCours,
   type DepotPartieEnCours,

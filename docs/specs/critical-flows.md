@@ -27,7 +27,7 @@ Règles du tableau :
 
 | Flux | Pourquoi critique | Test e2e (navigateur) | Test e2e API | Test de charge (k6) | Spec |
 |---|---|---|---|---|---|
-| Partie complète (préparation → distribution → vote → victoire → résultat enregistré) | cœur de valeur de l'app ; confidentialité des mots ; seule donnée conservée (historique) | a ecrire (F-001) | sans objet | sans objet | `docs/specs/details/METIER/F-001-partie-complete.spec.md` |
+| Partie complète (préparation → distribution → vote → victoire → résultat enregistré) | cœur de valeur de l'app ; confidentialité des mots ; seule donnée conservée (historique) | `e2e/distribution.spec.ts::partie jusqu’à la victoire des Civils` (Chromium, WebKit) | sans objet | sans objet | `docs/specs/details/METIER/F-001-partie-complete.spec.md` |
 
 <!-- Exemple, à remplacer par les flux du projet :
 | Paiement d'une commande | argent | `e2e/paiement.spec.ts::paie une commande` | `tests/api/test_paiement.py::test_paiement_accepte` | `perf/paiement.js` | `docs/specs/details/Metier/F-012-paiement.spec.md` |

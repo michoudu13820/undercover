@@ -91,4 +91,18 @@ test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot
   await page.getByRole('button', { name: 'Continuer' }).click()
 
   await expect(page.getByRole('heading', { name: 'Victoire des Civils' })).toBeVisible()
+  // F-001-5 : points par joueur (2 par Civil, 0 à l'intrus), puis rejouer avec la même liste.
+  await expect(page.getByRole('list', { name: 'Joueurs et rôles' })).toContainText(
+    `${intrus} · Undercover`,
+  )
+  await expect(page.getByText(/· 2 pts$/)).toHaveCount(2)
+  const stockage = await page.evaluate(() => ({
+    historique: localStorage.getItem('undercover:historique'),
+    partieEnCours: localStorage.getItem('undercover:partieEnCours'),
+  }))
+  expect(JSON.parse(stockage.historique ?? 'null')?.donnee).toHaveLength(1)
+  expect(stockage.partieEnCours).toBeNull()
+  await page.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }).click()
+  await expect(page.getByRole('heading', { name: 'Joueurs' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Ordre de parole' })).toContainText('Alice')
 })
