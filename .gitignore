@@ -26,6 +26,20 @@ Thumbs.db
 /.netlify/
 /.vercel/
 
-# Ferme agentique : chemin local de la ferme sur ce poste
-/.claude/.farm-source
-.claude/settings.local.json
+# Ferme agentique : agents, skills, hooks et consignes, gardés hors du dépôt
+/.claude/
+/.agents/
+/.codex/
+/.opencode/
+/.vibe/
+/.cursor/
+/AGENTS.md
+/CLAUDE.md
+/NOTICE-ferme.md
+/snippets/
+/.github/agents/
+/.github/skills/
+/.github/hooks/
+/.github/extensions/
+/.github/copilot-instructions.md
+/.github/lsp.json
