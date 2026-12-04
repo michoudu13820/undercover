@@ -74,6 +74,7 @@
   "vote.egalite": "Tie",
   "vote.egalite.legende": "Tied players",
   "vote.egalite.consigne": "Tap the tied players, then draw lots.",
+  "vote.egalite.consigneJusticier": "Tap the tied players: the Judge will choose among them.",
   "vote.egalite.tirer": "Draw lots",
   "vote.egalite.annuler": "Cancel",
   "vote.egalite.raison": "Select at least 2 players",

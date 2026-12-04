@@ -264,6 +264,8 @@
   justify-content: center;
   padding: var(--space-4);
   background: var(--color-overlay);
+  /* Au-dessus de tout, barre d'actions fixe (1) et carte retournée (11) comprises. */
+  z-index: 20;
 }
 
 .confirmation {
@@ -586,6 +588,18 @@
   border: 2px solid var(--color-control-border);
 }
 
+/* Rôle spécial révélé sur une carte de vote : couleur de la carte (bleu), pas gris sur bleu. */
+.cible__role {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+/* Choix du Justicier : un appui agit, comme au vote (pas une case à cocher). */
+.justicier {
+  margin: 0 0 var(--space-4);
+}
+
 .egalite .cible--choisie {
   background: var(--color-accent);
   color: var(--color-accent-contrast);
@@ -626,6 +640,19 @@
 
 .tuile--eliminee {
   text-decoration: line-through;
+}
+
+/* Éliminé : information de jeu, lisible comme une carte prise (UX-004), pas estompée. */
+.tuile.tuile--eliminee:disabled {
+  opacity: 1;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border: 2px dashed var(--color-control-border);
+  box-shadow: none;
+}
+
+.tuile--eliminee .carte__aide {
+  color: inherit;
 }
 
 /* Règles du jeu (UX-006). */

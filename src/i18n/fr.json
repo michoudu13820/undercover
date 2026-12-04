@@ -74,6 +74,7 @@
   "vote.egalite": "Égalité",
   "vote.egalite.legende": "Joueurs ex aequo",
   "vote.egalite.consigne": "Touchez les joueurs à égalité, puis tirez au sort.",
+  "vote.egalite.consigneJusticier": "Touchez les joueurs à égalité : le Justicier choisira parmi eux.",
   "vote.egalite.tirer": "Tirer au sort",
   "vote.egalite.annuler": "Annuler",
   "vote.egalite.raison": "Sélectionne au moins 2 joueurs",

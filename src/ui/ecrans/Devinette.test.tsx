@@ -54,6 +54,9 @@ describe('devinette de Mr. White', () => {
     expect(screen.getByRole('heading', { name: 'Devinette de Mr. White' })).toBeInTheDocument()
     expect(screen.getByText('Emma, devine le mot des Civils.')).toBeInTheDocument()
     expect(champ().closest('form')).toHaveAttribute('novalidate')
+    // Audit 2026-12-04, constat 22 : le clavier ne corrige pas le mot tapé.
+    expect(champ()).toHaveAttribute('autocorrect', 'off')
+    expect(champ()).toHaveAttribute('spellcheck', 'false')
     expect(partieStockee().etat).toEqual({ nom: 'devinette', joueurId: 'j5' })
   })
 

@@ -40,7 +40,7 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
   const [choixDuJusticier, setChoixDuJusticier] = useState<string | null>(null)
   const etiquette = (id: string) => {
     const revele = roleSpecialRevele(partie, id)
-    return revele && <span className="carte__aide">{t(`roleSpecial.${revele}`)}</span>
+    return revele && <span className="cible__role">{t(`roleSpecial.${revele}`)}</span>
   }
 
   const basculer = (id: string) =>
@@ -53,7 +53,7 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
       {fantome && <p className="vote__fantome">{t('vote.fantome', { nom: fantome.nom })}</p>}
 
       {choixJusticier !== null ? (
-        <section className="egalite">
+        <section className="justicier">
           <p className="egalite__legende" role="status">
             {t('vote.justicier.annonce', { nom: justicier?.nom ?? '' })}
           </p>
@@ -74,7 +74,9 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
       ) : egalite ? (
         <fieldset className="egalite">
           <legend className="egalite__legende">{t('vote.egalite.legende')}</legend>
-          <p className="egalite__consigne">{t('vote.egalite.consigne')}</p>
+          <p className="egalite__consigne">
+            {t(justicier ? 'vote.egalite.consigneJusticier' : 'vote.egalite.consigne')}
+          </p>
           <ul className="cibles">
             {vivants.map(({ id, nom }) => {
               const choisi = exAequo.includes(id)

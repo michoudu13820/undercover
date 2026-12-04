@@ -53,6 +53,8 @@ export function Devinette({ partie, joueurId, surAction, surAbandon }: Props) {
             type="text"
             autoComplete="off"
             autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={saisie}
             aria-invalid={erreur ? true : undefined}
             aria-describedby={erreur ? `${id}-erreur` : undefined}

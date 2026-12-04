@@ -143,6 +143,10 @@ describe('Justicier', () => {
   it('tranche l’égalité à la place du tirage, puis reste révélé', async () => {
     await auVote(CINQ)
     await egaliteEntre('Alice', 'Bruno')
+    // Audit 2026-12-04, constat 13 : la consigne ne parle pas de tirage au sort.
+    expect(
+      screen.getByText('Touchez les joueurs à égalité : le Justicier choisira parmi eux.'),
+    ).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Le Justicier tranche' }))
 

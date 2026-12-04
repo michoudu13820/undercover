@@ -52,6 +52,14 @@
     --color-control-border: #98989d;
     --color-accent: #0a84ff;
     --color-accent-contrast: #000d1a; /* #ffffff sur ce bleu ne fait que 3.65:1 (< 4.5:1 WCAG 1.4.3) */
+    /* Retours d'état relus pour le fond sombre (audit 2026-12-04) : ≥ 4,5:1 sur surface et fond. */
+    --color-warning-bg: #3a2e00;
+    --color-warning-border: #8a6d00;
+    --color-warning-text: #ffd60a;
+    --color-danger-bg: #3a1d1b;
+    --color-danger-border: #7a2e27;
+    --color-danger-text: #ff6961;
+    --color-success-text: #30d158;
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.4);
     --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.5);
   }
@@ -67,6 +75,14 @@
   --color-control-border: #98989d;
   --color-accent: #0a84ff;
   --color-accent-contrast: #000d1a; /* #ffffff sur ce bleu ne fait que 3.65:1 (< 4.5:1 WCAG 1.4.3) */
+  /* Retours d'état relus pour le fond sombre (audit 2026-12-04) : ≥ 4,5:1 sur surface et fond. */
+  --color-warning-bg: #3a2e00;
+  --color-warning-border: #8a6d00;
+  --color-warning-text: #ffd60a;
+  --color-danger-bg: #3a1d1b;
+  --color-danger-border: #7a2e27;
+  --color-danger-text: #ff6961;
+  --color-success-text: #30d158;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.4);
   --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.5);
 }
