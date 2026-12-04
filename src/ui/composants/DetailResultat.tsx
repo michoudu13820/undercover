@@ -18,6 +18,7 @@ export function DetailResultat({ resultat }: Props) {
   const joueurs = resultat.joueurs
     .map((joueur) => ({ ...joueur, points: pointsDe(resultat, joueur.id) }))
     .sort((a, b) => b.points - a.points)
+  const vengees = new Set(resultat.eliminations.filter((e) => e.parVengeur).map((e) => e.joueurId))
   return (
     <>
       <h1 className="ecran__titre">{t(`fin.titre.${resultat.campGagnant}`)}</h1>
@@ -29,7 +30,7 @@ export function DetailResultat({ resultat }: Props) {
         <p>{t('fin.motUndercover', { mot: resultat.paire.motUndercover })}</p>
       </section>
       <ul className="fin__joueurs" aria-label={t('fin.joueurs')}>
-        {joueurs.map(({ id, nom, role, elimineAuTour, points }) => (
+        {joueurs.map(({ id, nom, role, roleSpecial, elimineAuTour, points }) => (
           <li
             key={id}
             className={`carte-fin${points > 0 ? ' carte-fin--gagnant' : ''}${elimineAuTour === null ? '' : ' carte-fin--elimine'}`}
@@ -37,6 +38,11 @@ export function DetailResultat({ resultat }: Props) {
             <span className="carte-fin__nom">{nom}</span>
             <span className="carte-fin__points">{t('fin.points', { points: String(points) })}</span>
             <span className="carte-fin__role">{t(`role.${role}`)}</span>
+            {/* F-007 Req-9 : rôle spécial à côté du camp, élimination par le Vengeur. */}
+            {roleSpecial && (
+              <span className="carte-fin__role">{t(`roleSpecial.${roleSpecial}`)}</span>
+            )}
+            {vengees.has(id) && <span className="carte-fin__detail">{t('fin.parVengeur')}</span>}
             {points > 0 && <span className="carte-fin__badge">{t('fin.gagnant')}</span>}
           </li>
         ))}

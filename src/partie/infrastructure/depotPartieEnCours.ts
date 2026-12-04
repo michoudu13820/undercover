@@ -6,6 +6,7 @@ import type {
 import type { Carte } from '../domain/attribution'
 import { ROLES, type Joueur, type Role } from '../domain/joueur'
 import type { Elimination, EtatPartie, Partie } from '../domain/partie'
+import { ROLES_SPECIAUX, type RoleSpecial } from '../domain/roleSpecial'
 
 type Objet = Record<string, unknown>
 
@@ -23,13 +24,21 @@ const estJoueur = (valeur: unknown): valeur is Joueur =>
   estTexte(valeur.nom) &&
   typeof valeur.elimine === 'boolean'
 
+/** Rôle spécial facultatif (F-007, ADR 002) : absent, ou une valeur connue. */
+const estRoleSpecial = (valeur: unknown): valeur is RoleSpecial =>
+  ROLES_SPECIAUX.includes(valeur as RoleSpecial)
+
 const estCarte = (valeur: unknown): valeur is Carte =>
   estObjet(valeur) &&
   ROLES.includes(valeur.role as Role) &&
-  (valeur.joueurId === null || estTexte(valeur.joueurId))
+  (valeur.joueurId === null || estTexte(valeur.joueurId)) &&
+  (valeur.roleSpecial === undefined || estRoleSpecial(valeur.roleSpecial))
 
 const estElimination = (valeur: unknown): valeur is Elimination =>
-  estObjet(valeur) && estEntier(valeur.tour, 1) && estTexte(valeur.joueurId)
+  estObjet(valeur) &&
+  estEntier(valeur.tour, 1) &&
+  estTexte(valeur.joueurId) &&
+  (valeur.parVengeur === undefined || valeur.parVengeur === true)
 
 /** Une carte par joueur : `nb` borne à la fois le joueur courant et la carte courante. */
 function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
@@ -45,7 +54,13 @@ function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
     case 'discussion':
       return indice(valeur.premier)
     case 'vote':
-      return valeur.tirage === null || estTexte(valeur.tirage)
+      return (
+        (valeur.tirage === null || estTexte(valeur.tirage)) &&
+        (valeur.exAequo === undefined ||
+          (Array.isArray(valeur.exAequo) && valeur.exAequo.every(estTexte)))
+      )
+    case 'vengeance':
+      return estTexte(valeur.vengeurId)
     case 'elimination':
     case 'devinette':
       return estTexte(valeur.joueurId)
@@ -76,7 +91,10 @@ function estPartie(valeur: unknown): valeur is Partie {
     estEtat(valeur.etat, joueurs.length) &&
     estEntier(valeur.tour, 1) &&
     Array.isArray(eliminations) &&
-    eliminations.every(estElimination)
+    eliminations.every(estElimination) &&
+    (valeur.rolesSpeciaux === undefined ||
+      (Array.isArray(valeur.rolesSpeciaux) && valeur.rolesSpeciaux.every(estRoleSpecial))) &&
+    (valeur.justicierRevele === undefined || typeof valeur.justicierRevele === 'boolean')
   )
 }
 

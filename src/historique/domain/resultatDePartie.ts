@@ -1,6 +1,8 @@
 /** Rôles et camps du contrat publié par `partie` (mêmes valeurs que son domaine). */
 export type RoleJoueur = 'civil' | 'undercover' | 'mrWhite'
 export type CampGagnant = 'civils' | 'infiltres' | 'mrWhite'
+/** Rôle spécial (F-007), en plus du camp. */
+export type RoleSpecialJoueur = 'fantome' | 'vengeur' | 'justicier'
 
 export interface JoueurDuResultat {
   id: string
@@ -8,6 +10,8 @@ export interface JoueurDuResultat {
   role: RoleJoueur
   /** null : survivant. */
   elimineAuTour: number | null
+  /** Absent : aucun rôle spécial (résultat d'avant F-007 compris). */
+  roleSpecial?: RoleSpecialJoueur
 }
 
 /**
@@ -22,7 +26,8 @@ export interface ResultatDePartie {
   joueurs: readonly JoueurDuResultat[]
   paire: { motCivils: string; motUndercover: string }
   campGagnant: CampGagnant
-  eliminations: readonly { tour: number; joueurId: string }[]
+  /** parVengeur : élimination faite par le Vengeur (F-007 Req-7). */
+  eliminations: readonly { tour: number; joueurId: string; parVengeur?: true }[]
   /** Présent seulement en victoire de Mr. White (devinette juste). */
   gagnantMrWhiteId?: string
 }
@@ -50,13 +55,15 @@ const estTexte = (v: unknown): v is string => typeof v === 'string'
 const estTour = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1
 const ROLES: readonly unknown[] = ['civil', 'undercover', 'mrWhite']
 const CAMPS: readonly unknown[] = ['civils', 'infiltres', 'mrWhite']
+const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier']
 
 const estJoueur = (v: unknown): v is JoueurDuResultat =>
   estObjet(v) &&
   estTexte(v.id) &&
   estTexte(v.nom) &&
   ROLES.includes(v.role) &&
-  (v.elimineAuTour === null || estTour(v.elimineAuTour))
+  (v.elimineAuTour === null || estTour(v.elimineAuTour)) &&
+  (v.roleSpecial === undefined || ROLES_SPECIAUX.includes(v.roleSpecial))
 
 function estResultat(v: unknown): v is ResultatDePartie {
   if (!estObjet(v)) return false
@@ -71,7 +78,13 @@ function estResultat(v: unknown): v is ResultatDePartie {
     estTexte(paire.motUndercover) &&
     CAMPS.includes(v.campGagnant) &&
     Array.isArray(eliminations) &&
-    eliminations.every((e) => estObjet(e) && estTour(e.tour) && estTexte(e.joueurId)) &&
+    eliminations.every(
+      (e) =>
+        estObjet(e) &&
+        estTour(e.tour) &&
+        estTexte(e.joueurId) &&
+        (e.parVengeur === undefined || e.parVengeur === true),
+    ) &&
     (v.campGagnant === 'mrWhite' ? estTexte(v.gagnantMrWhiteId) : true)
   )
 }

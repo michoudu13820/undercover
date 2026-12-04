@@ -10,9 +10,11 @@ import {
   raisonAjoutImpossible,
   raisonLancementImpossible,
   reduirePreparation,
+  ROLES_SPECIAUX,
   validerNom,
   type ConfigurationRoles,
   type ErreurNom,
+  type RoleSpecial,
 } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { Confirmation } from '../composants/Confirmation'
@@ -23,8 +25,15 @@ export type LancementRefuse = 'aucunePaire' | 'echec'
 interface Props {
   /** Liste mémorisée de la dernière partie lancée (vide si absente ou illisible). */
   nomsMemorises: readonly string[]
-  /** Appelé avec la liste et la répartition quand le lancement est possible (F-001 Req-1, Req-2). */
-  surLancer: (joueurs: readonly string[], configuration: ConfigurationRoles) => void
+  /**
+   * Appelé avec la liste, la répartition et les rôles spéciaux retenus (vide : option désactivée)
+   * quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1).
+   */
+  surLancer: (
+    joueurs: readonly string[],
+    configuration: ConfigurationRoles,
+    rolesSpeciaux: readonly RoleSpecial[],
+  ) => void
   /** Raison du refus du dernier lancement, s'il y en a eu un. */
   lancementRefuse?: LancementRefuse
   /** « Retour » ou « Abandonner » : quitter sans lancer ; la liste mémorisée est inchangée. */
@@ -46,11 +55,12 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
     raisonAjout: `${id}-raison-ajout`,
     raisonLancement: `${id}-raison-lancement`,
     repartition: `${id}-repartition`,
+    rolesSpeciaux: `${id}-roles-speciaux`,
   }
 
   const raisonAjout = raisonAjoutImpossible(etat)
   const raisonLancement = raisonLancementImpossible(etat)
-  const { joueurs, configuration } = etat
+  const { joueurs, configuration, rolesSpeciaux } = etat
 
   const ajouter = (evenement: FormEvent) => {
     evenement.preventDefault()
@@ -166,6 +176,43 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
         </section>
       )}
 
+      {/* F-007 Req-1 : option désactivée par défaut ; activée, un rôle par case, tous cochés. */}
+      <section className="roles-speciaux" aria-labelledby={ids.rolesSpeciaux}>
+        <h2 id={ids.rolesSpeciaux} className="repartition__titre">
+          {t('preparation.rolesSpeciaux.titre')}
+        </h2>
+        <button
+          type="button"
+          role="switch"
+          className="interrupteur"
+          aria-checked={rolesSpeciaux !== null}
+          onClick={() => envoyer({ type: 'activerRolesSpeciaux', actif: rolesSpeciaux === null })}
+        >
+          <span className="interrupteur__piste" aria-hidden="true" />
+          {t('preparation.rolesSpeciaux.activer')}
+        </button>
+        {rolesSpeciaux !== null && (
+          <ul className="roles-speciaux__liste">
+            {ROLES_SPECIAUX.map((role) => (
+              <li key={role}>
+                <label className="role-special">
+                  <input
+                    type="checkbox"
+                    className="role-special__case"
+                    checked={rolesSpeciaux.includes(role)}
+                    onChange={() => envoyer({ type: 'basculerRoleSpecial', role })}
+                  />
+                  <span className="role-special__nom">{t(`roleSpecial.${role}`)}</span>
+                  <span className="role-special__aide">
+                    {t(`preparation.rolesSpeciaux.aide.${role}`)}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {/* UX-003 : une seule sortie (« Retour »), actions fixées en bas de l'écran. */}
       <div className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
         {raisonLancement && (
@@ -191,7 +238,7 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
           variante="primaire"
           disabled={raisonLancement !== null}
           aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
-          onClick={() => configuration && surLancer(joueurs, configuration)}
+          onClick={() => configuration && surLancer(joueurs, configuration, rolesSpeciaux ?? [])}
         >
           {t('preparation.lancer')}
         </Bouton>

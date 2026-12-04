@@ -54,7 +54,8 @@ contrat (`PaireDeMots`, `ResultatDePartie`) exposés par un `index.ts` public.
 **Machine à états de la partie** (dans `partie/domain`) : `Preparation → Distribution(joueur i,
 mot masqué|révélé) → Discussion → Vote → Elimination(rôle révélé) → [DevinetteMrWhite] →
 TestVictoire → Discussion du tour suivant | Terminee(camp gagnant)` (diagramme détaillé : spec
-F-001). `Abandonner` est accepté dans tout état sauf `Terminee`. Les transitions sont des fonctions pures
+F-001). Rôles spéciaux en option (F-007, ADR 002) : `Vote` attend le choix du Justicier
+(`exAequo`), et `Elimination` du Vengeur passe par `Vengeance` avant `TestVictoire`. `Abandonner` est accepté dans tout état sauf `Terminee`. Les transitions sont des fonctions pures
 `(etat, action) → etat` ; toute transition invalide est refusée et journalisée. L'interface affiche
 l'écran correspondant à l'état courant : **pas de routeur, pas d'URL par écran**. Les écrans hors
 partie (Accueil, Joueurs, Historique, Classement, Mes paires) sont une navigation locale simple

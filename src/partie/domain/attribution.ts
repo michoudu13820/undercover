@@ -1,6 +1,7 @@
 import type { Aleatoire } from '../../partage/aleatoire'
 import type { Joueur, Role } from './joueur'
 import { nombreDeCivils, type ConfigurationRoles } from './repartition'
+import type { RoleSpecial } from './roleSpecial'
 
 /** Mots d'une partie : la paire tirée, répartie entre Civils et Undercover (F-001 Req-3). */
 export interface MotsDeLaPartie {
@@ -8,10 +9,14 @@ export interface MotsDeLaPartie {
   motUndercover: string
 }
 
-/** Carte face cachée ; `joueurId` est celui du joueur qui l'a choisie (null avant). */
+/**
+ * Carte face cachée ; `joueurId` est celui du joueur qui l'a choisie (null avant). `roleSpecial`
+ * absent : aucun rôle spécial (F-007, ADR 002).
+ */
 export interface Carte {
   role: Role
   joueurId: string | null
+  roleSpecial?: RoleSpecial
 }
 
 /** Entier dans [0, borne) tiré par l'aléatoire injecté. */

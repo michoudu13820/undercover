@@ -53,6 +53,30 @@ describe('créer une partie (lancement)', () => {
     expect(partie.id).toMatch(/^p-[0-9a-z]+$/)
   })
 
+  // req: F-007.Req-1
+  // req: F-007.Req-2
+  it('pose les rôles spéciaux retenus sur les cartes et les garde dans la partie', async () => {
+    const { deps } = dependances()
+
+    const resultat = await creerPartie(NOMS, CONFIGURATION, deps, ['fantome', 'justicier'])
+
+    if (!resultat.ok) throw new Error('lancement refusé')
+    const poses = resultat.partie.cartes.flatMap((carte) =>
+      carte.roleSpecial ? [carte.roleSpecial] : [],
+    )
+    expect(poses.sort()).toEqual(['fantome', 'justicier'])
+    expect(resultat.partie.rolesSpeciaux).toEqual(['fantome', 'justicier'])
+  })
+
+  // req: F-007.Req-1
+  it('sans rôle spécial retenu, la partie n’en porte aucun', async () => {
+    const { deps } = dependances()
+
+    const resultat = await creerPartie(NOMS, CONFIGURATION, deps)
+
+    expect(resultat.ok && resultat.partie.rolesSpeciaux).toBeUndefined()
+  })
+
   // req: F-001.Req-11
   it('enregistre la partie créée avant de la rendre', async () => {
     const { deps, enregistrees } = dependances()

@@ -82,3 +82,38 @@ describe('historique des résultats', () => {
     expect(estHistorique(valeur)).toBe(false)
   })
 })
+
+describe('rôles spéciaux dans le résultat stocké (F-007)', () => {
+  // req: F-007.Req-9
+  it('reconnaît un résultat avec rôles spéciaux et éliminations du Vengeur', () => {
+    const avecRoles = resultat('p1', {
+      joueurs: [
+        { id: 'j1', nom: 'A', role: 'civil', elimineAuTour: 1, roleSpecial: 'vengeur' },
+        { id: 'j2', nom: 'B', role: 'undercover', elimineAuTour: 1, roleSpecial: 'fantome' },
+        { id: 'j3', nom: 'C', role: 'civil', elimineAuTour: null, roleSpecial: 'justicier' },
+      ],
+      eliminations: [
+        { tour: 1, joueurId: 'j1' },
+        { tour: 1, joueurId: 'j2', parVengeur: true },
+      ],
+    })
+
+    expect(estHistorique([avecRoles])).toBe(true)
+  })
+
+  // req: F-007.Req-9
+  it.each([
+    [
+      'rôle spécial inconnu',
+      resultat('p1', {
+        joueurs: [{ id: 'j1', nom: 'A', role: 'civil', elimineAuTour: null, roleSpecial: 'sorcier' as never }],
+      }),
+    ],
+    [
+      'marque du Vengeur invalide',
+      resultat('p1', { eliminations: [{ tour: 1, joueurId: 'j1', parVengeur: 'oui' as never }] }),
+    ],
+  ])('refuse un résultat non conforme (%s)', (_cas, valeur) => {
+    expect(estHistorique([valeur])).toBe(false)
+  })
+})

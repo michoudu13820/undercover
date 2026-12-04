@@ -596,6 +596,9 @@ Coverage attendue : 90 % des lignes sur `src/partie/domain/` ; 80 % des lignes m
 
 ## Notes
 
+- Rôles spéciaux (F-007, ADR 002) : quand l'option est active, Req-6 (égalité : le Justicier en vie
+  choisit à la place du tirage) et Req-8 (test de victoire après la vengeance du Vengeur) sont
+  amendées par `details/METIER/F-007-roles-speciaux.spec.md`. Sans l'option, F-001 s'applique seule.
 - Pièges : `Date.now`/`Math.random` interdits dans le domaine (script
   `validate_couches_convention.sh`) ; le mot ne doit pas survivre dans un état « masqué » sérialisé
   côté UI ; la comparaison sans accents utilise la normalisation Unicode (NFD + retrait des

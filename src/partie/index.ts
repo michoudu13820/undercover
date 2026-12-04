@@ -37,6 +37,12 @@ export {
 } from './domain/partie'
 export { ordreDeParole, roleDe, type Camp } from './domain/regles'
 export {
+  ROLES_SPECIAUX,
+  roleSpecialDe,
+  roleSpecialRevele,
+  type RoleSpecial,
+} from './domain/roleSpecial'
+export {
   NB_MAX_CARACTERES_DEVINETTE,
   validerDevinette,
   type ErreurDevinette,

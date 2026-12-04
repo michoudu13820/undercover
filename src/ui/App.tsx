@@ -23,6 +23,7 @@ import {
   type Partie,
   type PartieEnJeu,
   type ResultatFin,
+  type RoleSpecial,
 } from '../partie'
 import { Accueil } from './ecrans/Accueil'
 import { Classement } from './ecrans/Classement'
@@ -35,6 +36,7 @@ import { Devinette } from './ecrans/Devinette'
 import { Distribution } from './ecrans/Distribution'
 import { Elimination } from './ecrans/Elimination'
 import { Fin } from './ecrans/Fin'
+import { Vengeance } from './ecrans/Vengeance'
 import { Vote } from './ecrans/Vote'
 import { Preparation, type LancementRefuse } from './ecrans/Preparation'
 import { Regles } from './ecrans/Regles'
@@ -122,7 +124,11 @@ export function App({
    * Lancement depuis la préparation, ou « Rejouer » depuis la fin. Un refus ramène à la
    * préparation (préremplie) avec son message ; un écran quitté pendant le chargement annule tout.
    */
-  const lancer = async (joueurs: readonly string[], configuration: ConfigurationRoles) => {
+  const lancer = async (
+    joueurs: readonly string[],
+    configuration: ConfigurationRoles,
+    rolesSpeciaux: readonly RoleSpecial[],
+  ) => {
     if (lancementEnCours.current) return
     lancementEnCours.current = true
     const depart = ecranCourant.current
@@ -133,7 +139,7 @@ export function App({
           : { nom: 'preparation', nomsMemorises: joueurs, lancementRefuse },
       )
     try {
-      const resultat = await creerPartie(joueurs, configuration, dependancesPartie)
+      const resultat = await creerPartie(joueurs, configuration, dependancesPartie, rolesSpeciaux)
       if (ecranCourant.current !== depart) {
         // Écran quitté pendant le chargement : la partie créée n'est pas reprise.
         if (resultat.ok) abandonner(dependancesPartie.depot)
@@ -238,8 +244,8 @@ export function App({
             surReessayer={reessayerEnregistrement}
             surContinuerSansEnregistrer={quitterLaPartie}
             surRejouer={() => {
-              const { noms, configuration } = pourRejouer(ecran.resultat)
-              void lancer(noms, configuration)
+              const { noms, configuration, rolesSpeciaux } = pourRejouer(ecran.resultat)
+              void lancer(noms, configuration, rolesSpeciaux)
             }}
             surAccueil={() => allerA({ nom: 'accueil' })}
           />
@@ -304,10 +310,12 @@ function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
     case 'discussion':
       return <Discussion {...commun} premier={etat.premier} />
     case 'vote':
-      return <Vote {...commun} tirage={etat.tirage} />
+      return <Vote {...commun} tirage={etat.tirage} exAequo={etat.exAequo ?? null} />
     case 'elimination':
       return <Elimination {...commun} joueurId={etat.joueurId} />
     case 'devinette':
       return <Devinette {...commun} joueurId={etat.joueurId} />
+    case 'vengeance':
+      return <Vengeance {...commun} vengeurId={etat.vengeurId} />
   }
 }

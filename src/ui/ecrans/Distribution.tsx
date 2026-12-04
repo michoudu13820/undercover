@@ -95,7 +95,11 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
                 onClick={(evenement) => toucher(index, evenement)}
               >
                 {retournee ? (
-                  <FaceCarte mot={motDe(carte.role, partie.paire)} />
+                  <FaceCarte
+                    mot={motDe(carte.role, partie.paire)}
+                    roleSpecial={carte.roleSpecial ?? null}
+                    optionRolesSpeciaux={(partie.rolesSpeciaux?.length ?? 0) > 0}
+                  />
                 ) : (
                   <span className="carte__dos" aria-hidden="true">
                     {prise ? abregerNom(proprietaire) : '?'}

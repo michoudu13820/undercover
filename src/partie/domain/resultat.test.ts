@@ -89,6 +89,55 @@ describe('rejouer une partie terminée', () => {
     expect(pourRejouer(resultatDe(terminee, DATE))).toEqual({
       noms: ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'],
       configuration: { undercover: 2, mrWhite: 1 },
+      rolesSpeciaux: [],
     })
+  })
+})
+
+describe('rôles spéciaux dans le résultat', () => {
+  const avecRoles = (): PartieTerminee => {
+    const base = partie(CINQ, { nom: 'terminee', vainqueur: 'civils' }, [
+      ['j1', 1],
+      ['j4', 1],
+    ])
+    return {
+      ...base,
+      cartes: base.cartes.map((carte, i) =>
+        i === 0
+          ? { ...carte, roleSpecial: 'vengeur' }
+          : i === 2
+            ? { ...carte, roleSpecial: 'fantome' }
+            : carte,
+      ),
+      eliminations: [
+        { tour: 1, joueurId: 'j1' },
+        { tour: 1, joueurId: 'j4', parVengeur: true },
+      ],
+      rolesSpeciaux: ['fantome', 'vengeur'],
+    }
+  }
+
+  // req: F-007.Req-9
+  it('garde le rôle spécial de chaque joueur qui en avait un et les éliminations du Vengeur', () => {
+    const resultat = resultatDe(avecRoles(), DATE)
+
+    expect(resultat.joueurs[0]).toEqual({
+      id: 'j1',
+      nom: 'Alice',
+      role: 'civil',
+      elimineAuTour: 1,
+      roleSpecial: 'vengeur',
+    })
+    expect(resultat.joueurs[1]).not.toHaveProperty('roleSpecial')
+    expect(resultat.joueurs[2]).toMatchObject({ roleSpecial: 'fantome' })
+    expect(resultat.eliminations).toEqual([
+      { tour: 1, joueurId: 'j1' },
+      { tour: 1, joueurId: 'j4', parVengeur: true },
+    ])
+  })
+
+  // req: F-007.Req-9
+  it('« Rejouer » reprend les rôles spéciaux retenus, dans l’ordre des rôles', () => {
+    expect(pourRejouer(resultatDe(avecRoles(), DATE)).rolesSpeciaux).toEqual(['fantome', 'vengeur'])
   })
 })
