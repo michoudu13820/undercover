@@ -44,10 +44,11 @@ And   les actions GitHub sont épinglées par empreinte (SHA), aucun secret n'ap
   pas de route `/health` (site statique) : `SMOKE_SANTE=/`.
 
 ## Definition of Done
-- [ ] Pipeline écrit et vert sur une PR, puis sur `main`
-- [ ] Déploiement de production déclenché par `main` uniquement, après les contrôles
-- [ ] Smoke après déploiement vert ; `AGENTS.md` (« Déploiement ») et `docs/backlog.md` à jour
+- [x] Pipeline écrit et vert sur une PR, puis sur `main`
+- [x] Déploiement de production déclenché par `main` uniquement, après les contrôles
+- [x] Smoke après déploiement vert ; `AGENTS.md` (« Déploiement ») et `docs/backlog.md` à jour
 
 ## Statut
-🟡 En cours - pipeline écrit (2026-12-04), jamais exécuté : en attente du dépôt GitHub et des
-secrets Netlify (prérequis utilisateur).
+✅ Done (2026-12-04) - dépôt https://github.com/michoudu13820/undercover. Échec visible prouvé
+par le premier run (conventions rouges, aucun déploiement) ; run 47352046682 vert sur `main` :
+contrôles, déploiement de production, smoke.

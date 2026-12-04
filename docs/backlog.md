@@ -59,7 +59,7 @@ la stack absentes de `.claude/settings.json`.
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
 | SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` - livré, détail dans `docs/done.md` | P1 | S | Done (2026-12-03) | v1 | - |
-| NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | In progress - pipeline `.github/workflows/ci.yml` écrit, en attente du dépôt GitHub et des secrets Netlify | v1 | utilisateur |
+| NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | Done (2026-12-04) - dépôt `michoudu13820/undercover`, CI verte et déploiement de production depuis `main` | v1 | utilisateur |
 
 Tout item livré est retiré d'ici et consigné dans `docs/done.md` — jamais laissé barré en
 attente d'un futur passage.
