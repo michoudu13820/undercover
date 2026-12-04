@@ -2,19 +2,22 @@ import type { ResultatDePartie } from '../../historique'
 import type { PartieTerminee } from './partie'
 import { roleDe } from './regles'
 import type { ConfigurationRoles } from './repartition'
+import { ROLES_SPECIAUX, roleSpecialDe, type RoleSpecial } from './roleSpecial'
 
 /**
  * « Rejouer avec les mêmes joueurs » (choix utilisateur du 2026-12-03) : même liste, même ordre,
- * même répartition des rôles, déduite des rôles du résultat (rien de plus n'est stocké).
+ * même répartition des rôles et mêmes rôles spéciaux (F-007 Req-9), déduits du résultat.
  */
 export function pourRejouer(resultat: ResultatDePartie): {
   noms: string[]
   configuration: ConfigurationRoles
+  rolesSpeciaux: RoleSpecial[]
 } {
   const nombre = (role: string) => resultat.joueurs.filter((joueur) => joueur.role === role).length
   return {
     noms: resultat.joueurs.map((joueur) => joueur.nom),
     configuration: { undercover: nombre('undercover'), mrWhite: nombre('mrWhite') },
+    rolesSpeciaux: ROLES_SPECIAUX.filter((r) => resultat.joueurs.some((j) => j.roleSpecial === r)),
   }
 }
 
@@ -27,16 +30,22 @@ export function resultatDe(partie: PartieTerminee, date: string): ResultatDePart
   return {
     id: partie.id,
     date,
-    joueurs: partie.joueurs.map(({ id, nom }) => ({
-      id,
-      nom,
-      // Toutes les cartes sont choisies dès la fin de la distribution.
-      role: roleDe(partie, id) ?? 'civil',
-      elimineAuTour: partie.eliminations.find((e) => e.joueurId === id)?.tour ?? null,
-    })),
+    joueurs: partie.joueurs.map(({ id, nom }) => {
+      const roleSpecial = roleSpecialDe(partie, id)
+      return {
+        id,
+        nom,
+        // Toutes les cartes sont choisies dès la fin de la distribution.
+        role: roleDe(partie, id) ?? 'civil',
+        elimineAuTour: partie.eliminations.find((e) => e.joueurId === id)?.tour ?? null,
+        ...(roleSpecial ? { roleSpecial } : {}),
+      }
+    }),
     paire: { motCivils: partie.paire.motCivils, motUndercover: partie.paire.motUndercover },
     campGagnant: etat.vainqueur,
-    eliminations: partie.eliminations.map(({ tour, joueurId }) => ({ tour, joueurId })),
+    eliminations: partie.eliminations.map(({ tour, joueurId, parVengeur }) =>
+      parVengeur ? { tour, joueurId, parVengeur } : { tour, joueurId },
+    ),
     ...(etat.vainqueur === 'mrWhite' ? { gagnantMrWhiteId: etat.gagnantId } : {}),
   }
 }

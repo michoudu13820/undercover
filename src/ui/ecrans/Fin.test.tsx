@@ -371,7 +371,7 @@ describe('actions de fin de partie', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Impossible de lancer : aucune paire de mots disponible.',
+      'Impossible de lancer : aucune paire de mots disponible. Ajoute des paires dans « Mes paires » depuis l’accueil, puis relance.',
     )
     expect(screen.getByRole('heading', { name: 'Joueurs' })).toBeInTheDocument()
     const liste = screen.getByRole('list', { name: 'Ordre de parole' })

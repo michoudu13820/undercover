@@ -1,6 +1,13 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { useI18n } from '../../i18n/useI18n'
-import { motDe, ordreDeParole, roleDe, type Partie } from '../../partie'
+import {
+  motDe,
+  ordreDeParole,
+  roleDe,
+  roleSpecialDe,
+  roleSpecialRevele,
+  type Partie,
+} from '../../partie'
 import { Confirmation } from './Confirmation'
 import { FaceCarte } from './FaceCarte'
 
@@ -51,6 +58,8 @@ export function TuilesJoueurs({ partie, premier }: Props) {
           const numero = elimine ? null : String(rang + 1)
           const visible = retournee === id
           const role = roleDe(partie, id)
+          // Rôle spécial connu de tous : éliminé, ou Justicier qui a tranché (F-007 Req-4).
+          const revele = roleSpecialRevele(partie, id)
           return (
             <li key={id} className={visible ? 'cartes__retournee' : undefined}>
               <button
@@ -70,7 +79,16 @@ export function TuilesJoueurs({ partie, premier }: Props) {
                 <span className="tuile__nom">{nom}</span>
                 {/* Éliminé : rôle révélé à tous (Req-6), sans confirmation (Req-13). */}
                 {elimine && role && <span className="carte__aide">{t(`role.${role}`)}</span>}
-                {visible && role && <FaceCarte mot={motDe(role, partie.paire)} />}
+                {revele && !visible && (
+                  <span className="carte__aide">{t(`roleSpecial.${revele}`)}</span>
+                )}
+                {visible && role && (
+                  <FaceCarte
+                    mot={motDe(role, partie.paire)}
+                    roleSpecial={roleSpecialDe(partie, id)}
+                    optionRolesSpeciaux={(partie.rolesSpeciaux?.length ?? 0) > 0}
+                  />
+                )}
               </button>
             </li>
           )

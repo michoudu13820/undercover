@@ -101,7 +101,7 @@ describe('lancement et distribution des mots', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Impossible de lancer : aucune paire de mots disponible.',
+      'Impossible de lancer : aucune paire de mots disponible. Ajoute des paires dans « Mes paires » depuis l’accueil, puis relance.',
     )
     expect(screen.getByRole('heading', { name: 'Joueurs' })).toBeInTheDocument()
     expect(partieStockee()).toBeNull()

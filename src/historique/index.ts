@@ -1,5 +1,6 @@
 // Contrat public du contexte « historique » : les autres contextes et l'UI n'importent que ce fichier.
 export type { ListeDeJoueursMemorisee } from './domain/listeDeJoueursMemorisee'
+export type { ReglagesMemorises } from './domain/reglagesMemorises'
 export {
   MAX_PARTIES_HISTORIQUE,
   type CampGagnant,

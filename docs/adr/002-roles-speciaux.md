@@ -1,0 +1,43 @@
+# ADR 002 - Rôles spéciaux (Fantôme, Vengeur, Justicier)
+
+## Statut
+
+Acceptée - 2026-12-04 (spec F-007 ; les 16 questions ouvertes validées par l'utilisateur telles que
+recommandées).
+
+## Contexte
+
+L'utilisateur veut des rôles spéciaux optionnels, qui s'ajoutent au camp d'un joueur sans le
+remplacer. Ils amendent deux règles de l'ADR 001 (égalité, moment du test de victoire) et changent
+la forme de la partie enregistrée et du résultat publié.
+
+## Décision
+
+Règles :
+- Option au lancement, désactivée par défaut ; activée, Fantôme, Vengeur et Justicier cochés,
+  chacun décochable, au moins un coché. Un exemplaire par rôle coché, un rôle spécial par joueur au
+  plus, aucun minimum de joueurs en plus des 3 de l'ADR 001.
+- Le rôle spécial est posé au hasard sur une carte au lancement ; le joueur le découvre avec son
+  mot. Le Vengeur n'est jamais posé sur une carte Mr. White.
+- Révélé à tous : quand le Justicier tranche, à l'élimination (avec le camp), à la fin.
+- Fantôme : éliminé, il vote encore à voix haute, ne parle plus ; l'app le rappelle au vote.
+- Justicier en vie : il choisit l'éliminé parmi les ex aequo à la place du tirage, même s'il en
+  fait partie ; éliminé, retour au tirage. Il reste affiché comme Justicier une fois révélé.
+- Vengeur éliminé : il peut (facultatif) éliminer un joueur en vie ; la cible Mr. White fait sa
+  devinette. Le test de victoire a lieu après la vengeance, une seule fois.
+- Barème inchangé ; le résultat garde le rôle spécial de chaque joueur et les éliminations faites
+  par le Vengeur ; « Rejouer » reprend les rôles spéciaux retenus.
+
+Forme des données (lecture tolérante, sans montée de `schemaVersion`) :
+- `Carte.roleSpecial?`, `Partie.rolesSpeciaux?` (rôles retenus au lancement),
+  `Partie.justicierRevele?`, `Elimination.parVengeur?` : champs facultatifs ; absents, la partie se
+  joue comme avant F-007. Une partie enregistrée avant F-007 se lit donc telle quelle.
+- États : `vote.exAequo?` (choix du Justicier en attente) et nouvel état `vengeance { vengeurId }`.
+- `ResultatDePartie` : `joueurs[].roleSpecial?`, `eliminations[].parVengeur?`, facultatifs ; une
+  valeur hors liste est refusée par les gardes du stockage et de l'import.
+
+## Conséquences
+
+- Les specs F-001 (Req-6, Req-8) renvoient à F-007 quand l'option est active.
+- Aucune migration : un champ absent vaut « aucun rôle spécial ».
+- Le vote du Fantôme reste une règle orale (ADR 001 : l'app ne décompte pas les voix).

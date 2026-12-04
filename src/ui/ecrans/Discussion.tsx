@@ -24,7 +24,7 @@ export function Discussion({ partie, premier, surAction, surAbandon }: Props) {
       <p className="ecran__surtitre">{t('discussion.tour', { numero: String(partie.tour) })}</p>
       <p className="distribution__consigne">{t('discussion.revoir')}</p>
       <TuilesJoueurs partie={partie} premier={premier} />
-      <div className="ecran__actions">
+      <div className="ecran__actions ecran__actions--fixes">
         <Bouton
           variante="primaire"
           onClick={(evenement) => {

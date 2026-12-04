@@ -224,7 +224,8 @@ test('chaque nouvel écran repart en haut : le titre du vote est visible après 
   expect(p4.y).toBeGreaterThan(p1.y)
 
   const passer = page.getByRole('button', { name: 'Passer au vote' })
-  await passer.scrollIntoViewIfNeeded()
+  // « Passer au vote » est fixé en bas (audit 2026-12-04) : on défile soi-même jusqu'en bas.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect(page.getByRole('heading', { name: 'Tour de parole' })).not.toBeInViewport()
   await passer.click()
 

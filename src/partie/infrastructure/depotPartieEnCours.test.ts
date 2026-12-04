@@ -155,3 +155,68 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
     expect(depot.lire()).toEqual(avecElimination)
   })
 })
+
+describe('partie en cours avec rôles spéciaux (F-007)', () => {
+  const AVEC_ROLES: Partie = {
+    ...PARTIE,
+    cartes: [
+      { role: 'civil', joueurId: 'j1', roleSpecial: 'vengeur' },
+      { role: 'mrWhite', joueurId: 'j2', roleSpecial: 'fantome' },
+      { role: 'undercover', joueurId: 'j3', roleSpecial: 'justicier' },
+    ],
+    rolesSpeciaux: ['fantome', 'vengeur', 'justicier'],
+    justicierRevele: true,
+    eliminations: [
+      { tour: 1, joueurId: 'j1' },
+      { tour: 1, joueurId: 'j2', parVengeur: true },
+    ],
+  }
+
+  // req: F-007.Req-10
+  it.each([
+    ['choix du Justicier', { nom: 'vote', tirage: null, exAequo: ['j1', 'j3'] }],
+    ['vengeance', { nom: 'vengeance', vengeurId: 'j1' }],
+  ] as const)('restitue à l’identique une partie au %s', (_cas, etat) => {
+    const { depot } = creer()
+    const partie: Partie = { ...AVEC_ROLES, etat }
+
+    depot.enregistrer(partie)
+
+    expect(depot.lire()).toEqual(partie)
+  })
+
+  // req: F-007.Req-10
+  it('lit une partie enregistrée avant F-007, sans rôle spécial', () => {
+    const { depot } = creer()
+    stocker(PARTIE)
+
+    expect(depot.lire()).toEqual(PARTIE)
+  })
+
+  // req: F-007.Req-10
+  it.each([
+    [
+      'rôle spécial inconnu',
+      {
+        ...AVEC_ROLES,
+        cartes: [
+          { role: 'civil', joueurId: 'j1', roleSpecial: 'sorcier' },
+          ...AVEC_ROLES.cartes.slice(1),
+        ],
+      },
+    ],
+    ['rôles retenus invalides', { ...AVEC_ROLES, rolesSpeciaux: ['sorcier'] }],
+    ['Justicier révélé invalide', { ...AVEC_ROLES, justicierRevele: 'oui' }],
+    [
+      'marque du Vengeur invalide',
+      { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parVengeur: 1 }] },
+    ],
+    ['ex aequo invalides', { ...AVEC_ROLES, etat: { nom: 'vote', tirage: null, exAequo: 'j1' } }],
+    ['vengeance sans Vengeur', { ...AVEC_ROLES, etat: { nom: 'vengeance' } }],
+  ])('met de côté une partie illisible (%s)', (_cas, donnee) => {
+    const { depot } = creer()
+    stocker(donnee)
+
+    expect(depot.lire()).toBeNull()
+  })
+})

@@ -18,6 +18,7 @@ export {
 } from './domain/repartition'
 export {
   creerPreparation,
+  type ReglagesDePreparation,
   estModifiee,
   raisonAjoutImpossible,
   raisonLancementImpossible,
@@ -36,6 +37,12 @@ export {
   type PartieEnJeu,
 } from './domain/partie'
 export { ordreDeParole, roleDe, type Camp } from './domain/regles'
+export {
+  ROLES_SPECIAUX,
+  roleSpecialDe,
+  roleSpecialRevele,
+  type RoleSpecial,
+} from './domain/roleSpecial'
 export {
   NB_MAX_CARACTERES_DEVINETTE,
   validerDevinette,

@@ -28,6 +28,14 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | UX-008 | Vote : « Égalité » visible sans défiler (`docs/specs/stories/UX-008-vote-egalite-visible.story.md`) | P2 | S | Done (2026-12-03) | v1 | - |
 | UX-009 | Égalité : consigne claire, écran en haut (`docs/specs/stories/UX-009-egalite-consigne.story.md`) | P2 | XS | Done (2026-12-03) | v1 | - |
 | UX-010 | Écran de fin : les deux mots affichés une seule fois (`docs/specs/stories/UX-010-fin-mots-une-fois.story.md`) | P2 | XS | Done (2026-12-03) | v1 | - |
+| F-007-1 | Rôles spéciaux : option au lancement, attribution secrète à la carte, Fantôme (`docs/specs/stories/F-007-1-option-attribution-fantome.story.md`) | P2 | M | Done (2026-12-04) | post-v1 | utilisateur |
+| F-007-2 | Rôles spéciaux : le Justicier tranche les égalités (`docs/specs/stories/F-007-2-justicier.story.md`) | P2 | S | Done (2026-12-04) | post-v1 | utilisateur |
+| F-007-3 | Rôles spéciaux : le Vengeur élimine un joueur à son élimination (`docs/specs/stories/F-007-3-vengeur.story.md`) | P2 | M | Done (2026-12-04) | post-v1 | utilisateur |
+
+F-007 : spec `docs/specs/details/METIER/F-007-roles-speciaux.spec.md` (demande utilisateur du
+2026-12-04) ; les 16 questions tranchées par l'utilisateur (recommandations retenues), stockage et
+contrat `ResultatDePartie` arbitrés dans l'ADR 002. Les trois tranches livrées ensemble le
+2026-12-04 (`docs/done.md`).
 
 UX-001 à UX-010 : constats de l'audit `docs/audits/2026-12-03-ux-ui.md` (5 🟠 en P1, 5 🟡 en P2), tous livrés le 2026-12-03 - détail dans `docs/done.md`.
 
@@ -59,7 +67,7 @@ la stack absentes de `.claude/settings.json`.
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
 | SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` - livré, détail dans `docs/done.md` | P1 | S | Done (2026-12-03) | v1 | - |
-| NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | In progress - pipeline `.github/workflows/ci.yml` écrit, en attente du dépôt GitHub et des secrets Netlify | v1 | utilisateur |
+| NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | Done (2026-12-04) - dépôt `michoudu13820/undercover`, CI verte et déploiement de production depuis `main` | v1 | utilisateur |
 
 Tout item livré est retiré d'ici et consigné dans `docs/done.md` — jamais laissé barré en
 attente d'un futur passage.

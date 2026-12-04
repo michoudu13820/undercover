@@ -133,3 +133,30 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   (`src/mots/infrastructure/banque-en.json`), tirée quand la langue active est l'anglais.
 - Tests : `src/mots/infrastructure/banqueIntegree.test.ts`, e2e partie en anglais.
 - Limite : banque EN non relue par un anglophone.
+
+## NF-007 - CI GitHub Actions et déploiement Netlify (livré le 2026-12-04)
+
+- Story : `docs/specs/stories/NF-007-ci-github-actions.story.md` ; pipeline `.github/workflows/ci.yml`.
+- Dépôt public https://github.com/michoudu13820/undercover ; secrets `NETLIFY_AUTH_TOKEN` et
+  `NETLIFY_SITE_ID`. Un push sur `main` lance les contrôles puis déploie en production et lance le
+  smoke ; une PR du dépôt déploie un preview `pr-<n>`.
+- Correctif en route : conventions lancées par `bash` (le `sh` d'Ubuntu est dash).
+- Fichiers de la ferme agentique retirés du dépôt et de son historique (`.gitignore`).
+- Limite : un push sur `main` part en production sans approbation manuelle (environnement GitHub
+  `production` sans relecteur requis).
+## F-007 - Rôles spéciaux : Fantôme, Vengeur, Justicier (livré le 2026-12-04)
+
+- Spec : `docs/specs/details/METIER/F-007-roles-speciaux.spec.md` ; stories F-007-1, F-007-2,
+  F-007-3 ; règles et forme des données : `docs/adr/002-roles-speciaux.md` (16 questions tranchées
+  par l'utilisateur, recommandations retenues).
+- Préparation : interrupteur « Ajouter des rôles spéciaux », trois cases cochées par défaut une fois
+  activé. Rôles posés au hasard sur les cartes (`src/partie/domain/roleSpecial.ts`), découverts avec
+  le mot ; Justicier qui tranche les égalités (état `vote.exAequo`), Vengeur qui peut éliminer à son
+  élimination (nouvel état et écran `Vengeance`), Fantôme rappelé au vote ; rôle spécial révélé à
+  l'élimination et à la fin, gardé dans l'historique ; « Rejouer » reprend les rôles retenus ;
+  écran « Règles du jeu » complété (FR, EN).
+- Tests : `src/partie/domain/roleSpecial.test.ts`, `partieRolesSpeciaux.test.ts`,
+  `preparationRolesSpeciaux.test.ts`, `src/ui/RolesSpeciaux.test.tsx`, e2e
+  `e2e/roles-speciaux.spec.ts` (Chromium, WebKit).
+- Limites : le vote du Fantôme reste une règle orale (l'app ne compte pas les voix) ; e2e écrit
+  après le code (jamais vu rouge) ; aucun essai sur un vrai téléphone.

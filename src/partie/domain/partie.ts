@@ -3,6 +3,7 @@ import type { Carte, MotsDeLaPartie } from './attribution'
 import type { Joueur } from './joueur'
 import { estJuste, validerDevinette } from './devinette'
 import { roleDe, tirerParmi, tirerPremier, vainqueur, type Camp } from './regles'
+import { roleSpecialDe, type RoleSpecial } from './roleSpecial'
 
 /**
  * États persistés d'une partie lancée (F-001, « Workflow ») ; `Preparation` vit dans l'interface,
@@ -17,15 +18,20 @@ import { roleDe, tirerParmi, tirerPremier, vainqueur, type Camp } from './regles
 export type EtatPartie =
   | { nom: 'distribution'; joueur: number; carte: number | null; retournee: boolean }
   | { nom: 'discussion'; premier: number }
-  | { nom: 'vote'; tirage: string | null }
+  /** `exAequo` : égalité que le Justicier en vie tranche (F-007 Req-6), choix en attente. */
+  | { nom: 'vote'; tirage: string | null; exAequo?: readonly string[] }
   | { nom: 'elimination'; joueurId: string }
   | { nom: 'devinette'; joueurId: string }
+  /** Le Vengeur éliminé peut éliminer un joueur en vie (F-007 Req-7). */
+  | { nom: 'vengeance'; vengeurId: string }
   | { nom: 'terminee'; vainqueur: Camp }
   | { nom: 'terminee'; vainqueur: 'mrWhite'; gagnantId: string }
 
 export interface Elimination {
   tour: number
   joueurId: string
+  /** Éliminé par le Vengeur (F-007 Req-7) ; absent : par le vote. */
+  parVengeur?: true
 }
 
 export interface Partie {
@@ -39,6 +45,10 @@ export interface Partie {
   etat: EtatPartie
   tour: number
   eliminations: readonly Elimination[]
+  /** Rôles spéciaux retenus au lancement (F-007 Req-1) ; absent ou vide : option désactivée. */
+  rolesSpeciaux?: readonly RoleSpecial[]
+  /** Le Justicier a tranché une égalité : révélé à tous jusqu'à la fin (F-007 Req-4). */
+  justicierRevele?: boolean
 }
 
 /** Partie à l'état `terminee` : celle dont on publie le résultat. */
@@ -64,6 +74,8 @@ export type ActionPartie =
   | { type: 'continuer' }
   /** Réponse du Mr. White éliminé (Req-7). */
   | { type: 'deviner'; reponse: string }
+  /** « Ne pas se venger » confirmé (F-007 Req-7). */
+  | { type: 'renoncerVengeance' }
 
 export type RaisonRefus =
   | 'etatIncompatible'
@@ -79,6 +91,7 @@ export function nouvellePartie(
   joueurs: readonly Joueur[],
   cartes: readonly Carte[],
   paire: MotsDeLaPartie,
+  rolesSpeciaux: readonly RoleSpecial[] = [],
 ): Partie {
   return {
     id,
@@ -88,6 +101,8 @@ export function nouvellePartie(
     etat: { nom: 'distribution', joueur: 0, carte: null, retournee: false },
     tour: 1,
     eliminations: [],
+    // Sans rôle spécial, la partie garde sa forme d'avant F-007.
+    ...(rolesSpeciaux.length > 0 ? { rolesSpeciaux } : {}),
   }
 }
 
@@ -129,7 +144,16 @@ export function transition(
       if (roleDe(partie, etat.joueurId) === 'mrWhite') {
         return vers(partie, { nom: 'devinette', joueurId: etat.joueurId })
       }
+      // Le Vengeur n'est jamais Mr. White (F-007 Req-2) : la vengeance précède la victoire (Req-8).
+      if (roleSpecialDe(partie, etat.joueurId) === 'vengeur') {
+        return vers(partie, { nom: 'vengeance', vengeurId: etat.joueurId })
+      }
       return testerVictoire(partie, aleatoire)
+    case 'vengeance':
+      if (action.type === 'renoncerVengeance') return testerVictoire(partie, aleatoire)
+      if (action.type !== 'eliminer') return refus('etatIncompatible')
+      if (!enVie(partie, action.joueurId)) return refus('joueurIndisponible')
+      return eliminerJoueur(partie, action.joueurId, true)
     case 'devinette': {
       if (action.type !== 'deviner') return refus('etatIncompatible')
       const devinette = validerDevinette(action.reponse)
@@ -207,36 +231,62 @@ function transitionVote(
   action: ActionPartie,
   aleatoire: Aleatoire,
 ): ResultatTransition {
+  const enAttente = etat.tirage !== null || etat.exAequo !== undefined
   switch (action.type) {
     case 'tirerEgalite': {
-      if (etat.tirage !== null) return refus('etatIncompatible')
+      if (enAttente) return refus('etatIncompatible')
       const ids = action.joueurIds
       const valide =
         ids.length >= 2 && new Set(ids).size === ids.length && ids.every((id) => enVie(partie, id))
       if (!valide) return refus('egaliteInvalide')
+      // Justicier en vie : il choisit parmi les ex aequo, et se révèle (F-007 Req-6, Req-4).
+      if (justicierEnVie(partie)) {
+        return {
+          ok: true,
+          partie: {
+            ...partie,
+            justicierRevele: true,
+            etat: { nom: 'vote', tirage: null, exAequo: ids },
+          },
+        }
+      }
       return vers(partie, { nom: 'vote', tirage: tirerParmi(ids, aleatoire) })
     }
     case 'annulerTirage':
-      if (etat.tirage === null) return refus('etatIncompatible')
+      if (!enAttente) return refus('etatIncompatible')
       return vers(partie, { nom: 'vote', tirage: null })
     case 'eliminer': {
       const { joueurId } = action
       if (!enVie(partie, joueurId)) return refus('joueurIndisponible')
       if (etat.tirage !== null && etat.tirage !== joueurId) return refus('joueurIndisponible')
-      return {
-        ok: true,
-        partie: {
-          ...partie,
-          joueurs: partie.joueurs.map((joueur) =>
-            joueur.id === joueurId ? { ...joueur, elimine: true } : joueur,
-          ),
-          eliminations: [...partie.eliminations, { tour: partie.tour, joueurId }],
-          etat: { nom: 'elimination', joueurId },
-        },
-      }
+      if (etat.exAequo && !etat.exAequo.includes(joueurId)) return refus('joueurIndisponible')
+      return eliminerJoueur(partie, joueurId, false)
     }
     default:
       return refus('etatIncompatible')
+  }
+}
+
+const justicierEnVie = (partie: Partie) =>
+  partie.joueurs.some(
+    (joueur) => !joueur.elimine && roleSpecialDe(partie, joueur.id) === 'justicier',
+  )
+
+/** Élimination confirmée, par le vote ou par le Vengeur (F-007 Req-7) : annoncée à tous. */
+function eliminerJoueur(partie: Partie, joueurId: string, parVengeur: boolean): ResultatTransition {
+  const elimination: Elimination = parVengeur
+    ? { tour: partie.tour, joueurId, parVengeur: true }
+    : { tour: partie.tour, joueurId }
+  return {
+    ok: true,
+    partie: {
+      ...partie,
+      joueurs: partie.joueurs.map((joueur) =>
+        joueur.id === joueurId ? { ...joueur, elimine: true } : joueur,
+      ),
+      eliminations: [...partie.eliminations, elimination],
+      etat: { nom: 'elimination', joueurId },
+    },
   }
 }
 

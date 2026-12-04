@@ -52,6 +52,9 @@ la dernière partie lancée.
 - Le lancement n'est possible qu'avec 3 à 20 joueurs ; sinon le bouton est désactivé et la raison
   affichée.
 - Au lancement, la liste est mémorisée (remplace la précédente).
+- Le retour du système (geste ou bouton retour d'Android) vaut « Retour » sur la préparation ;
+  ailleurs hors partie, il ramène à l'accueil ; en partie et en fin de partie, il est sans effet
+  (l'abandon reste confirmé, Req-12) - audit UX du 2026-12-04, constat 9.
 
 **Cas limites**
 - Liste mémorisée absente ou illisible : liste vide, aucune erreur bloquante (voir Req-11).
@@ -72,6 +75,10 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
   Mr. White), et strictement plus de Civils que d'infiltrés ; un réglage invalide empêche le
   lancement avec la raison affichée.
 - Changer le nombre de joueurs remet la proposition par défaut correspondante.
+- À l'ouverture de la préparation, la répartition et les rôles spéciaux (F-007) de la dernière
+  partie lancée sont reproposés s'ils restent valides pour la liste préremplie ; sinon la
+  proposition par défaut (audit UX du 2026-12-04, constat 29). Mémorisés au lancement, avec la
+  liste ; absents ou illisibles : proposition par défaut, option rôles spéciaux désactivée.
 - Au lancement, l'app n'attribue aucun rôle : elle dispose une carte face cachée par joueur, les
   rôles de la répartition étant mélangés au hasard sur ces cartes (port `Aleatoire`). Le rôle d'un
   joueur est celui de la carte qu'il choisit (Req-4) - décision utilisateur du 2026-12-03.
@@ -291,7 +298,7 @@ Contexte `partie` (domaine pur) :
 - `ConfigurationRoles` : `{ undercover, mrWhite }` (Civils déduits).
 - `ResultatDePartie` (contrat publié vers `historique`) : voir Req-10.
 
-Stockage (`undercover:` + `schemaVersion: 1`) : `partieEnCours`, `joueursMemorises`,
+Stockage (`undercover:` + `schemaVersion: 1`) : `partieEnCours`, `joueursMemorises`, `reglagesMemorises`,
 `historique` (≤ 200), `pairesRecentes` (≤ 50 ids). Conventions (ids de paire, horodatages,
 journal) : `docs/ARCHITECTURE.md`, « Conventions transverses ».
 
@@ -568,6 +575,8 @@ Feature: Jouer une partie complète d'Undercover
 ### Unit / intégration
 - [x] Normalisation et validation des noms (Req-1) : `src/partie/domain/nomDeJoueur.test.ts::nom de joueur`, `src/partie/domain/preparation.test.ts::préparation d’une partie`, `src/ui/ecrans/Preparation.test.tsx::écran de préparation`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::dépôt de la liste de joueurs mémorisée (undercover:joueursMemorises)`
 - [x] Table de répartition par défaut et validation du réglage (Req-2) : `src/partie/domain/repartition.test.ts::répartition des rôles`, `src/partie/domain/preparation.test.ts::remet la proposition par défaut quand le nombre de joueurs change (ajout ou retrait)`
+- [x] Réglages de la dernière partie reproposés (Req-2) : `src/partie/domain/preparationRolesSpeciaux.test.ts::réglages de la dernière partie lancée (audit 2026-12-04, constat 29)`, `src/ui/AuditUxUi.test.tsx::constat 29 : réglages de la dernière partie reproposés`
+- [x] Retour du système (Req-1) : `src/ui/AuditUxUi.test.tsx::constat 9 : bouton retour du système`, `e2e/ergonomie.spec.ts::retour du navigateur : ramène à l’accueil hors partie, sans effet en partie`
 - [x] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3) : `src/partie/domain/attribution.test.ts::cartes, joueurs et mots de la partie`, `src/partie/application/creerPartie.test.ts::créer une partie (lancement)`
 - [x] Tirage sans répétition récente (Req-3) : `src/mots/domain/banqueDeMots.test.ts::choisirPaire`, `src/mots/application/tirerPaire.test.ts::tirerPaire`, `src/mots/infrastructure/depotPairesRecentes.test.ts::dépôt des paires jouées récemment (undercover:pairesRecentes)`
 - [x] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12) : `src/partie/domain/partie.test.ts::machine à états de la partie`, `src/partie/domain/partieVote.test.ts::tour de parole, vote, élimination et victoire`, `src/partie/application/actionsPartie.test.ts::actions sur la partie en cours`
@@ -596,6 +605,9 @@ Coverage attendue : 90 % des lignes sur `src/partie/domain/` ; 80 % des lignes m
 
 ## Notes
 
+- Rôles spéciaux (F-007, ADR 002) : quand l'option est active, Req-6 (égalité : le Justicier en vie
+  choisit à la place du tirage) et Req-8 (test de victoire après la vengeance du Vengeur) sont
+  amendées par `details/METIER/F-007-roles-speciaux.spec.md`. Sans l'option, F-001 s'applique seule.
 - Pièges : `Date.now`/`Math.random` interdits dans le domaine (script
   `validate_couches_convention.sh`) ; le mot ne doit pas survivre dans un état « masqué » sérialisé
   côté UI ; la comparaison sans accents utilise la normalisation Unicode (NFD + retrait des

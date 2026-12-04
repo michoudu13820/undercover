@@ -43,6 +43,8 @@ describe('écran classement', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Classement' }))
 
-    expect(screen.getByText('Aucune partie jouée pour l’instant.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Le classement apparaîtra après la première partie enregistrée.'),
+    ).toBeInTheDocument()
   })
 })

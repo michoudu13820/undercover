@@ -11,7 +11,13 @@
 | Partie | Une session de jeu complète, de la distribution des mots à la victoire d'un camp | match, round |
 | Joueur | Personne participant à la partie, identifiée par un nom unique dans la partie | utilisateur, compte |
 | Liste de joueurs | Joueurs inscrits avant le lancement ; mémorisée localement pour la partie suivante | lobby |
-| Rôle | Camp secret d'un joueur : Civil, Undercover ou Mr. White | équipe |
+| Rôle | Camp secret d'un joueur : Civil, Undercover ou Mr. White | équipe, statut |
+| Rôle spécial | Pouvoir optionnel qui s'ajoute au rôle d'un joueur sans le remplacer : Fantôme, Vengeur ou Justicier ; porté par la carte, découvert avec le mot, secret jusqu'à sa révélation (F-007) | pouvoir, statut, 4e rôle |
+| Fantôme | Rôle spécial : une fois éliminé, continue de voter (F-007) | revenant |
+| Vengeur | Rôle spécial : une fois éliminé, et si ce n'est pas Mr. White, peut éliminer un joueur (F-007 ; jamais posé sur une carte Mr. White, ADR 002) | chasseur |
+| Justicier | Rôle spécial : en cas d'égalité, choisit l'éliminé parmi les ex aequo au lieu du tirage au sort (F-007) | juge, arbitre |
+| Vengeance | Élimination faite par le Vengeur juste après la sienne, avant le test de victoire (F-007) | |
+| Révélation | Moment où un rôle spécial devient connu de tous : le Justicier qui tranche, l'élimination de son porteur, l'écran de fin (F-007) | |
 | Civil | Rôle majoritaire ; reçoit le mot des civils | citoyen |
 | Undercover | Rôle minoritaire ; reçoit un mot proche de celui des civils, sans savoir qu'il est Undercover | imposteur, espion |
 | Mr. White | Rôle sans mot ; doit bluffer, et peut deviner le mot des civils s'il est éliminé | blanc |
@@ -49,6 +55,10 @@ Détail : `docs/adr/001-regles-du-jeu.md` et spec `F-001`.
 - **RG-7** : Civils gagnants quand aucun infiltré n'est en vie ; Infiltrés gagnants quand il ne reste qu'1 Civil.
 - **RG-8** : points - Civils gagnants 2 chacun (éliminés compris) ; Infiltrés gagnants : Undercover 10 et Mr. White 6, survivants seulement ; perdants 0.
 - **RG-9** : aucune donnée ne quitte l'appareil (pas de back-end).
+- **RG-10** (F-007, demande du 2026-12-04) : rôles spéciaux en option au lancement ; chacun s'ajoute
+  au rôle d'un joueur, est attribué avec la carte qu'il tire et reste secret jusqu'à ce qu'il doive
+  se révéler. Fantôme : vote après son élimination ; Vengeur (sauf Mr. White) : élimine un joueur
+  après son élimination ; Justicier : tranche les égalités. Détail des règles : ADR 002.
 
 ## Arbitrages ouverts
 
@@ -68,6 +78,11 @@ Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans
 | Système de points cumulés entre parties ? | 2026-12-02 | Oui, barème classique, classement dérivé de l'historique |
 | Taille maximale de l'historique, effacement ? | 2026-12-02 | 200 parties (confirmé) |
 | Points des Infiltrés gagnant ensemble ? | 2026-12-02 | Seuls les infiltrés en vie marquent (10 / 6) |
+| Rôles spéciaux : choix à la préparation, nombre d'exemplaires, cumul, minimum de joueurs ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : interrupteur + cases, 1 exemplaire par rôle, pas de cumul, pas de minimum en plus de RG-1 |
+| Rôles spéciaux : camps éligibles ; « si ce n'est pas Mr. White » vise le Vengeur ou sa cible ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : tout camp, Vengeur jamais sur Mr. White |
+| Vengeur : cible, caractère facultatif, test de victoire avant ou après ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : tout joueur en vie (Mr. White ciblé devine), facultative, vengeance puis un seul test de victoire |
+| Justicier éliminé, concerné par l'égalité, révélé ensuite ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : éliminé → tirage ; concerné → tranche quand même ; reste révélé |
+| Révélation à l'élimination, Fantôme (vote, parole), points, historique, noms EN ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : révélé avec le camp ; vote à voix haute sans parler ; barème inchangé ; rôle et « éliminé par le Vengeur » gardés ; Ghost, Avenger, Judge |
 
 ## Hors périmètre (assumé)
 

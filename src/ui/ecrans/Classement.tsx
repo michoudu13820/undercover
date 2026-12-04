@@ -18,7 +18,7 @@ export function Classement({ historique, surRetour }: Props) {
     <main className="ecran ecran--classement">
       <h1 className="ecran__titre">{t('classement.titre')}</h1>
       {lignes.length === 0 ? (
-        <p className="ecran__vide">{t('historique.vide')}</p>
+        <p className="ecran__vide">{t('classement.vide')}</p>
       ) : (
         <ol className="classement__lignes" aria-label={t('classement.liste')}>
           {lignes.map(({ rang, nom, points, parties, victoires }) => (

@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-007",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-007.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/preparationRolesSpeciaux.test.ts",
+          "nom": "rôles spéciaux à la préparation"
+        },
+        {
+          "fichier": "src/ui/RolesSpeciaux.test.tsx",
+          "nom": "rôles spéciaux à la préparation"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-2",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/roleSpecial.test.ts",
+          "nom": "placement des rôles spéciaux"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-3",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/RolesSpeciaux.test.tsx",
+          "nom": "découverte du rôle spécial"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-4",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/roleSpecial.test.ts",
+          "nom": "rôle spécial d’un joueur et révélation"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-5",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/RolesSpeciaux.test.tsx",
+          "nom": "élimination, Fantôme et Vengeur"
+        },
+        {
+          "fichier": "e2e/roles-speciaux.spec.ts",
+          "nom": "partie avec rôles spéciaux"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-6",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/partieRolesSpeciaux.test.ts",
+          "nom": "Justicier"
+        },
+        {
+          "fichier": "src/ui/RolesSpeciaux.test.tsx",
+          "nom": "Justicier"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-7",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/partieRolesSpeciaux.test.ts",
+          "nom": "Vengeur"
+        },
+        {
+          "fichier": "src/ui/RolesSpeciaux.test.tsx",
+          "nom": "élimination, Fantôme et Vengeur"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-8",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/partieRolesSpeciaux.test.ts",
+          "nom": "Vengeur"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-9",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/resultat.test.ts",
+          "nom": "rôles spéciaux dans le résultat"
+        },
+        {
+          "fichier": "src/historique/domain/resultatDePartie.test.ts",
+          "nom": "rôles spéciaux dans le résultat stocké (F-007)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-10",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/infrastructure/depotPartieEnCours.test.ts",
+          "nom": "partie en cours avec rôles spéciaux (F-007)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-007.Req-11",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/ecrans/Regles.test.tsx",
+          "nom": "règles du jeu"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

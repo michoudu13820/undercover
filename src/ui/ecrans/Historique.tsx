@@ -34,9 +34,12 @@ export function Historique({ historique, surRetour }: Props) {
     remonterEnHaut()
   }
 
+  const formatDate = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' })
   if (ouverte) {
     return (
       <main className="ecran ecran--fin">
+        {/* Le détail rappelle quand la partie a été jouée (constat 19). */}
+        <p className="historique__date">{formatDate.format(new Date(ouverte.date))}</p>
         <DetailResultat resultat={ouverte} />
         <div className="ecran__actions ecran__actions--fixes">
           <Bouton variante="primaire" onClick={() => ouvrir(null)}>
@@ -58,7 +61,6 @@ export function Historique({ historique, surRetour }: Props) {
     }
   }
 
-  const formatDate = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' })
   return (
     <main className="ecran ecran--historique">
       <h1 className="ecran__titre">{t('historique.titre')}</h1>
@@ -101,7 +103,9 @@ export function Historique({ historique, surRetour }: Props) {
           {t('historique.retour')}
         </Bouton>
         {parties.length > 0 && (
-          <Bouton onClick={() => setConfirmer(true)}>{t('historique.effacer')}</Bouton>
+          <Bouton variante="danger" onClick={() => setConfirmer(true)}>
+            {t('historique.effacer')}
+          </Bouton>
         )}
       </div>
       {confirmer && (

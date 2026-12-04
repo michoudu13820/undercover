@@ -6,7 +6,18 @@ interface Props {
 }
 
 /** Sections des règles, dans l'ordre de lecture (clés `regles.<section>.titre` / `.texte`). */
-const SECTIONS = ['roles', 'parole', 'vote', 'mrWhite', 'points'] as const
+const SECTIONS = [
+  'roles',
+  'parole',
+  'vote',
+  'mrWhite',
+  // F-007 Req-11 : toujours affichées, que l'option soit utilisée ou non.
+  'rolesSpeciaux',
+  'fantome',
+  'vengeur',
+  'justicier',
+  'points',
+] as const
 
 /** Règles du jeu (UX-006), courtes, pour un groupe qui découvre Undercover. */
 export function Regles({ surRetour }: Props) {

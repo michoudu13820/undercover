@@ -156,9 +156,9 @@ describe('préparation d’une partie', () => {
 
   // req: F-001.Req-1
   it('refuse le lancement au-delà de 20 joueurs', () => {
-    expect(raisonLancementImpossible({ joueurs: noms(21), configuration: null })).toBe(
-      'joueursMaximum',
-    )
+    expect(
+      raisonLancementImpossible({ joueurs: noms(21), configuration: null, rolesSpeciaux: null }),
+    ).toBe('joueursMaximum')
   })
 
   // req: F-001.Req-2

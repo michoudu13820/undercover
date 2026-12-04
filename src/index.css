@@ -2,6 +2,13 @@
 @import './styles/tokens.css';
 @import './styles/app.css';
 
+/* Padding et bordure comptés dans la largeur : un bloc à 100 % ne déborde pas (audit 2026-12-04). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);

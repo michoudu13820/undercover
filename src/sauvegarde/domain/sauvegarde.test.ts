@@ -30,6 +30,25 @@ describe('sauvegarde', () => {
     expect(lireSauvegarde(JSON.stringify(sauvegarde))).toEqual({ ok: true, sauvegarde })
   })
 
+  // req: F-007.Req-9
+  it('relit une sauvegarde avec rôles spéciaux, refuse un rôle spécial inconnu', () => {
+    const resultat = unResultat()
+    const avecRole = {
+      ...resultat,
+      joueurs: resultat.joueurs.map((j, i) =>
+        i === 0 ? { ...j, roleSpecial: 'fantome' as const } : j,
+      ),
+    }
+    const valide = creerSauvegarde({ historique: [avecRole], pairesPerso: [] }, DATE)
+    const inconnu = {
+      ...valide,
+      historique: [{ ...avecRole, joueurs: [{ ...avecRole.joueurs[0], roleSpecial: 'sorcier' }] }],
+    }
+
+    expect(lireSauvegarde(JSON.stringify(valide)).ok).toBe(true)
+    expect(lireSauvegarde(JSON.stringify(inconnu))).toEqual({ ok: false })
+  })
+
   // req: NF-005.Req-2
   it.each([
     ['JSON invalide', '{pas du json'],

@@ -63,6 +63,8 @@ describe('historique des parties', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Victoire des Infiltrés' }),
     ).toBeInTheDocument()
+    // Audit 2026-12-04, constat 19 : le détail rappelle la date de la partie.
+    expect(screen.getByText(/3 déc\. 2026/)).toBeInTheDocument()
     expect(screen.getByText('Mot des Civils : zèbre')).toBeInTheDocument()
     expect(screen.getByText('Mot des Undercover : girafe')).toBeInTheDocument()
     const cartes = within(screen.getByRole('list', { name: 'Joueurs et rôles' })).getAllByRole(
@@ -85,7 +87,11 @@ describe('historique des parties', () => {
 
     await ouvrirHistorique()
 
-    expect(screen.getByText('Aucune partie jouée pour l’instant.')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Aucune partie jouée pour l’instant. Lance une partie depuis l’accueil : elle apparaîtra ici.',
+      ),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Effacer l’historique' })).not.toBeInTheDocument()
   })
 })
@@ -106,7 +112,11 @@ describe('effacement de l’historique', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Oui' }))
 
     expect(dependancesPartie.historique.lire()).toEqual([])
-    expect(screen.getByText('Aucune partie jouée pour l’instant.')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Aucune partie jouée pour l’instant. Lance une partie depuis l’accueil : elle apparaîtra ici.',
+      ),
+    ).toBeInTheDocument()
   })
 
   // req: F-003.Req-3

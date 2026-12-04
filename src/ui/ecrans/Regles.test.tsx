@@ -16,8 +16,14 @@ describe('règles du jeu', () => {
       'Le tour de parole',
       'Le vote',
       'Mr. White',
+      'Rôles spéciaux (en option)',
+      'Le Fantôme',
+      'Le Vengeur',
+      'Le Justicier',
       'Les points',
     ])
+    // req: F-007.Req-11
+    expect(screen.getByText(/sauf si le Justicier est en jeu/)).toBeInTheDocument()
     expect(screen.getByText(/10 points à chaque Undercover encore en vie/)).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))

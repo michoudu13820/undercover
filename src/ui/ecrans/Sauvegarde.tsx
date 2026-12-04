@@ -44,7 +44,9 @@ export function Sauvegarde({ historique, pairesPerso, horloge, telecharger, surR
       <h1 className="ecran__titre">{t('sauvegarde.titre')}</h1>
       <p className="ecran__texte">{t('sauvegarde.explication')}</p>
       <div className="sauvegarde__actions">
-        <Bouton onClick={exporter}>{t('sauvegarde.exporter')}</Bouton>
+        <Bouton variante="primaire" onClick={exporter}>
+          {t('sauvegarde.exporter')}
+        </Bouton>
         <label className="bouton bouton--secondaire sauvegarde__import">
           {t('sauvegarde.importer')}
           <input
@@ -73,9 +75,7 @@ export function Sauvegarde({ historique, pairesPerso, horloge, telecharger, surR
         </p>
       )}
       <div className="ecran__actions ecran__actions--fixes">
-        <Bouton variante="primaire" onClick={surRetour}>
-          {t('sauvegarde.retour')}
-        </Bouton>
+        <Bouton onClick={surRetour}>{t('sauvegarde.retour')}</Bouton>
       </div>
     </main>
   )

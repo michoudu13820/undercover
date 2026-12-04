@@ -7,6 +7,7 @@ import {
   type ConfigurationRoles,
   type ErreurRepartition,
 } from './repartition'
+import { ROLES_SPECIAUX, type RoleSpecial } from './roleSpecial'
 
 /**
  * État `Preparation` (F-001 Req-1, Req-2) : liste ordonnée (ordre de parole) et répartition.
@@ -15,6 +16,8 @@ import {
 export interface EtatPreparation {
   joueurs: readonly string[]
   configuration: ConfigurationRoles | null
+  /** Rôles spéciaux cochés (F-007 Req-1) ; null : option désactivée (défaut). */
+  rolesSpeciaux: readonly RoleSpecial[] | null
 }
 
 export type ActionPreparation =
@@ -24,24 +27,59 @@ export type ActionPreparation =
   | { type: 'descendre'; index: number }
   | { type: 'reglerUndercover'; valeur: number }
   | { type: 'reglerMrWhite'; valeur: number }
+  | { type: 'activerRolesSpeciaux'; actif: boolean }
+  | { type: 'basculerRoleSpecial'; role: RoleSpecial }
 
-export type RaisonLancementImpossible = 'joueursMinimum' | 'joueursMaximum' | ErreurRepartition
+export type RaisonLancementImpossible =
+  | 'joueursMinimum'
+  | 'joueursMaximum'
+  | 'rolesSpeciauxAucun'
+  | ErreurRepartition
 
 /** Changer le nombre de joueurs remet la proposition par défaut (F-001 Req-2). Liste ≤ 20. */
-function avecJoueurs(joueurs: readonly string[]): EtatPreparation {
+/** Le choix des rôles spéciaux, lui, est gardé (F-007 Req-1). */
+function avecJoueurs(
+  joueurs: readonly string[],
+  rolesSpeciaux: readonly RoleSpecial[] | null = null,
+): EtatPreparation {
   const configuration = joueurs.length >= MIN_JOUEURS ? repartitionParDefaut(joueurs.length) : null
-  return { joueurs, configuration }
+  return { joueurs, configuration, rolesSpeciaux }
 }
 
-/** Liste mémorisée → préparation ; un nom non conforme (stockage modifié à la main) est écarté. */
-export function creerPreparation(nomsMemorises: readonly string[]): EtatPreparation {
+/** Réglages de la dernière partie lancée (audit UX du 2026-12-04, constat 29). */
+export interface ReglagesDePreparation {
+  configuration: ConfigurationRoles
+  /** null : option désactivée. */
+  rolesSpeciaux: readonly RoleSpecial[] | null
+}
+
+/**
+ * Liste mémorisée → préparation ; un nom non conforme (stockage modifié à la main) est écarté. Les
+ * réglages de la dernière partie sont reproposés s'ils restent valides pour la liste, sinon la
+ * proposition par défaut (F-001 Req-2) ; une liste de rôles vide vaut option désactivée.
+ */
+export function creerPreparation(
+  nomsMemorises: readonly string[],
+  reglages: ReglagesDePreparation | null = null,
+): EtatPreparation {
   const joueurs: string[] = []
   for (const brut of nomsMemorises) {
     if (joueurs.length === MAX_JOUEURS) break
     const resultat = validerNom(brut, joueurs)
     if (resultat.ok) joueurs.push(resultat.nom)
   }
-  return avecJoueurs(joueurs)
+  const roles = reglages?.rolesSpeciaux
+  const rolesSpeciaux = roles?.length ? ROLES_SPECIAUX.filter((r) => roles.includes(r)) : null
+  const etat = avecJoueurs(joueurs, rolesSpeciaux)
+  if (
+    !etat.configuration ||
+    !reglages ||
+    validerConfiguration(joueurs.length, reglages.configuration)
+  ) {
+    return etat
+  }
+  const { undercover, mrWhite } = reglages.configuration
+  return { ...etat, configuration: { undercover, mrWhite } }
 }
 
 function echanger(joueurs: readonly string[], a: number, b: number): string[] {
@@ -68,11 +106,14 @@ export function reduirePreparation(
     case 'ajouter': {
       if (raisonAjoutImpossible(etat)) return etat
       const resultat = validerNom(action.nom, joueurs)
-      return resultat.ok ? avecJoueurs([...joueurs, resultat.nom]) : etat
+      return resultat.ok ? avecJoueurs([...joueurs, resultat.nom], etat.rolesSpeciaux) : etat
     }
     case 'retirer':
       if (!(action.index in joueurs)) return etat
-      return avecJoueurs(joueurs.filter((_, i) => i !== action.index))
+      return avecJoueurs(
+        joueurs.filter((_, i) => i !== action.index),
+        etat.rolesSpeciaux,
+      )
     case 'monter':
       if (action.index < 1 || action.index >= joueurs.length) return etat
       return { ...etat, joueurs: echanger(joueurs, action.index, action.index - 1) }
@@ -83,10 +124,27 @@ export function reduirePreparation(
       return regler(etat, 'undercover', action.valeur)
     case 'reglerMrWhite':
       return regler(etat, 'mrWhite', action.valeur)
+    case 'activerRolesSpeciaux':
+      return { ...etat, rolesSpeciaux: action.actif ? ROLES_SPECIAUX : null }
+    case 'basculerRoleSpecial': {
+      const choisis = etat.rolesSpeciaux
+      if (!choisis) return etat
+      const coche = choisis.includes(action.role)
+      // Ordre des rôles conservé, quel que soit l'ordre des clics.
+      return {
+        ...etat,
+        rolesSpeciaux: ROLES_SPECIAUX.filter((r) =>
+          r === action.role ? !coche : choisis.includes(r),
+        ),
+      }
+    }
   }
 }
 
-/** Vrai si la préparation diffère de son état à l'ouverture (liste, ordre ou répartition). */
+/**
+ * Vrai si la préparation diffère de son état à l'ouverture (liste, ordre, répartition, rôles
+ * spéciaux).
+ */
 export function estModifiee(initiale: EtatPreparation, courante: EtatPreparation): boolean {
   const memeJoueurs =
     initiale.joueurs.length === courante.joueurs.length &&
@@ -95,7 +153,10 @@ export function estModifiee(initiale: EtatPreparation, courante: EtatPreparation
   const b = courante.configuration
   const memeConfiguration =
     a === b || (a !== null && b !== null && a.undercover === b.undercover && a.mrWhite === b.mrWhite)
-  return !(memeJoueurs && memeConfiguration)
+  const x = initiale.rolesSpeciaux
+  const y = courante.rolesSpeciaux
+  const memesRoles = x === y || (x !== null && y !== null && x.join() === y.join())
+  return !(memeJoueurs && memeConfiguration && memesRoles)
 }
 
 export function raisonAjoutImpossible(etat: EtatPreparation): 'joueursMaximum' | null {
@@ -106,5 +167,6 @@ export function raisonAjoutImpossible(etat: EtatPreparation): 'joueursMaximum' |
 export function raisonLancementImpossible(etat: EtatPreparation): RaisonLancementImpossible | null {
   if (etat.joueurs.length < MIN_JOUEURS) return 'joueursMinimum'
   if (etat.joueurs.length > MAX_JOUEURS || !etat.configuration) return 'joueursMaximum'
+  if (etat.rolesSpeciaux?.length === 0) return 'rolesSpeciauxAucun'
   return validerConfiguration(etat.joueurs.length, etat.configuration)
 }

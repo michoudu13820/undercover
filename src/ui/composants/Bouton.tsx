@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
 
 interface Props extends ComponentProps<'button'> {
-  variante?: 'primaire' | 'secondaire'
+  /** danger : action destructrice, toujours confirmée (audit UX du 2026-12-04, constat 21). */
+  variante?: 'primaire' | 'secondaire' | 'danger'
 }
 
 /** Bouton pill du design system (styles : src/styles/app.css, classe .bouton). */
