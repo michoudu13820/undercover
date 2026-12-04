@@ -39,7 +39,8 @@ jobs:
       - name: Conventions du projet
         run: |
           for convention in couches i18n_parity tracabilite e2e coverage; do
-            sh "scripts/validate_${convention}_convention.sh"
+            # bash : validate_i18n_parity utilise des substitutions <( ), absentes du sh (dash) d'Ubuntu
+            bash "scripts/validate_${convention}_convention.sh"
           done
       - run: npm audit --audit-level=high
       - run: npm run build
