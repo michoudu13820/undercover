@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 const recacher = (page: Page) =>
@@ -119,4 +120,27 @@ test('sauvegarde exportée puis importée sur un appareil vide : la paire perso 
   await expect(page.getByRole('list', { name: 'Mes paires de mots' })).toContainText(
     'pizza / quiche',
   )
+})
+
+// req: NF-004.Req-1
+test('en anglais, la partie distribue des mots de la banque EN', async ({ page }) => {
+  const banqueEn: [string, string][] = JSON.parse(
+    readFileSync(new URL('../src/mots/infrastructure/banque-en.json', import.meta.url), 'utf8'),
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Anglais' }).click()
+  await page.getByRole('button', { name: 'New game' }).click()
+  for (const nom of ['Alice', 'Bruno', 'Chloé']) {
+    await page.getByRole('textbox', { name: 'Player name' }).fill(nom)
+    await page.getByRole('button', { name: 'Add' }).click()
+  }
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByRole('heading', { name: 'Word reveal' })).toBeVisible()
+  await page
+    .getByRole('list', { name: 'Cards' })
+    .getByRole('button', { name: 'Card 1', exact: true })
+    .click()
+
+  const mot = (await page.getByTestId('mot-revele').textContent()) ?? ''
+  expect(banqueEn.flat()).toContain(mot)
 })

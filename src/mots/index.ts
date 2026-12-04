@@ -19,3 +19,4 @@ export {
   MAX_PAIRES_RECENTES,
   type DepotPairesRecentes,
 } from './infrastructure/depotPairesRecentes'
+export type { LangueBanque } from './infrastructure/banqueIntegree'

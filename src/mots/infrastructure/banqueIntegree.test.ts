@@ -24,3 +24,28 @@ describe('banque intégrée FR', () => {
     expect(invalides).toEqual([])
   })
 })
+
+// req: NF-004.Req-1
+describe('banque intégrée EN', () => {
+  it('est chargée pour la langue « en », distincte de la banque FR', async () => {
+    const en = await chargerBanqueIntegree('en')
+    const fr = await chargerBanqueIntegree('fr')
+
+    expect(en.map((p) => p.id)).toContain('cat|tiger')
+    expect(fr.map((p) => p.id)).toContain('chat|tigre')
+    expect(en.map((p) => p.id)).not.toContain('chat|tigre')
+  })
+
+  it('contient plus de 200 paires, sans doublon, 2 mots distincts de 1 à 30 caractères', async () => {
+    const paires = await chargerBanqueIntegree('en')
+    const ids = paires.map((p) => p.id)
+    const invalides = paires.filter(({ mots: [a, b] }) => {
+      const longueurOk = (mot: string) => mot.length >= 1 && mot.length <= 30
+      return !longueurOk(a) || !longueurOk(b) || normaliserMot(a) === normaliserMot(b)
+    })
+
+    expect(paires.length).toBeGreaterThan(200)
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+    expect(invalides).toEqual([])
+  })
+})
