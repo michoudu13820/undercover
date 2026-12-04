@@ -14,7 +14,9 @@ export function BoutonAbandonner({ surAbandon }: Props) {
   const [confirmer, setConfirmer] = useState(false)
   return (
     <>
-      <Bouton onClick={() => setConfirmer(true)}>{t('partie.abandonner')}</Bouton>
+      <Bouton variante="danger" onClick={() => setConfirmer(true)}>
+        {t('partie.abandonner')}
+      </Bouton>
       {confirmer && (
         <Confirmation
           question={t('partie.abandonner.question')}

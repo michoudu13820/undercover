@@ -18,6 +18,7 @@ export {
 } from './domain/repartition'
 export {
   creerPreparation,
+  type ReglagesDePreparation,
   estModifiee,
   raisonAjoutImpossible,
   raisonLancementImpossible,

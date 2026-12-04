@@ -22,6 +22,7 @@ import {
   type DepotPartieEnCours,
   type Partie,
   type PartieEnJeu,
+  type ReglagesDePreparation,
   type ResultatFin,
   type RoleSpecial,
 } from '../partie'
@@ -43,6 +44,10 @@ import { Regles } from './ecrans/Regles'
 import { ecrirePreferences, lirePreferences, type Preferences } from './preferences'
 import { remonterEnHaut } from './defilement'
 import { Topbar } from './Topbar'
+
+/** theme-color : --color-accent clair (comme index.html), --color-surface sombre. */
+const COULEUR_BARRE_CLAIRE = '#0071e3'
+const COULEUR_BARRE_SOMBRE = '#1c1c1e'
 
 /** Ports de la partie, câblés dans main.tsx. */
 export interface DependancesPartie extends Omit<DependancesCreation, 'depot'> {
@@ -78,7 +83,12 @@ type Ecran =
   | { nom: 'classement' }
   | { nom: 'mesPaires' }
   | { nom: 'sauvegarde' }
-  | { nom: 'preparation'; nomsMemorises: readonly string[]; lancementRefuse?: LancementRefuse }
+  | {
+      nom: 'preparation'
+      nomsMemorises: readonly string[]
+      reglages: ReglagesDePreparation | null
+      lancementRefuse?: LancementRefuse
+    }
   | { nom: 'partie'; partie: PartieEnJeu }
   | { nom: 'fin'; resultat: ResultatDePartie; enregistrement: ResultatFin }
 
@@ -136,7 +146,12 @@ export function App({
       allerA(
         depart.nom === 'preparation'
           ? { ...depart, lancementRefuse }
-          : { nom: 'preparation', nomsMemorises: joueurs, lancementRefuse },
+          : {
+              nom: 'preparation',
+              nomsMemorises: joueurs,
+              reglages: { configuration, rolesSpeciaux },
+              lancementRefuse,
+            },
       )
     try {
       const resultat = await creerPartie(joueurs, configuration, dependancesPartie, rolesSpeciaux)
@@ -147,6 +162,10 @@ export function App({
       }
       if (resultat.ok) {
         depotJoueursMemorises.memoriser(joueurs)
+        depotJoueursMemorises.memoriserReglages({
+          ...configuration,
+          rolesSpeciaux: rolesSpeciaux.length ? [...rolesSpeciaux] : null,
+        })
         allerA(ecranDePartie(resultat.partie, dependancesPartie))
       } else {
         refuser('aucunePaire')
@@ -221,7 +240,79 @@ export function App({
 
   useEffect(() => {
     document.documentElement.dataset.theme = preferences.theme === 'sombre' ? 'dark' : 'light'
+    // Barre du navigateur dans la couleur du thème (constat 25) : bleu de marque, ou surface sombre.
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.name = 'theme-color'
+      document.head.append(meta)
+    }
+    meta.content = preferences.theme === 'sombre' ? COULEUR_BARRE_SOMBRE : COULEUR_BARRE_CLAIRE
   }, [preferences.theme])
+
+  // Constat 9 (audit UX du 2026-12-04) : une entrée d'historique tant qu'on n'est pas à l'accueil,
+  // pour que le retour du système (Android) ne ferme pas l'application.
+  const entreePoussee = useRef(false)
+  const retourIgnore = useRef(false)
+  const [demandeRetourPreparation, setDemandeRetourPreparation] = useState(0)
+  useEffect(() => {
+    if (ecran.nom !== 'accueil' && !entreePoussee.current) {
+      history.pushState({ undercover: true }, '')
+      entreePoussee.current = true
+    } else if (ecran.nom === 'accueil' && entreePoussee.current) {
+      // Accueil atteint par un bouton de l'app : l'entrée est consommée, sans effet.
+      entreePoussee.current = false
+      retourIgnore.current = true
+      history.back()
+    }
+  }, [ecran.nom])
+  useEffect(() => {
+    const surRetourSysteme = () => {
+      if (retourIgnore.current) {
+        retourIgnore.current = false
+        return
+      }
+      entreePoussee.current = false
+      const courant = ecranCourant.current
+      if (courant.nom === 'accueil') return
+      if (courant.nom === 'partie' || courant.nom === 'fin' || courant.nom === 'preparation') {
+        // En partie et à la fin : sans effet (l'abandon reste confirmé) ; à la préparation : comme
+        // « Retour », confirmé si la liste a changé.
+        history.pushState({ undercover: true }, '')
+        entreePoussee.current = true
+        if (courant.nom === 'preparation') setDemandeRetourPreparation((n) => n + 1)
+        return
+      }
+      allerA({ nom: 'accueil' })
+    }
+    window.addEventListener('popstate', surRetourSysteme)
+    return () => window.removeEventListener('popstate', surRetourSysteme)
+  }, [allerA])
+
+  // Constat 28 : l'écran reste allumé pendant la partie (Screen Wake Lock, si le navigateur l'a).
+  const enPartie = ecran.nom === 'partie'
+  useEffect(() => {
+    if (!enPartie || !('wakeLock' in navigator)) return
+    let verrou: WakeLockSentinel | null = null
+    let actif = true
+    const demander = () => {
+      if (document.visibilityState !== 'visible') return
+      navigator.wakeLock.request('screen').then(
+        (obtenu) => {
+          if (actif) verrou = obtenu
+          else void obtenu.release()
+        },
+        () => {}, // Refus (batterie faible, réglage) : la partie continue sans.
+      )
+    }
+    demander()
+    document.addEventListener('visibilitychange', demander)
+    return () => {
+      actif = false
+      document.removeEventListener('visibilitychange', demander)
+      void verrou?.release()
+    }
+  }, [enPartie])
 
   return (
     <I18nProvider
@@ -252,7 +343,9 @@ export function App({
         ) : ecran.nom === 'preparation' ? (
           <Preparation
             nomsMemorises={ecran.nomsMemorises}
+            reglages={ecran.reglages}
             lancementRefuse={ecran.lancementRefuse}
+            demandeRetour={demandeRetourPreparation}
             surLancer={lancer}
             surRetour={() => allerA({ nom: 'accueil' })}
           />
@@ -281,7 +374,11 @@ export function App({
         ) : (
           <Accueil
             surNouvellePartie={() =>
-              allerA({ nom: 'preparation', nomsMemorises: depotJoueursMemorises.lire() })
+              allerA({
+                nom: 'preparation',
+                nomsMemorises: depotJoueursMemorises.lire(),
+                reglages: reglagesMemorises(depotJoueursMemorises),
+              })
             }
             surHistorique={() => allerA({ nom: 'historique' })}
             surClassement={() => allerA({ nom: 'classement' })}
@@ -293,6 +390,14 @@ export function App({
       </div>
     </I18nProvider>
   )
+}
+
+/** Réglages mémorisés → réglages de préparation (validés à la préparation). */
+function reglagesMemorises(depot: DepotJoueursMemorises): ReglagesDePreparation | null {
+  const reglages = depot.lireReglages()
+  if (!reglages) return null
+  const { undercover, mrWhite, rolesSpeciaux } = reglages
+  return { configuration: { undercover, mrWhite }, rolesSpeciaux }
 }
 
 interface PropsEcranDePartie {

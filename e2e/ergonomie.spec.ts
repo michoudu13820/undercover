@@ -390,3 +390,192 @@ test('fin de partie à 12 joueurs : « Rejouer » et « Accueil » visibles sans
   )
   await expect(page.getByRole('button', { name: 'Accueil' })).toBeInViewport({ ratio: 1 })
 })
+
+// --- Constats 9 à 29 de docs/audits/2026-12-04-ux-ui.md ------------------------------------
+
+const centreX = async (page: Page, role: string) => {
+  const boite = (await page.getByRole('group', { name: role }).getByTestId('valeur').boundingBox())!
+  return boite.x + boite.width / 2
+}
+
+// source: audit 2026-12-04, constat 9
+test('retour du navigateur : ramène à l’accueil hors partie, sans effet en partie', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Historique' }).click()
+  await page.goBack()
+  await expect(page.getByRole('button', { name: 'Nouvelle partie' })).toBeVisible()
+
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
+})
+
+// source: audit 2026-12-04, constats 10 et 11
+test('préparation : nombres alignés, sections espacées pareil', async ({ page }) => {
+  await stocker(page, 'joueursMemorises', ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click()
+
+  const undercover = await centreX(page, 'Undercover')
+  expect(Math.abs((await centreX(page, 'Civils')) - undercover)).toBeLessThanOrEqual(1)
+  expect(Math.abs((await centreX(page, 'Mr. White')) - undercover)).toBeLessThanOrEqual(1)
+  const marges = await page.evaluate(() =>
+    ['.repartition', '.roles-speciaux'].map(
+      (s) => getComputedStyle(document.querySelector(s)!).marginTop,
+    ),
+  )
+  expect(marges[1]).toBe(marges[0])
+})
+
+// source: audit 2026-12-04, constat 14
+test('élimination : le camp prime sur le rôle spécial, filigrane discret', async ({ page }) => {
+  await stocker(
+    page,
+    'partieEnCours',
+    partieStockee(
+      ['Alice', 'Bruno', 'Chloé', 'David'],
+      { nom: 'elimination', joueurId: 'j1' },
+      { roles: { 0: 'vengeur' } },
+    ),
+  )
+  await page.goto('/')
+  const annonce = page.getByRole('region', { name: 'Alice quitte la partie.' })
+  const taille = (texte: RegExp) =>
+    annonce.getByText(texte).evaluate((e) => parseFloat(getComputedStyle(e).fontSize))
+  expect(await taille(/^Rôle spécial/)).toBeLessThan(await taille(/^Son rôle/))
+  const [annonceFiligrane, carteFiligrane] = await annonce.evaluate((e) => {
+    const temoin = document.createElement('div')
+    temoin.className = 'carte'
+    document.body.append(temoin)
+    const valeurs = [e, temoin].map((x) => Number(getComputedStyle(x, '::before').opacity))
+    temoin.remove()
+    return valeurs
+  })
+  expect(annonceFiligrane).toBeCloseTo(carteFiligrane / 2, 3)
+})
+
+// source: audit 2026-12-04, constat 15
+test('fin : un éliminé se distingue d’un survivant', async ({ page }) => {
+  await stocker(
+    page,
+    'partieEnCours',
+    partieStockee(
+      ['Alice', 'Bruno', 'Chloé', 'David'],
+      { nom: 'terminee', vainqueur: 'civils' },
+      {
+        elimines: [3],
+      },
+    ),
+  )
+  await page.goto('/')
+  const joueurs = page.getByRole('list', { name: 'Joueurs et rôles' })
+  const barre = (nom: string) =>
+    joueurs.getByText(nom, { exact: true }).evaluate((e) => getComputedStyle(e).textDecorationLine)
+  expect(await barre('David')).toContain('line-through')
+  expect(await barre('Alice')).not.toContain('line-through')
+})
+
+// source: audit 2026-12-04, constat 16
+test('carte retournée : tout le contenu tient (Mr. White avec rôle spécial, en anglais)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.99
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Anglais' }).click()
+  await page.getByRole('button', { name: 'New game' }).click()
+  for (const nom of ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']) {
+    await page.getByRole('textbox', { name: 'Player name' }).fill(nom)
+    await page.getByRole('button', { name: 'Add' }).click()
+  }
+  await page.getByRole('switch').click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  for (const numero of [1, 2, 3, 4]) {
+    await page.getByRole('button', { name: `Card ${numero}`, exact: true }).click()
+    await page.getByRole('button', { name: /Tap the card to hide it/ }).press('Enter')
+  }
+  await page.getByRole('button', { name: 'Card 5', exact: true }).click()
+  const carte = page.getByRole('button', { name: /Tap the card to hide it/ })
+  const { contenu, visible } = await carte.evaluate((e) => ({
+    contenu: e.scrollHeight,
+    visible: e.clientHeight,
+  }))
+  expect(contenu).toBeLessThanOrEqual(visible + 1)
+})
+
+// source: audit 2026-12-04, constat 19
+test('historique : le camp gagnant en tête de carte, la date d’un seul tenant', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.99
+  })
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+  for (const numero of [1, 2, 3]) {
+    await carte(page, `Carte ${numero}`).click()
+    await recacher(page)
+  }
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+  await page
+    .getByRole('list', { name: 'Désigner l’éliminé' })
+    .getByRole('button', { name: 'Chloé' })
+    .click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await page.getByRole('button', { name: 'Accueil' }).click()
+  await page.getByRole('button', { name: 'Historique' }).click()
+
+  const partie = page.getByRole('list', { name: 'Parties jouées' }).getByRole('button').first()
+  const camp = (await partie.getByText('Victoire des Civils').boundingBox())!
+  const date = (await partie.locator('span').first().boundingBox())!
+  expect(camp.y).toBeLessThan(date.y)
+  const hauteurLigne = await partie
+    .locator('span')
+    .first()
+    .evaluate((e) => parseFloat(getComputedStyle(e).lineHeight) || 20)
+  expect(date.height).toBeLessThan(hauteurLigne * 1.5)
+})
+
+// source: audit 2026-12-04, constat 21
+test('« Abandonner » se signale comme destructeur', async ({ page }) => {
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+  const [couleur, danger] = await page.getByRole('button', { name: 'Abandonner' }).evaluate((e) => {
+    const temoin = document.createElement('div')
+    temoin.style.color = 'var(--color-danger-text)'
+    document.body.append(temoin)
+    const valeur = getComputedStyle(temoin).color
+    temoin.remove()
+    return [getComputedStyle(e).color, valeur]
+  })
+  expect(couleur).toBe(danger)
+})
+
+// source: audit 2026-12-04, constats 24 et 27
+test('accueil : FR et EN espacés, boutons secondaires sur deux colonnes', async ({ page }) => {
+  await page.goto('/')
+  const fr = (await page.getByRole('button', { name: 'Français' }).boundingBox())!
+  const en = (await page.getByRole('button', { name: 'Anglais' }).boundingBox())!
+  expect(en.x - (fr.x + fr.width)).toBeGreaterThanOrEqual(4)
+  const regles = (await page.getByRole('button', { name: 'Règles du jeu' }).boundingBox())!
+  const historique = (await page.getByRole('button', { name: 'Historique' }).boundingBox())!
+  expect(historique.y).toBe(regles.y)
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(360)
+})
+
+// source: audit 2026-12-04, constat 25
+test('thème sombre : contrôles natifs sombres, voile plus marqué', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  const { schema, voile } = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement)
+    return {
+      schema: style.colorScheme,
+      voile: style.getPropertyValue('--color-overlay').trim(),
+    }
+  })
+  expect(schema).toBe('dark')
+  expect(voile).toBe('rgba(0, 0, 0, 0.7)')
+})

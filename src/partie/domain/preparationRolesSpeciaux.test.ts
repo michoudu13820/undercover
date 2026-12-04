@@ -77,3 +77,31 @@ describe('rôles spéciaux à la préparation', () => {
     expect(estModifiee(initiale, appliquer(initiale, activer, desactiver))).toBe(false)
   })
 })
+
+describe('réglages de la dernière partie lancée (audit 2026-12-04, constat 29)', () => {
+  const reglages = {
+    configuration: { undercover: 2, mrWhite: 0 },
+    rolesSpeciaux: ['vengeur', 'fantome'] as const,
+  }
+
+  it('reproposés quand ils restent valides : répartition, rôles dans leur ordre canonique', () => {
+    const etat = creerPreparation(CINQ, reglages)
+    expect(etat.configuration).toEqual({ undercover: 2, mrWhite: 0 })
+    expect(etat.rolesSpeciaux).toEqual(['fantome', 'vengeur'])
+    // Ouvrir la préparation telle quelle n'est pas une modification.
+    expect(estModifiee(creerPreparation(CINQ, reglages), etat)).toBe(false)
+  })
+
+  it('répartition invalide pour la liste (ou moins de 3 joueurs) : proposition par défaut', () => {
+    const tropDInfiltres = { configuration: { undercover: 3, mrWhite: 2 }, rolesSpeciaux: null }
+    expect(creerPreparation(CINQ, tropDInfiltres).configuration).toEqual(
+      creerPreparation(CINQ).configuration,
+    )
+    expect(creerPreparation(['Alice'], reglages).configuration).toBeNull()
+  })
+
+  it('option désactivée ou liste vide de rôles : option désactivée', () => {
+    expect(creerPreparation(CINQ, { ...reglages, rolesSpeciaux: null }).rolesSpeciaux).toBeNull()
+    expect(creerPreparation(CINQ, { ...reglages, rolesSpeciaux: [] }).rolesSpeciaux).toBeNull()
+  })
+})

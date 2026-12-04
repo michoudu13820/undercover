@@ -30,7 +30,8 @@ describe('App', () => {
 
   // source: NF-001 décision utilisateur du 2026-12-02 (contenu de l'accueil : Historique et
   // Classement apparaissent une fois F-003 / F-004 livrées)
-  it('propose « Nouvelle partie » sur l’accueil, puis Historique, Classement, Mes paires, Sauvegarde et Règles du jeu', () => {
+  // Ordre revu par l'audit UX du 2026-12-04 (constat 27) : les règles en tête des secondaires.
+  it('propose « Nouvelle partie » sur l’accueil, puis Règles du jeu, Historique, Classement, Mes paires et Sauvegarde', () => {
     demarrer()
 
     const accueil = screen.getByRole('main')
@@ -40,11 +41,11 @@ describe('App', () => {
         .map((bouton) => bouton.textContent),
     ).toEqual([
       'Nouvelle partie',
+      'Règles du jeu',
       'Historique',
       'Classement',
       'Mes paires',
       'Sauvegarde',
-      'Règles du jeu',
     ])
     expect(within(accueil).getByRole('button', { name: 'Nouvelle partie' })).toHaveClass(
       'bouton--primaire',

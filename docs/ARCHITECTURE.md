@@ -106,7 +106,7 @@ gérée par un état d'interface.
   la partie (hors partie : `app`).
 - **Validation du stockage** : gardes TypeScript écrites à la main (pas de bibliothèque de
   schémas).
-- **Horodatages** : ISO 8601 UTC. Clés : `undercover:partieEnCours`, `undercover:joueursMemorises`,
+- **Horodatages** : ISO 8601 UTC. Clés : `undercover:partieEnCours`, `undercover:joueursMemorises`, `undercover:reglagesMemorises`,
   `undercover:historique`, `undercover:pairesRecentes`, `undercover:pairesPerso`,
   `undercover:preferences` (langue, thème), `undercover:corrompu:<clé>:<ISO>`.
 - **Points** : jamais stockés ; le classement et l'écran de fin les calculent depuis le résultat.

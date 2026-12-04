@@ -3,10 +3,16 @@ import {
   estListeDeJoueursMemorisee,
   type ListeDeJoueursMemorisee,
 } from '../domain/listeDeJoueursMemorisee'
+import { estReglagesMemorises, type ReglagesMemorises } from '../domain/reglagesMemorises'
 
 const definition: DefinitionCle<ListeDeJoueursMemorisee> = {
   cle: 'joueursMemorises',
   garde: estListeDeJoueursMemorisee,
+}
+
+const definitionReglages: DefinitionCle<ReglagesMemorises> = {
+  cle: 'reglagesMemorises',
+  garde: estReglagesMemorises,
 }
 
 /** Port `DepotJoueursMemorises` (F-001) : écrit au lancement seulement, lu à la préparation. */
@@ -15,6 +21,10 @@ export interface DepotJoueursMemorises {
   lire(): ListeDeJoueursMemorisee
   /** Remplace la liste précédente. */
   memoriser(joueurs: ListeDeJoueursMemorisee): void
+  /** Réglages de la dernière partie lancée ; null si absents ou illisibles. */
+  lireReglages(): ReglagesMemorises | null
+  /** Remplace les réglages précédents. */
+  memoriserReglages(reglages: ReglagesMemorises): void
 }
 
 export function creerDepotJoueursMemorises(stockage: StockageCleValeur): DepotJoueursMemorises {
@@ -26,6 +36,13 @@ export function creerDepotJoueursMemorises(stockage: StockageCleValeur): DepotJo
     memoriser(joueurs) {
       // Un échec d'écriture est journalisé par le stockage ; il ne bloque pas le lancement.
       stockage.ecrire(definition, [...joueurs])
+    },
+    lireReglages() {
+      const lecture = stockage.lire(definitionReglages)
+      return lecture.statut === 'present' ? lecture.donnee : null
+    },
+    memoriserReglages(reglages) {
+      stockage.ecrire(definitionReglages, reglages)
     },
   }
 }

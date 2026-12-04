@@ -85,7 +85,9 @@ export function MesPaires({ depot, surRetour }: Props) {
             {t(`mesPaires.erreur.${erreur}`)}
           </p>
         )}
-        <Bouton type="submit">{t('mesPaires.ajouter')}</Bouton>
+        <Bouton type="submit" variante="primaire">
+          {t('mesPaires.ajouter')}
+        </Bouton>
       </form>
       {paires.length === 0 ? (
         <p className="ecran__vide">{t('mesPaires.vide')}</p>
@@ -108,9 +110,7 @@ export function MesPaires({ depot, surRetour }: Props) {
         </ul>
       )}
       <div className="ecran__actions ecran__actions--fixes">
-        <Bouton variante="primaire" onClick={surRetour}>
-          {t('mesPaires.retour')}
-        </Bouton>
+        <Bouton onClick={surRetour}>{t('mesPaires.retour')}</Bouton>
       </div>
     </main>
   )

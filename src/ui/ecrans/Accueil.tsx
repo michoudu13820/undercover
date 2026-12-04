@@ -33,11 +33,14 @@ export function Accueil({
         <Bouton variante="primaire" onClick={surNouvellePartie}>
           {t('accueil.nouvellePartie')}
         </Bouton>
-        <Bouton onClick={surHistorique}>{t('accueil.historique')}</Bouton>
-        <Bouton onClick={surClassement}>{t('accueil.classement')}</Bouton>
-        <Bouton onClick={surMesPaires}>{t('accueil.mesPaires')}</Bouton>
-        <Bouton onClick={surSauvegarde}>{t('accueil.sauvegarde')}</Bouton>
-        <Bouton onClick={surRegles}>{t('accueil.regles')}</Bouton>
+        {/* Constat 27 : les secondaires sur deux colonnes, les règles d'abord (groupe qui découvre). */}
+        <div className="accueil__secondaires">
+          <Bouton onClick={surRegles}>{t('accueil.regles')}</Bouton>
+          <Bouton onClick={surHistorique}>{t('accueil.historique')}</Bouton>
+          <Bouton onClick={surClassement}>{t('accueil.classement')}</Bouton>
+          <Bouton onClick={surMesPaires}>{t('accueil.mesPaires')}</Bouton>
+          <Bouton onClick={surSauvegarde}>{t('accueil.sauvegarde')}</Bouton>
+        </div>
       </div>
     </main>
   )

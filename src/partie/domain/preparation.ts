@@ -46,15 +46,40 @@ function avecJoueurs(
   return { joueurs, configuration, rolesSpeciaux }
 }
 
-/** Liste mémorisée → préparation ; un nom non conforme (stockage modifié à la main) est écarté. */
-export function creerPreparation(nomsMemorises: readonly string[]): EtatPreparation {
+/** Réglages de la dernière partie lancée (audit UX du 2026-12-04, constat 29). */
+export interface ReglagesDePreparation {
+  configuration: ConfigurationRoles
+  /** null : option désactivée. */
+  rolesSpeciaux: readonly RoleSpecial[] | null
+}
+
+/**
+ * Liste mémorisée → préparation ; un nom non conforme (stockage modifié à la main) est écarté. Les
+ * réglages de la dernière partie sont reproposés s'ils restent valides pour la liste, sinon la
+ * proposition par défaut (F-001 Req-2) ; une liste de rôles vide vaut option désactivée.
+ */
+export function creerPreparation(
+  nomsMemorises: readonly string[],
+  reglages: ReglagesDePreparation | null = null,
+): EtatPreparation {
   const joueurs: string[] = []
   for (const brut of nomsMemorises) {
     if (joueurs.length === MAX_JOUEURS) break
     const resultat = validerNom(brut, joueurs)
     if (resultat.ok) joueurs.push(resultat.nom)
   }
-  return avecJoueurs(joueurs)
+  const roles = reglages?.rolesSpeciaux
+  const rolesSpeciaux = roles?.length ? ROLES_SPECIAUX.filter((r) => roles.includes(r)) : null
+  const etat = avecJoueurs(joueurs, rolesSpeciaux)
+  if (
+    !etat.configuration ||
+    !reglages ||
+    validerConfiguration(joueurs.length, reglages.configuration)
+  ) {
+    return etat
+  }
+  const { undercover, mrWhite } = reglages.configuration
+  return { ...etat, configuration: { undercover, mrWhite } }
 }
 
 function echanger(joueurs: readonly string[], a: number, b: number): string[] {

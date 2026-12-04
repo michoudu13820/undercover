@@ -1,5 +1,13 @@
 import { ChevronDown, ChevronUp, Minus, Plus, X } from 'lucide-react'
-import { useId, useReducer, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import type { CleI18n } from '../../i18n/catalogues'
 import { useI18n } from '../../i18n/useI18n'
 import {
@@ -14,6 +22,7 @@ import {
   validerNom,
   type ConfigurationRoles,
   type ErreurNom,
+  type ReglagesDePreparation,
   type RoleSpecial,
 } from '../../partie'
 import { Bouton } from '../composants/Bouton'
@@ -25,6 +34,8 @@ export type LancementRefuse = 'aucunePaire' | 'echec'
 interface Props {
   /** Liste mémorisée de la dernière partie lancée (vide si absente ou illisible). */
   nomsMemorises: readonly string[]
+  /** Répartition et rôles spéciaux de la dernière partie lancée, reproposés s'ils restent valides. */
+  reglages?: ReglagesDePreparation | null
   /**
    * Appelé avec la liste, la répartition et les rôles spéciaux retenus (vide : option désactivée)
    * quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1).
@@ -38,13 +49,24 @@ interface Props {
   lancementRefuse?: LancementRefuse
   /** « Retour » ou « Abandonner » : quitter sans lancer ; la liste mémorisée est inchangée. */
   surRetour: () => void
+  /** Incrémenté à chaque retour du système (Android) : traité comme « Retour » (constat 9). */
+  demandeRetour?: number
 }
 
 /** État `Preparation` (F-001 Req-1, Req-2) : vit dans l'état d'interface, non persisté avant « Lancer ». */
-export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surRetour }: Props) {
+export function Preparation({
+  nomsMemorises,
+  reglages = null,
+  surLancer,
+  lancementRefuse,
+  surRetour,
+  demandeRetour = 0,
+}: Props) {
   const { t } = useI18n()
-  const [etat, envoyer] = useReducer(reduirePreparation, nomsMemorises, creerPreparation)
-  const [initiale] = useState(() => creerPreparation(nomsMemorises))
+  const [etat, envoyer] = useReducer(reduirePreparation, null, () =>
+    creerPreparation(nomsMemorises, reglages),
+  )
+  const [initiale] = useState(() => creerPreparation(nomsMemorises, reglages))
   const [confirmerRetour, setConfirmerRetour] = useState(false)
   const [saisie, setSaisie] = useState('')
   const [erreur, setErreur] = useState<ErreurNom | null>(null)
@@ -61,6 +83,16 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
   const raisonAjout = raisonAjoutImpossible(etat)
   const raisonLancement = raisonLancementImpossible(etat)
   const { joueurs, configuration, rolesSpeciaux } = etat
+
+  const retour = () => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())
+  // Retour du système : même effet que « Retour », jamais à l'ouverture de l'écran.
+  const retourCourant = useRef(retour)
+  useEffect(() => {
+    retourCourant.current = retour
+  })
+  useEffect(() => {
+    if (demandeRetour > 0) retourCourant.current()
+  }, [demandeRetour])
 
   const ajouter = (evenement: FormEvent) => {
     evenement.preventDefault()
@@ -147,7 +179,12 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
           </li>
         ))}
       </ol>
-      {joueurs.length === 0 && <p className="ecran__vide">{t('preparation.liste.vide')}</p>}
+      {/* Liste vide : la consigne, seule, décrit aussi « Lancer » (pas de raison répétée en bas). */}
+      {joueurs.length === 0 && (
+        <p id={ids.raisonLancement} className="ecran__vide">
+          {t('preparation.liste.vide')}
+        </p>
+      )}
 
       {configuration && (
         <section className="repartition" aria-labelledby={ids.repartition}>
@@ -215,7 +252,7 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
 
       {/* UX-003 : une seule sortie (« Retour »), actions fixées en bas de l'écran. */}
       <div className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
-        {raisonLancement && (
+        {raisonLancement && joueurs.length > 0 && (
           <p id={ids.raisonLancement} className="raison">
             {t(`preparation.raison.${raisonLancement}`)}
           </p>
@@ -229,11 +266,7 @@ export function Preparation({ nomsMemorises, surLancer, lancementRefuse, surReto
             )}
           </p>
         )}
-        <Bouton
-          onClick={() => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())}
-        >
-          {t('preparation.retour')}
-        </Bouton>
+        <Bouton onClick={retour}>{t('preparation.retour')}</Bouton>
         <Bouton
           variante="primaire"
           disabled={raisonLancement !== null}

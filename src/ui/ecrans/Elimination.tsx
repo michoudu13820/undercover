@@ -33,7 +33,7 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
           <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
         )}
         {roleSpecial && (
-          <p className="elimination__role">
+          <p className="elimination__role elimination__role--special">
             {t('elimination.roleSpecial', { role: t(`roleSpecial.${roleSpecial}`) })}
           </p>
         )}

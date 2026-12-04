@@ -61,3 +61,40 @@ describe('dépôt de la liste de joueurs mémorisée (undercover:joueursMemorise
     )
   })
 })
+
+describe('réglages de la dernière partie lancée (undercover:reglagesMemorises, audit 2026-12-04)', () => {
+  it('absents : null', () => {
+    expect(creer().lireReglages()).toBeNull()
+  })
+
+  it('mémorisés d’une instance à l’autre, versionnés', () => {
+    const reglages = { undercover: 2, mrWhite: 0, rolesSpeciaux: ['fantome', 'justicier'] as const }
+    creer().memoriserReglages(reglages)
+
+    expect(creer().lireReglages()).toEqual(reglages)
+    expect(JSON.parse(localStorage.getItem('undercover:reglagesMemorises')!)).toEqual({
+      schemaVersion: 1,
+      donnee: reglages,
+    })
+    creer().memoriserReglages({ undercover: 1, mrWhite: 1, rolesSpeciaux: null })
+    expect(creer().lireReglages()).toEqual({ undercover: 1, mrWhite: 1, rolesSpeciaux: null })
+  })
+
+  it.each([
+    ['nombre négatif', { undercover: -1, mrWhite: 0, rolesSpeciaux: null }],
+    ['nombre non entier', { undercover: 1.5, mrWhite: 0, rolesSpeciaux: null }],
+    ['rôle inconnu', { undercover: 1, mrWhite: 0, rolesSpeciaux: ['sorcière'] }],
+    ['rôles absents', { undercover: 1, mrWhite: 0 }],
+    ['pas un objet', 'chat'],
+  ])('corrompus (%s) : null, valeur mise de côté', (_cas, donnee) => {
+    localStorage.setItem(
+      'undercover:reglagesMemorises',
+      JSON.stringify({ schemaVersion: 1, donnee }),
+    )
+
+    expect(creer().lireReglages()).toBeNull()
+    expect(journal.erreur).toHaveBeenCalledWith(
+      expect.objectContaining({ operation: 'stockage.lire', objet: 'reglagesMemorises' }),
+    )
+  })
+})
