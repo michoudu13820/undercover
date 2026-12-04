@@ -8,6 +8,7 @@ export {
   type ResultatDePartie,
   type RoleJoueur,
   plusRecentesDAbord,
+  estHistorique,
 } from './domain/resultatDePartie'
 export { enregistrerResultat } from './application/enregistrerResultat'
 export { effacerHistorique } from './application/effacerHistorique'

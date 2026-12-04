@@ -147,5 +147,17 @@
   "mesPaires.erreur.dejaPresente": "This pair is already in your pairs",
   "mesPaires.erreur.limite": "500 pairs max: remove a pair before adding a new one.",
   "mesPaires.erreur.quota": "The pair could not be saved: the app storage is full. Free up space on the phone, then try again.",
-  "mesPaires.erreur.autre": "The pair could not be saved: browser storage is unavailable. Try again; if it keeps failing, reload the app."
+  "mesPaires.erreur.autre": "The pair could not be saved: browser storage is unavailable. Try again; if it keeps failing, reload the app.",
+  "accueil.sauvegarde": "Backup",
+  "sauvegarde.titre": "Backup",
+  "sauvegarde.explication": "Export your games and custom pairs to a file, to keep them or restore them on another phone. Importing adds the file contents to the data already there.",
+  "sauvegarde.exporter": "Export my data",
+  "sauvegarde.importer": "Import a backup",
+  "sauvegarde.succes": "Import complete: {parties} and {paires} added.",
+  "sauvegarde.paires.one": "{nombre} pair",
+  "sauvegarde.paires.other": "{nombre} pairs",
+  "sauvegarde.erreur.invalide": "This file is not a valid Undercover backup. Choose a file exported from the app (1 MB max).",
+  "sauvegarde.erreur.quota": "The import could not be saved: the app storage is full. Free up space on the phone, then try again.",
+  "sauvegarde.erreur.autre": "The import could not be saved: browser storage is unavailable. Try again; if it keeps failing, reload the app.",
+  "sauvegarde.retour": "Back"
 }

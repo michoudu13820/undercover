@@ -30,15 +30,20 @@ describe('App', () => {
 
   // source: NF-001 décision utilisateur du 2026-12-02 (contenu de l'accueil : Historique et
   // Classement apparaissent une fois F-003 / F-004 livrées)
-  it('propose « Nouvelle partie » sur l’accueil, puis Historique, Classement, Mes paires et Règles du jeu', () => {
+  it('propose « Nouvelle partie » sur l’accueil, puis Historique, Classement, Mes paires, Sauvegarde et Règles du jeu', () => {
     demarrer()
 
     const accueil = screen.getByRole('main')
-    expect(within(accueil).getAllByRole('button').map((bouton) => bouton.textContent)).toEqual([
+    expect(
+      within(accueil)
+        .getAllByRole('button')
+        .map((bouton) => bouton.textContent),
+    ).toEqual([
       'Nouvelle partie',
       'Historique',
       'Classement',
       'Mes paires',
+      'Sauvegarde',
       'Règles du jeu',
     ])
     expect(within(accueil).getByRole('button', { name: 'Nouvelle partie' })).toHaveClass(

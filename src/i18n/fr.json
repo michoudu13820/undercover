@@ -147,5 +147,17 @@
   "mesPaires.erreur.dejaPresente": "Cette paire est déjà dans tes paires",
   "mesPaires.erreur.limite": "500 paires maximum : retire une paire avant d’en ajouter une.",
   "mesPaires.erreur.quota": "La paire n’a pas pu être enregistrée : la mémoire de l’application est pleine. Libère de l’espace sur le téléphone, puis réessaie.",
-  "mesPaires.erreur.autre": "La paire n’a pas pu être enregistrée : le stockage du navigateur est indisponible. Réessaie ; si l’échec persiste, recharge l’application."
+  "mesPaires.erreur.autre": "La paire n’a pas pu être enregistrée : le stockage du navigateur est indisponible. Réessaie ; si l’échec persiste, recharge l’application.",
+  "accueil.sauvegarde": "Sauvegarde",
+  "sauvegarde.titre": "Sauvegarde",
+  "sauvegarde.explication": "Exporte tes parties et tes paires perso dans un fichier, pour les garder ou les retrouver sur un autre téléphone. L’import ajoute le contenu du fichier aux données déjà présentes.",
+  "sauvegarde.exporter": "Exporter mes données",
+  "sauvegarde.importer": "Importer une sauvegarde",
+  "sauvegarde.succes": "Import terminé : {parties} et {paires} ajoutée(s).",
+  "sauvegarde.paires.one": "{nombre} paire",
+  "sauvegarde.paires.other": "{nombre} paires",
+  "sauvegarde.erreur.invalide": "Ce fichier n’est pas une sauvegarde Undercover valide. Choisis un fichier exporté depuis l’application (1 Mo au plus).",
+  "sauvegarde.erreur.quota": "L’import n’a pas pu être enregistré : la mémoire de l’application est pleine. Libère de l’espace sur le téléphone, puis réessaie.",
+  "sauvegarde.erreur.autre": "L’import n’a pas pu être enregistré : le stockage du navigateur est indisponible. Réessaie ; si l’échec persiste, recharge l’application.",
+  "sauvegarde.retour": "Retour"
 }

@@ -85,3 +85,38 @@ test('une paire perso ajoutée est gardée après rechargement et peut être tir
 
   expect([...new Set(mots)].sort()).toEqual(['pizza', 'quiche'])
 })
+
+// req: NF-005.Req-1
+// req: NF-005.Req-2
+test('sauvegarde exportée puis importée sur un appareil vide : la paire perso revient', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mes paires' }).click()
+  await page.getByRole('textbox', { name: 'Premier mot' }).fill('pizza')
+  await page.getByRole('textbox', { name: 'Second mot' }).fill('quiche')
+  await page.getByRole('button', { name: 'Ajouter la paire' }).click()
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await page.getByRole('button', { name: 'Sauvegarde' }).click()
+
+  const telechargement = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Exporter mes données' }).click()
+  const fichier = await telechargement
+  expect(fichier.suggestedFilename()).toMatch(/^undercover-sauvegarde-\d{4}-\d{2}-\d{2}\.json$/)
+  const chemin = testInfo.outputPath(fichier.suggestedFilename())
+  await fichier.saveAs(chemin)
+
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByRole('button', { name: 'Sauvegarde' }).click()
+  await page.getByLabel('Importer une sauvegarde').setInputFiles(chemin)
+
+  await expect(page.getByRole('status')).toHaveText(
+    'Import terminé : 0 partie et 1 paire ajoutée(s).',
+  )
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await page.getByRole('button', { name: 'Mes paires' }).click()
+  await expect(page.getByRole('list', { name: 'Mes paires de mots' })).toContainText(
+    'pizza / quiche',
+  )
+})

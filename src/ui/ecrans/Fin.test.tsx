@@ -2,7 +2,12 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { creerPaire } from '../../mots/domain/paireDeMots'
-import { demarrerApp, dependancesDeTest, HORODATAGE } from '../../test/demarrerApp'
+import {
+  demarrerApp,
+  dependancesDeTest,
+  HORODATAGE,
+  type OptionsDemarrage,
+} from '../../test/demarrerApp'
 
 // Aléatoire par défaut (0.99) : cartes non mélangées, mot des Civils « zèbre ».
 // 3 joueurs : Alice, Bruno Civils, Chloé Undercover.
@@ -18,9 +23,9 @@ afterEach(() => {
 })
 
 /** Lance, distribue, puis élimine dans l'ordre ; `Continuer` après chaque élimination. */
-async function jouer(noms: string[], elimines: string[]) {
+async function jouer(noms: string[], elimines: string[], options: OptionsDemarrage = {}) {
   dependancesDeTest().depotJoueursMemorises.memoriser(noms)
-  const app = demarrerApp()
+  const app = demarrerApp(options)
   await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
@@ -381,5 +386,24 @@ describe('actions de fin de partie', () => {
 
     expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
     expect(partieEnCours()).toBeNull()
+  })
+})
+
+describe('stockage persistant demandé', () => {
+  // req: NF-003.Req-1
+  it('après l’enregistrement réussi du résultat seulement, une fois', async () => {
+    const persistance = { demander: vi.fn(async () => {}) }
+    const plein = historiquePlein()
+
+    await jouer(TROIS, ['Chloé'], { persistance })
+    expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
+    expect(persistance.demander).not.toHaveBeenCalled()
+
+    plein.mockRestore()
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Accueil' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Historique' }))
+
+    expect(persistance.demander).toHaveBeenCalledTimes(1)
   })
 })

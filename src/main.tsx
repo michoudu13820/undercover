@@ -14,6 +14,7 @@ import { horlogeSysteme } from './partage/horloge'
 import { creerJournalConsole } from './partage/journal'
 import { creerMiseAJourServiceWorker } from './partage/miseAJourServiceWorker'
 import { creerStockageVersionne } from './partage/stockage/stockageVersionne'
+import { creerStockagePersistant } from './partage/stockagePersistant'
 import { creerDepotPartieEnCours } from './partie'
 import { App } from './ui/App'
 
@@ -57,6 +58,7 @@ createRoot(document.getElementById('root')!).render(
       dependancesPartie={dependancesPartie}
       preferencesParDefaut={{ langue: 'fr', theme: themeSysteme }}
       miseAJour={miseAJour}
+      persistance={creerStockagePersistant(navigator.storage, journal)}
     />
   </StrictMode>,
 )

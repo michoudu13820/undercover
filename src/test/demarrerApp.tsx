@@ -11,6 +11,8 @@ import { creerPaire } from '../mots/domain/paireDeMots'
 import type { Aleatoire } from '../partage/aleatoire'
 import type { EntreeJournal } from '../partage/journal'
 import type { MiseAJourApp } from '../partage/miseAJour'
+import type { StockagePersistant } from '../partage/stockagePersistant'
+import type { Telecharger } from '../ui/telechargement'
 import { creerStockageVersionne } from '../partage/stockage/stockageVersionne'
 import { creerDepotPartieEnCours } from '../partie'
 import { App } from '../ui/App'
@@ -27,6 +29,10 @@ export interface OptionsDemarrage {
   chargerCandidates?: () => Promise<readonly PaireDeMots[]>
   /** Faux service worker (NF-002) ; défaut : aucune nouvelle version. */
   miseAJour?: MiseAJourApp
+  /** Faux stockage persistant (NF-003) ; défaut : inerte. */
+  persistance?: StockagePersistant
+  /** Faux téléchargement (NF-005) ; défaut : celui du navigateur. */
+  telecharger?: Telecharger
 }
 
 /** Dépendances de l'application sur le localStorage de jsdom, comme dans main.tsx. */
@@ -74,6 +80,8 @@ export function demarrerApp(options: OptionsDemarrage = {}) {
       dependancesPartie={deps.dependancesPartie}
       preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
       miseAJour={options.miseAJour}
+      persistance={options.persistance}
+      telecharger={options.telecharger}
     />,
   )
   return { ...rendu, ...deps }

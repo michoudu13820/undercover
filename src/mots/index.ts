@@ -7,6 +7,7 @@ export { chargerBanqueIntegree } from './infrastructure/banqueIntegree'
 export {
   ajouterPairePerso,
   retirerPairePerso,
+  estListePairesPerso,
   MAX_PAIRES_PERSO,
   NB_MAX_CARACTERES_MOT,
   type ErreurPairePerso,

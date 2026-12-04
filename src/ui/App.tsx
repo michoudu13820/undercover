@@ -7,6 +7,7 @@ import type { Horloge } from '../partage/horloge'
 import { CORRELATION_HORS_PARTIE } from '../partage/journal'
 import { miseAJourInerte, type MiseAJourApp } from '../partage/miseAJour'
 import type { StockageCleValeur } from '../partage/stockage/stockageVersionne'
+import { stockagePersistantInerte, type StockagePersistant } from '../partage/stockagePersistant'
 import {
   abandonner,
   appliquerAction,
@@ -27,6 +28,8 @@ import { Accueil } from './ecrans/Accueil'
 import { Classement } from './ecrans/Classement'
 import { Historique } from './ecrans/Historique'
 import { MesPaires } from './ecrans/MesPaires'
+import { Sauvegarde } from './ecrans/Sauvegarde'
+import { telechargerFichier, type Telecharger } from './telechargement'
 import { Discussion } from './ecrans/Discussion'
 import { Devinette } from './ecrans/Devinette'
 import { Distribution } from './ecrans/Distribution'
@@ -56,6 +59,10 @@ interface Props {
   preferencesParDefaut: Preferences
   /** Nouvelle version de l'app (service worker) ; défaut : aucune. */
   miseAJour?: MiseAJourApp
+  /** Demande de stockage persistant (NF-003) ; défaut : inerte. */
+  persistance?: StockagePersistant
+  /** Téléchargement de la sauvegarde (NF-005) ; défaut : navigateur. */
+  telecharger?: Telecharger
 }
 
 /**
@@ -68,6 +75,7 @@ type Ecran =
   | { nom: 'historique' }
   | { nom: 'classement' }
   | { nom: 'mesPaires' }
+  | { nom: 'sauvegarde' }
   | { nom: 'preparation'; nomsMemorises: readonly string[]; lancementRefuse?: LancementRefuse }
   | { nom: 'partie'; partie: PartieEnJeu }
   | { nom: 'fin'; resultat: ResultatDePartie; enregistrement: ResultatFin }
@@ -90,6 +98,8 @@ export function App({
   dependancesPartie,
   preferencesParDefaut,
   miseAJour = miseAJourInerte,
+  persistance = stockagePersistantInerte,
+  telecharger = telechargerFichier,
 }: Props) {
   const [preferences, setPreferences] = useState(() =>
     lirePreferences(stockage, preferencesParDefaut),
@@ -194,6 +204,15 @@ export function App({
     miseAJour.appliquer()
   }, [versionPrete, ecran.nom, miseAJour])
 
+  // NF-003 : stockage persistant demandé après la première partie enregistrée de la session.
+  const persistanceDemandee = useRef(false)
+  const resultatEnregistre = ecran.nom === 'fin' && ecran.enregistrement.ok
+  useEffect(() => {
+    if (!resultatEnregistre || persistanceDemandee.current) return
+    persistanceDemandee.current = true
+    void persistance.demander()
+  }, [resultatEnregistre, persistance])
+
   useEffect(() => {
     document.documentElement.dataset.theme = preferences.theme === 'sombre' ? 'dark' : 'light'
   }, [preferences.theme])
@@ -240,6 +259,14 @@ export function App({
           />
         ) : ecran.nom === 'mesPaires' ? (
           <MesPaires depot={depotPairesPerso} surRetour={() => allerA({ nom: 'accueil' })} />
+        ) : ecran.nom === 'sauvegarde' ? (
+          <Sauvegarde
+            historique={dependancesPartie.historique}
+            pairesPerso={depotPairesPerso}
+            horloge={dependancesPartie.horloge}
+            telecharger={telecharger}
+            surRetour={() => allerA({ nom: 'accueil' })}
+          />
         ) : ecran.nom === 'classement' ? (
           <Classement
             historique={dependancesPartie.historique.lire()}
@@ -253,6 +280,7 @@ export function App({
             surHistorique={() => allerA({ nom: 'historique' })}
             surClassement={() => allerA({ nom: 'classement' })}
             surMesPaires={() => allerA({ nom: 'mesPaires' })}
+            surSauvegarde={() => allerA({ nom: 'sauvegarde' })}
             surRegles={() => allerA({ nom: 'regles' })}
           />
         )}

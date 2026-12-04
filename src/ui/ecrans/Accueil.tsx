@@ -10,6 +10,8 @@ interface Props {
   surClassement: () => void
   /** Paires de mots perso (F-002). */
   surMesPaires: () => void
+  /** Export / import des données (NF-005). */
+  surSauvegarde: () => void
   /** Ouvre les règles du jeu (UX-006). */
   surRegles: () => void
 }
@@ -20,6 +22,7 @@ export function Accueil({
   surHistorique,
   surClassement,
   surMesPaires,
+  surSauvegarde,
   surRegles,
 }: Props) {
   const { t } = useI18n()
@@ -33,6 +36,7 @@ export function Accueil({
         <Bouton onClick={surHistorique}>{t('accueil.historique')}</Bouton>
         <Bouton onClick={surClassement}>{t('accueil.classement')}</Bouton>
         <Bouton onClick={surMesPaires}>{t('accueil.mesPaires')}</Bouton>
+        <Bouton onClick={surSauvegarde}>{t('accueil.sauvegarde')}</Bouton>
         <Bouton onClick={surRegles}>{t('accueil.regles')}</Bouton>
       </div>
     </main>
