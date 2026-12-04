@@ -13,9 +13,9 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
 | F-001 | Jouer une partie complète - livré, détail dans `docs/done.md` | P1 | XL | Done (2026-12-03) | v1 | - |
-| F-002 | Gérer ses paires de mots perso (ajout, suppression, tirage avec la banque) | P2 | M | TODO | v1 | - |
-| F-003 | Écran Historique des parties (liste, détail d'un résultat, effacement) | P2 | M | TODO | v1 | - |
-| F-004 | Écran Classement (points cumulés par joueur, dérivés de l'historique) | P2 | S | TODO | v1 | - |
+| F-002 | Paires de mots perso - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-04) | v1 | - |
+| F-003 | Écran Historique des parties - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-04) | v1 | - |
+| F-004 | Écran Classement - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-04) | v1 | - |
 | F-005 | Mise à jour automatique de l'app installée, appliquée sur l'accueil - livré, détail dans `docs/done.md` | P1 | M | Done (2026-12-03) | v1 | - |
 | F-006 | Icône d'espion : en fond léger de toutes les cartes et en icône de l'application | P2 | S | Done (2026-12-03) | v1 | - |
 | UX-001 | Écran de fin en cartes, gagnants en avant (`docs/specs/stories/UX-001-fin-cartes.story.md`) | P1 | M | Done (2026-12-03) | v1 | - |
@@ -50,16 +50,16 @@ la stack absentes de `.claude/settings.json`.
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
 | NF-002 | PWA installable et hors ligne (manifest, service worker) - livré, détail dans `docs/done.md` | P1 | M | Done (2026-12-03) | v1 | - |
-| NF-003 | Demander le stockage persistant (`navigator.storage.persist()`) | P3 | S | TODO | v1 | - |
-| NF-004 | Traduction EN de l'interface et banque de mots EN | P3 | L | TODO | post-v1 | - |
-| NF-005 | Export / import JSON de l'historique et des paires perso | P3 | M | TODO | post-v1 | - |
+| NF-003 | Stockage persistant demandé - livré, détail dans `docs/done.md` | P3 | S | Done (2026-12-04) | v1 | - |
+| NF-004 | Interface et banque de mots EN - livré, détail dans `docs/done.md` | P3 | L | Done (2026-12-04) | post-v1 | - |
+| NF-005 | Sauvegarde export / import JSON - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-04) | post-v1 | - |
 
 ## 🔧 Technique
 
 | ID | Titre | Priorité | Effort | Status | Phase | Assignment |
 |----|-------|----------|--------|--------|-------|----------|
 | SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` - livré, détail dans `docs/done.md` | P1 | S | Done (2026-12-03) | v1 | - |
-| NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | TODO | v1 | - |
+| NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | In progress - pipeline `.github/workflows/ci.yml` écrit, en attente du dépôt GitHub et des secrets Netlify | v1 | utilisateur |
 
 Tout item livré est retiré d'ici et consigné dans `docs/done.md` — jamais laissé barré en
 attente d'un futur passage.

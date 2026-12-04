@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-004",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-004.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/classement/domain/classement.test.ts",
+          "nom": "calculerClassement"
+        },
+        {
+          "fichier": "src/ui/ecrans/Classement.test.tsx",
+          "nom": "écran classement"
+        },
+        {
+          "fichier": "e2e/ecrans-hors-partie.spec.ts",
+          "nom": "historique et classement après une partie"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

@@ -27,15 +27,18 @@ src/
   mots/              Contexte « Banque de mots »
     domain/          PaireDeMots, BanqueDeMots (tirage sans répétition récente)
     application/     tirerPaire, ajouterPairePerso, supprimerPairePerso
-    infrastructure/  banque intégrée (JSON FR, > 200 paires, chargée en lazy) + DepotPairesPerso
+    infrastructure/  banques intégrées FR et EN (JSON, > 200 paires, chargées en lazy selon la
+                     langue) + DepotPairesPerso
   historique/        Contexte « Historique »
     domain/          ResultatDePartie, ListeDeJoueursMemorisee
     application/     enregistrerResultat, consulterHistorique, effacerHistorique
     infrastructure/  DepotHistorique (localStorage)
   classement/        Contexte « Classement »
     domain/          Bareme de points, calcul des points d'un ResultatDePartie, Classement cumulé
-    application/     consulterClassement, reinitialiserClassement
-                     (le classement est dérivé de l'historique : pas de stockage propre)
+    application/     (aucun : le classement est dérivé de l'historique, réinitialisé en
+                     effaçant l'historique ; pas de stockage propre)
+  sauvegarde/        Contexte « Sauvegarde » (NF-005) : export / import JSON de l'historique et
+                     des paires perso, lecture validée par les gardes, fusion sans doublon
   partage/           Noyau partagé minimal : identifiants, Horloge, Aleatoire (ports),
                      StockageCle-Valeur versionné (adaptateur localStorage commun)
   ui/                Écrans React, pilotés par l'état de la machine ; composants ; i18n (useI18n)
@@ -90,6 +93,7 @@ gérée par un état d'interface.
 | `vite-plugin-pwa` (Workbox, `registerType: 'prompt'`) ; nouvelle version appliquée automatiquement, sur l'accueil seulement (port `MiseAJourApp`) | Service worker manuel ; invite « Mettre à jour » ; `autoUpdate` inconditionnel | Pré-cache ; jamais de rechargement en pleine partie, sans geste du joueur (F-005, décision utilisateur du 2026-12-03) | Validée |
 | État d'interface via `useReducer` + contexte React, sans bibliothèque d'état | Redux, Zustand | La machine à états du domaine suffit ; pas de dépendance ajoutée | Validée |
 | Hébergement Netlify, build et déploiement sur `git push` | Vercel, GitHub Pages | Choix utilisateur ; HTTPS ; deploy previews ; rollback en un clic | Validée |
+| Déploiement Netlify lancé par GitHub Actions (`netlify-cli`) après les contrôles, pas par les builds Git de Netlify ; manuel (`npx netlify-cli`) tant que le dépôt n'existe pas | Builds Git de Netlify | Rien n'est publié sans lint, tests et e2e verts (NF-007, décision utilisateur du 2026-12-03 : manuel d'abord) | Validée |
 
 ## Conventions transverses
 
@@ -124,8 +128,8 @@ service worker (`sw.js` non mis en cache) dans `netlify.toml`.
 ## Risques et dettes connues
 
 - **Effacement du stockage** par le navigateur (stockage non persistant, iOS après inactivité) :
-  historique et classement perdus. Mitigation prévue : `navigator.storage.persist()` au premier
-  lancement ; export/import JSON reporté.
+  historique et classement perdus. Mitigations : `navigator.storage.persist()` après la première
+  partie enregistrée (NF-003) ; export / import JSON depuis l'écran « Sauvegarde » (NF-005).
 - **Quota localStorage** (~5 Mo) : historique borné (voir décisions reportées).
 - **Mise à jour du service worker en pleine partie** : jamais appliquée automatiquement.
 
@@ -137,6 +141,4 @@ service worker (`sw.js` non mis en cache) dans `netlify.toml`.
 | Table de répartition des rôles selon le nombre de joueurs, réglable ou non | `/product-spec` de la feature Partie |
 | Égalité au vote, règle exacte de la devinette de Mr. White | `/product-spec` de la feature Partie |
 | Taille maximale de l'historique (proposition : 200 parties, les plus anciennes supprimées) | Spec Historique |
-| Export / import JSON de l'historique et des paires perso | Si perte de données constatée ou changement de téléphone demandé |
-| Banque de mots en anglais | Quand la langue EN de l'interface sera livrée |
 | Catégories de mots | Si la banque dépasse ~500 paires ou demande utilisateur |

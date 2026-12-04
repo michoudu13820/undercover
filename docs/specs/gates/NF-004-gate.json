@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "NF-004",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "NF-004.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/mots/infrastructure/banqueIntegree.test.ts",
+          "nom": "banque intégrée EN"
+        },
+        {
+          "fichier": "e2e/ecrans-hors-partie.spec.ts",
+          "nom": "en anglais"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

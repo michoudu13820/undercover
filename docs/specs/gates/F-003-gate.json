@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-003",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-003.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/ecrans/Historique.test.tsx",
+          "nom": "historique des parties"
+        },
+        {
+          "fichier": "e2e/ecrans-hors-partie.spec.ts",
+          "nom": "historique et classement après une partie"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-003.Req-2",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/ecrans/Historique.test.tsx",
+          "nom": "historique des parties"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-003.Req-3",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/ecrans/Historique.test.tsx",
+          "nom": "effacement de l’historique"
+        },
+        {
+          "fichier": "src/historique/application/effacerHistorique.test.ts",
+          "nom": "effacerHistorique"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

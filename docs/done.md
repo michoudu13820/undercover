@@ -38,7 +38,7 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Tests clés : `src/ui/ecrans/*.test.tsx`, `src/ui/Reprise.test.tsx`, `src/partie/**/*.test.ts`,
   e2e `e2e/distribution.spec.ts` (Chromium, WebKit).
 - Limites : masquage sur `visibilitychange` non vérifié sur un vrai Safari iOS ; écrans
-  Historique et Classement à venir (F-003, F-004).
+  Historique et Classement livrés ensuite (F-003, F-004, 2026-12-04).
 
 ## NF-002 - PWA installable et hors ligne (livré le 2026-12-03)
 
@@ -82,3 +82,54 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Tests : `e2e/ergonomie.spec.ts` (360 × 640, Chromium, WebKit), `src/ui/ecrans/Fin.test.tsx`,
   `src/ui/ecrans/Regles.test.tsx`, `src/ui/ecrans/TourDeVote.test.tsx`.
 - Limite : vérifié en navigateur de bureau au format téléphone, pas sur un vrai téléphone.
+
+## F-003 - Écran Historique des parties (livré le 2026-12-04)
+
+- Spec : `docs/specs/details/METIER/F-003-historique.spec.md`.
+- Accueil → « Historique » : parties en cartes, la plus récente d'abord (date, camp gagnant, mots,
+  nombre de joueurs) ; détail identique à l'écran de fin (`src/ui/composants/DetailResultat.tsx`) ;
+  effacement confirmé (`effacerHistorique`), échec d'écriture signalé.
+- Tests : `src/ui/ecrans/Historique.test.tsx`, `src/historique/application/effacerHistorique.test.ts`,
+  e2e `e2e/ecrans-hors-partie.spec.ts`.
+
+## F-004 - Écran Classement (livré le 2026-12-04)
+
+- Spec : `docs/specs/details/METIER/F-004-classement.spec.md`.
+- `calculerClassement` (pur, `src/classement/domain/classement.ts`) : points cumulés par joueur,
+  même nom sans casse ni accents, tri points → victoires → nom, rangs ex aequo ; réinitialisé en
+  effaçant l'historique.
+- Tests : `src/classement/domain/classement.test.ts`, `src/ui/ecrans/Classement.test.tsx`, e2e.
+
+## F-002 - Paires de mots perso (livré le 2026-12-04)
+
+- Spec : `docs/specs/details/METIER/F-002-paires-perso.spec.md`.
+- Écran « Mes paires » : ajout validé (vide, 30 caractères, mots identiques, doublon, 500 au plus),
+  retrait ; `undercover:pairesPerso` ; tirage banque + paires perso sans doublon
+  (`creerChargeurCandidates`), paires perso suffisantes si la banque est indisponible.
+- Tests : `src/mots/**/pairesPerso*.test.ts`, `chargerCandidates.test.ts`,
+  `src/ui/ecrans/MesPaires.test.tsx`, e2e.
+
+## NF-003 - Stockage persistant (livré le 2026-12-04)
+
+- Spec : `docs/specs/details/TECHNIQUE/NF-003-stockage-persistant.spec.md`.
+- `navigator.storage.persist()` demandé après la première partie enregistrée de la session
+  (`src/partage/stockagePersistant.ts`), seulement si le stockage n'est pas déjà persistant.
+- Limite : effet réel (accordé ou non) laissé au navigateur, non vérifiable en test.
+
+## NF-005 - Sauvegarde : export / import JSON (livré le 2026-12-04)
+
+- Spec : `docs/specs/details/TECHNIQUE/NF-005-export-import.spec.md`.
+- Écran « Sauvegarde » : export `undercover-sauvegarde-<date>.json` (historique + paires perso),
+  import fusionné sans doublon et borné ; fichier > 1 Mo ou non conforme refusé sans rien écrire
+  (contexte `src/sauvegarde/`).
+- Tests : `src/sauvegarde/**/*.test.ts`, `src/ui/ecrans/Sauvegarde.test.tsx`,
+  `src/ui/telechargement.test.ts`, e2e export puis import (Chromium, WebKit).
+- Limite : téléchargement sous la CSP de production non rejoué en e2e (projet « pwa »).
+
+## NF-004 - Jouer en anglais (livré le 2026-12-04)
+
+- Spec : `docs/specs/details/TECHNIQUE/NF-004-banque-en.spec.md`.
+- Interface EN déjà livrée au fil de l'eau ; banque EN de 317 paires originales
+  (`src/mots/infrastructure/banque-en.json`), tirée quand la langue active est l'anglais.
+- Tests : `src/mots/infrastructure/banqueIntegree.test.ts`, e2e partie en anglais.
+- Limite : banque EN non relue par un anglophone.

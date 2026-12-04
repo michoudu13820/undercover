@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "NF-003",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "NF-003.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partage/stockagePersistant.test.ts",
+          "nom": "stockage persistant"
+        },
+        {
+          "fichier": "src/ui/ecrans/Fin.test.tsx",
+          "nom": "stockage persistant demandé"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

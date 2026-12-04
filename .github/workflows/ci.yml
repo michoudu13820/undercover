@@ -1,0 +1,106 @@
+# NF-007 : contrôles à chaque pull request et chaque push sur main ; déploiement Netlify seulement
+# si tous passent (deploy preview pour une PR, production pour main), puis smoke du site déployé.
+# Actions épinglées par empreinte (SHA) ; secrets : NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NETLIFY_CLI: netlify-cli@27.23.0
+  SITE_URL: https://undercover-telephone.netlify.app
+
+jobs:
+  controles:
+    name: Lint, tests, build, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # couverture du diff : historique de main nécessaire
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -b
+      - run: npx vitest run --coverage --coverage.reporter=lcov
+      - name: Conventions du projet
+        run: |
+          for convention in couches i18n_parity tracabilite e2e coverage; do
+            sh "scripts/validate_${convention}_convention.sh"
+          done
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test
+        env:
+          CI: 'true'
+
+  preview:
+    name: Deploy preview Netlify
+    needs: controles
+    # Les PR venues d'un fork n'ont pas accès aux secrets : pas de preview pour elles.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx -y "$NETLIFY_CLI" deploy --dir dist --alias "pr-${{ github.event.number }}"
+      - name: Smoke du deploy preview
+        run: sh scripts/smoke_post_deploiement.sh
+        env:
+          SMOKE_URL: https://pr-${{ github.event.number }}--undercover-telephone.netlify.app
+          SMOKE_SANTE: /
+          SMOKE_LECTURE: / /manifest.webmanifest /sw.js /icone-espion.svg
+
+  production:
+    name: Déploiement production Netlify
+    needs: controles
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ env.SITE_URL }}
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx -y "$NETLIFY_CLI" deploy --prod --dir dist
+      - name: Smoke de la production
+        run: sh scripts/smoke_post_deploiement.sh
+        env:
+          SMOKE_URL: ${{ env.SITE_URL }}
+          SMOKE_SANTE: /
+          SMOKE_LECTURE: / /manifest.webmanifest /sw.js /icone-espion.svg

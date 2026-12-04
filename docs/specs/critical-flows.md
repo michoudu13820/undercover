@@ -28,6 +28,7 @@ Règles du tableau :
 | Flux | Pourquoi critique | Test e2e (navigateur) | Test e2e API | Test de charge (k6) | Spec |
 |---|---|---|---|---|---|
 | Partie complète (préparation → distribution → vote → victoire → résultat enregistré) | cœur de valeur de l'app ; confidentialité des mots ; seule donnée conservée (historique) | `e2e/distribution.spec.ts::partie jusqu’à la victoire des Civils` (Chromium, WebKit) | sans objet | sans objet | `docs/specs/details/METIER/F-001-partie-complete.spec.md` |
+| Sauvegarde exportée puis importée (fichier non fiable fusionné dans le stockage) | seule protection contre la perte des données ; fichier externe validé avant toute écriture | `e2e/ecrans-hors-partie.spec.ts::sauvegarde exportée puis importée` (Chromium, WebKit) | sans objet | sans objet | `docs/specs/details/TECHNIQUE/NF-005-export-import.spec.md` |
 
 <!-- Exemple, à remplacer par les flux du projet :
 | Paiement d'une commande | argent | `e2e/paiement.spec.ts::paie une commande` | `tests/api/test_paiement.py::test_paiement_accepte` | `perf/paiement.js` | `docs/specs/details/Metier/F-012-paiement.spec.md` |

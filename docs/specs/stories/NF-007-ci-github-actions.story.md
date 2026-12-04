@@ -28,8 +28,17 @@ And   les actions GitHub sont épinglées par empreinte (SHA), aucun secret n'ap
       `npm audit --audit-level=high` est sans constat (TM-20)
 
 ## Notes
-- Prérequis utilisateur : créer le dépôt GitHub et relier le site Netlify au dépôt (« Import an
-  existing project ») ; `netlify.toml` porte déjà la commande de build et le dossier publié.
+- Pipeline écrit le 2026-12-04 : `.github/workflows/ci.yml`. Job `controles` (lint, tsc,
+  couverture, conventions, `npm audit --audit-level=high`, build, Playwright Chromium + WebKit +
+  « pwa ») ; jobs `preview` (PR, alias `pr-<n>`) et `production` (push sur `main`, environnement
+  GitHub `production`), qui déploient par `netlify-cli` (version épinglée) **après** `controles`,
+  puis lancent le smoke.
+- Choix : le déploiement part de GitHub Actions (pas des builds Git de Netlify), pour que rien ne
+  soit publié sans contrôles verts. Le site Netlify n'a donc pas à être relié au dépôt ; s'il l'est,
+  couper ses builds automatiques (Site configuration → Build & deploy → « Stop builds »).
+- Prérequis utilisateur : créer le dépôt GitHub et y pousser `main` ; ajouter les secrets
+  `NETLIFY_AUTH_TOKEN` (User settings → Applications → Personal access tokens) et
+  `NETLIFY_SITE_ID` (Site configuration → Site details → Site ID).
 - Outils du projet : `/ci-init` (pipeline), `/deploy-audit` (chaîne de déploiement).
 - Smoke : définir `SMOKE_URL` (URL du site) et `SMOKE_LECTURE` (ex. `/ /manifest.webmanifest`) ;
   pas de route `/health` (site statique) : `SMOKE_SANTE=/`.
@@ -40,4 +49,5 @@ And   les actions GitHub sont épinglées par empreinte (SHA), aucun secret n'ap
 - [ ] Smoke après déploiement vert ; `AGENTS.md` (« Déploiement ») et `docs/backlog.md` à jour
 
 ## Statut
-🔵 À faire
+🟡 En cours - pipeline écrit (2026-12-04), jamais exécuté : en attente du dépôt GitHub et des
+secrets Netlify (prérequis utilisateur).

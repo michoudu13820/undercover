@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "NF-005",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "NF-005.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/sauvegarde/application/sauvegarde.test.ts",
+          "nom": "exporter et importer"
+        },
+        {
+          "fichier": "src/ui/telechargement.test.ts",
+          "nom": "telechargerFichier"
+        },
+        {
+          "fichier": "e2e/ecrans-hors-partie.spec.ts",
+          "nom": "sauvegarde exportée puis importée"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "NF-005.Req-2",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/sauvegarde/domain/sauvegarde.test.ts",
+          "nom": "sauvegarde"
+        },
+        {
+          "fichier": "src/ui/ecrans/Sauvegarde.test.tsx",
+          "nom": "écran sauvegarde"
+        },
+        {
+          "fichier": "e2e/ecrans-hors-partie.spec.ts",
+          "nom": "sauvegarde exportée puis importée"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

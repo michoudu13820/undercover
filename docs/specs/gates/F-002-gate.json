@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-002",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-002.Req-1",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/mots/domain/pairesPerso.test.ts",
+          "nom": "paires perso"
+        },
+        {
+          "fichier": "src/ui/ecrans/MesPaires.test.tsx",
+          "nom": "mes paires"
+        },
+        {
+          "fichier": "src/mots/infrastructure/depotPairesPerso.test.ts",
+          "nom": "dépôt des paires perso"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-002.Req-2",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/ecrans/MesPaires.test.tsx",
+          "nom": "mes paires"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-002.Req-3",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/mots/application/chargerCandidates.test.ts",
+          "nom": "chargerCandidates"
+        },
+        {
+          "fichier": "e2e/ecrans-hors-partie.spec.ts",
+          "nom": "une paire perso ajoutée"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}
