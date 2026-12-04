@@ -93,4 +93,6 @@ const NEUTRES = new Set([
   'fin.points',
   'discussion.carte',
   'regles.mrWhite.titre',
+  'historique.mots',
+  'classement.detail',
 ])

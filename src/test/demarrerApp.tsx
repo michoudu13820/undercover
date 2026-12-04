@@ -1,7 +1,12 @@
 import { render } from '@testing-library/react'
 import { vi } from 'vitest'
 import { creerDepotHistorique, creerDepotJoueursMemorises } from '../historique'
-import { creerDepotPairesRecentes, type PaireDeMots } from '../mots'
+import {
+  creerChargeurCandidates,
+  creerDepotPairesPerso,
+  creerDepotPairesRecentes,
+  type PaireDeMots,
+} from '../mots'
 import { creerPaire } from '../mots/domain/paireDeMots'
 import type { Aleatoire } from '../partage/aleatoire'
 import type { EntreeJournal } from '../partage/journal'
@@ -33,15 +38,23 @@ export function dependancesDeTest({
   const journal = { erreur: vi.fn<(entree: EntreeJournal) => void>() }
   const horloge = { maintenant: () => HORODATAGE }
   const stockage = creerStockageVersionne({ stockage: localStorage, horloge, journal })
+  const depotPairesPerso = creerDepotPairesPerso(stockage)
   return {
     journal,
     stockage,
     depotJoueursMemorises: creerDepotJoueursMemorises(stockage),
+    depotPairesPerso,
     dependancesPartie: {
       depot: creerDepotPartieEnCours(stockage),
       pairesRecentes: creerDepotPairesRecentes(stockage),
+      // Comme dans main.tsx : banque (ici candidates) + paires perso (F-002).
       chargerCandidates:
-        chargerCandidates ?? (async () => candidates ?? [creerPaire('girafe', 'zèbre')]),
+        chargerCandidates ??
+        creerChargeurCandidates({
+          chargerBanque: async () => candidates ?? [creerPaire('girafe', 'zèbre')],
+          pairesPerso: depotPairesPerso,
+          journal,
+        }),
       aleatoire: aleatoire ?? { suivant: () => 0.99 },
       journal,
       historique: creerDepotHistorique(stockage),
@@ -57,6 +70,7 @@ export function demarrerApp(options: OptionsDemarrage = {}) {
     <App
       stockage={deps.stockage}
       depotJoueursMemorises={deps.depotJoueursMemorises}
+      depotPairesPerso={deps.depotPairesPerso}
       dependancesPartie={deps.dependancesPartie}
       preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
       miseAJour={options.miseAJour}

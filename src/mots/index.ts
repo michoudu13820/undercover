@@ -5,6 +5,15 @@ export type { ResultatTirage } from './domain/banqueDeMots'
 export { tirerPaire, type DependancesTirage } from './application/tirerPaire'
 export { chargerBanqueIntegree } from './infrastructure/banqueIntegree'
 export {
+  ajouterPairePerso,
+  retirerPairePerso,
+  MAX_PAIRES_PERSO,
+  NB_MAX_CARACTERES_MOT,
+  type ErreurPairePerso,
+} from './domain/pairesPerso'
+export { creerChargeurCandidates } from './application/chargerCandidates'
+export { creerDepotPairesPerso, type DepotPairesPerso } from './infrastructure/depotPairesPerso'
+export {
   creerDepotPairesRecentes,
   MAX_PAIRES_RECENTES,
   type DepotPairesRecentes,

@@ -7,8 +7,10 @@ export {
   type JoueurDuResultat,
   type ResultatDePartie,
   type RoleJoueur,
+  plusRecentesDAbord,
 } from './domain/resultatDePartie'
 export { enregistrerResultat } from './application/enregistrerResultat'
+export { effacerHistorique } from './application/effacerHistorique'
 export { creerDepotHistorique, type DepotHistorique } from './infrastructure/depotHistorique'
 export {
   creerDepotJoueursMemorises,

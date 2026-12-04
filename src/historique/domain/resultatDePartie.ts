@@ -38,6 +38,11 @@ export function ajouterAHistorique(historique: Historique, resultat: ResultatDeP
   return [...historique, resultat].slice(-MAX_PARTIES_HISTORIQUE)
 }
 
+/** Ordre d'affichage (F-003 Req-1) : la plus récente d'abord ; l'historique n'est pas modifié. */
+export function plusRecentesDAbord(historique: Historique): Historique {
+  return [...historique].reverse()
+}
+
 type Objet = Record<string, unknown>
 const estObjet = (v: unknown): v is Objet =>
   typeof v === 'object' && v !== null && !Array.isArray(v)

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DepotHistorique, DepotJoueursMemorises, ResultatDePartie } from '../historique'
 import type { Langue } from '../i18n/catalogues'
+import type { DepotPairesPerso } from '../mots'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { Horloge } from '../partage/horloge'
 import { CORRELATION_HORS_PARTIE } from '../partage/journal'
@@ -23,6 +24,9 @@ import {
   type ResultatFin,
 } from '../partie'
 import { Accueil } from './ecrans/Accueil'
+import { Classement } from './ecrans/Classement'
+import { Historique } from './ecrans/Historique'
+import { MesPaires } from './ecrans/MesPaires'
 import { Discussion } from './ecrans/Discussion'
 import { Devinette } from './ecrans/Devinette'
 import { Distribution } from './ecrans/Distribution'
@@ -46,6 +50,8 @@ export interface DependancesPartie extends Omit<DependancesCreation, 'depot'> {
 interface Props {
   stockage: StockageCleValeur
   depotJoueursMemorises: DepotJoueursMemorises
+  /** Paires de mots perso (F-002), aussi lues par le tirage. */
+  depotPairesPerso: DepotPairesPerso
   dependancesPartie: DependancesPartie
   preferencesParDefaut: Preferences
   /** Nouvelle version de l'app (service worker) ; défaut : aucune. */
@@ -59,6 +65,9 @@ interface Props {
 type Ecran =
   | { nom: 'accueil' }
   | { nom: 'regles' }
+  | { nom: 'historique' }
+  | { nom: 'classement' }
+  | { nom: 'mesPaires' }
   | { nom: 'preparation'; nomsMemorises: readonly string[]; lancementRefuse?: LancementRefuse }
   | { nom: 'partie'; partie: PartieEnJeu }
   | { nom: 'fin'; resultat: ResultatDePartie; enregistrement: ResultatFin }
@@ -77,6 +86,7 @@ function ecranDePartie(partie: Partie, deps: DependancesPartie): Ecran {
 export function App({
   stockage,
   depotJoueursMemorises,
+  depotPairesPerso,
   dependancesPartie,
   preferencesParDefaut,
   miseAJour = miseAJourInerte,
@@ -223,11 +233,26 @@ export function App({
           />
         ) : ecran.nom === 'regles' ? (
           <Regles surRetour={() => allerA({ nom: 'accueil' })} />
+        ) : ecran.nom === 'historique' ? (
+          <Historique
+            historique={dependancesPartie.historique}
+            surRetour={() => allerA({ nom: 'accueil' })}
+          />
+        ) : ecran.nom === 'mesPaires' ? (
+          <MesPaires depot={depotPairesPerso} surRetour={() => allerA({ nom: 'accueil' })} />
+        ) : ecran.nom === 'classement' ? (
+          <Classement
+            historique={dependancesPartie.historique.lire()}
+            surRetour={() => allerA({ nom: 'accueil' })}
+          />
         ) : (
           <Accueil
             surNouvellePartie={() =>
               allerA({ nom: 'preparation', nomsMemorises: depotJoueursMemorises.lire() })
             }
+            surHistorique={() => allerA({ nom: 'historique' })}
+            surClassement={() => allerA({ nom: 'classement' })}
+            surMesPaires={() => allerA({ nom: 'mesPaires' })}
             surRegles={() => allerA({ nom: 'regles' })}
           />
         )}

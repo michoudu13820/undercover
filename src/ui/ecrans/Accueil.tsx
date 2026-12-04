@@ -4,12 +4,24 @@ import { Bouton } from '../composants/Bouton'
 interface Props {
   /** Ouvre la préparation, préremplie par la liste mémorisée (F-001-1). */
   surNouvellePartie: () => void
+  /** Historique des parties (F-003). */
+  surHistorique: () => void
+  /** Classement cumulé (F-004). */
+  surClassement: () => void
+  /** Paires de mots perso (F-002). */
+  surMesPaires: () => void
   /** Ouvre les règles du jeu (UX-006). */
   surRegles: () => void
 }
 
 /** Accueil hors partie. */
-export function Accueil({ surNouvellePartie, surRegles }: Props) {
+export function Accueil({
+  surNouvellePartie,
+  surHistorique,
+  surClassement,
+  surMesPaires,
+  surRegles,
+}: Props) {
   const { t } = useI18n()
   return (
     <main className="ecran ecran--accueil">
@@ -18,6 +30,9 @@ export function Accueil({ surNouvellePartie, surRegles }: Props) {
         <Bouton variante="primaire" onClick={surNouvellePartie}>
           {t('accueil.nouvellePartie')}
         </Bouton>
+        <Bouton onClick={surHistorique}>{t('accueil.historique')}</Bouton>
+        <Bouton onClick={surClassement}>{t('accueil.classement')}</Bouton>
+        <Bouton onClick={surMesPaires}>{t('accueil.mesPaires')}</Bouton>
         <Bouton onClick={surRegles}>{t('accueil.regles')}</Bouton>
       </div>
     </main>

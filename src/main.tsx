@@ -3,7 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import { creerDepotHistorique, creerDepotJoueursMemorises } from './historique'
-import { chargerBanqueIntegree, creerDepotPairesRecentes } from './mots'
+import {
+  chargerBanqueIntegree,
+  creerChargeurCandidates,
+  creerDepotPairesPerso,
+  creerDepotPairesRecentes,
+} from './mots'
 import { aleatoireNavigateur } from './partage/aleatoire'
 import { horlogeSysteme } from './partage/horloge'
 import { creerJournalConsole } from './partage/journal'
@@ -20,11 +25,16 @@ const stockage = creerStockageVersionne({
   journal,
 })
 const depotJoueursMemorises = creerDepotJoueursMemorises(stockage)
+const depotPairesPerso = creerDepotPairesPerso(stockage)
 const dependancesPartie = {
   depot: creerDepotPartieEnCours(stockage),
   pairesRecentes: creerDepotPairesRecentes(stockage),
-  // Paires perso (F-002) à ajouter ici quand elles seront livrées.
-  chargerCandidates: chargerBanqueIntegree,
+  // Banque intégrée + paires perso (F-002).
+  chargerCandidates: creerChargeurCandidates({
+    chargerBanque: chargerBanqueIntegree,
+    pairesPerso: depotPairesPerso,
+    journal,
+  }),
   aleatoire: aleatoireNavigateur,
   journal,
   historique: creerDepotHistorique(stockage),
@@ -43,6 +53,7 @@ createRoot(document.getElementById('root')!).render(
     <App
       stockage={stockage}
       depotJoueursMemorises={depotJoueursMemorises}
+      depotPairesPerso={depotPairesPerso}
       dependancesPartie={dependancesPartie}
       preferencesParDefaut={{ langue: 'fr', theme: themeSysteme }}
       miseAJour={miseAJour}

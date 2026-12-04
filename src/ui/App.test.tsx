@@ -28,13 +28,22 @@ describe('App', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 
-  // source: NF-001 décision utilisateur du 2026-12-02 (contenu de l'accueil)
-  it('propose « Nouvelle partie » sur l’accueil, sans entrée Historique ni Classement', () => {
+  // source: NF-001 décision utilisateur du 2026-12-02 (contenu de l'accueil : Historique et
+  // Classement apparaissent une fois F-003 / F-004 livrées)
+  it('propose « Nouvelle partie » sur l’accueil, puis Historique, Classement, Mes paires et Règles du jeu', () => {
     demarrer()
 
     const accueil = screen.getByRole('main')
-    expect(within(accueil).getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
-    expect(screen.queryByText(/historique|classement/i)).not.toBeInTheDocument()
+    expect(within(accueil).getAllByRole('button').map((bouton) => bouton.textContent)).toEqual([
+      'Nouvelle partie',
+      'Historique',
+      'Classement',
+      'Mes paires',
+      'Règles du jeu',
+    ])
+    expect(within(accueil).getByRole('button', { name: 'Nouvelle partie' })).toHaveClass(
+      'bouton--primaire',
+    )
   })
 
   // source: NF-001 ux-ui « i18n », skill traduction ; décisions utilisateur du 2026-12-02
