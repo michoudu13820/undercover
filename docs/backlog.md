@@ -36,7 +36,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-010 | Ordre de choix des cartes tiré au sort à chaque partie - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
 | F-009 | Premier à parler : tiré au sort au 1er tour, puis voisin de gauche de l'éliminé - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
 | F-011 | Rôle spécial Cupidon : deux joueurs liés par le destin - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
-| F-012 | Option « Cumuler les rôles spéciaux » : un joueur peut en porter plusieurs, effets enchaînés (un Vengeur emporté par le lien se venge) | P3 | L | 🔵 Pending | post-v1 | utilisateur |
+| F-012 | Option « Cumuler les rôles spéciaux » (`docs/specs/stories/F-012-cumul-roles-speciaux.story.md`) | P3 | L | 🟡 In progress | post-v1 | utilisateur |
 
 F-011, F-012 : demandes utilisateur du 2026-12-07. Cupidon livré d'abord avec un seul rôle
 spécial par joueur (Q-3 de F-007) ; le cumul (F-012) attend sa spec : modèle de carte à plusieurs

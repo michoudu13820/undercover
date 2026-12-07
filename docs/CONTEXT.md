@@ -64,7 +64,8 @@ Détail : `docs/adr/001-regles-du-jeu.md` et spec `F-001`.
   au rôle d'un joueur, est attribué avec la carte qu'il tire et reste secret jusqu'à ce qu'il doive
   se révéler. Fantôme : vote après son élimination ; Vengeur (sauf Mr. White) : élimine un joueur
   après son élimination ; Justicier : tranche les égalités ; Cupidon (F-011) : lie deux joueurs,
-  l'élimination de l'un emporte l'autre. Un seul rôle spécial par joueur. Détail : ADR 002.
+  l'élimination de l'un emporte l'autre. Un seul rôle spécial par joueur, sauf option de cumul
+  (F-012). Détail : ADR 002.
 
 ## Arbitrages ouverts
 
@@ -92,6 +93,7 @@ Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans
 | Répartition : Civils > infiltrés bloquant ou conseillé ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-008) : conseillé seulement ; restent bloquants au moins 1 infiltré et au moins 2 Civils. RG-1 réécrite |
 | Premier à parler après une élimination ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-009) : 1er tour tiré au sort, jamais Mr. White ; ensuite, voisin de gauche = joueur en vie suivant l'éliminé au vote dans la liste, en bouclant, Mr. White compris ; après une vengeance, compté depuis le Vengeur. RG-4 réécrite |
 | Cupidon : les liés le savent-ils ? Mr. White emporté devine-t-il ? Cumul avec le Vengeur ? Victoire ? Trop peu de joueurs ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-011) : oui, sur leur carte ; oui, il devine ; un seul rôle spécial par joueur (cumul = F-012) ; victoire par camp inchangée ; « Lancer » bloqué si les rôles cochés demandent plus de cartes que de joueurs |
+| Cumul des rôles spéciaux : option, placement, ordre Vengeur / lié ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-012) : case « Cumuler les rôles spéciaux » décochée par défaut, mémorisée ; chaque rôle sur une carte tirée au hasard parmi toutes (Cupidon sur 2 cartes différentes, Vengeur jamais Mr. White) ; vengeance d'abord, puis le lié emporté, puis un seul test de victoire |
 
 ## Hors périmètre (assumé)
 
