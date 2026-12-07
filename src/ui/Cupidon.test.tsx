@@ -122,7 +122,14 @@ describe('élimination par le destin (F-011)', () => {
     await continuer()
 
     expect(screen.getByText('Emma quitte la partie.')).toBeInTheDocument()
-    expect(screen.getByText('Son destin était lié à celui de David.')).toBeInTheDocument()
+    const destin = screen.getByText('Son destin était lié à celui de David.')
+    // Audit 2026-12-07, constat 2 : le camp prime, la phrase du lien vient dessous, en contexte.
+    expect(
+      screen.getByText('Son rôle : Mr. White').compareDocumentPosition(destin) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(destin).toHaveClass('elimination__destin')
+    expect(destin).not.toHaveClass('elimination__role')
     expect(screen.getByText('Rôle spécial : Cupidon')).toBeInTheDocument()
 
     // Emma, Mr. White emportée par le destin, devine quand même.

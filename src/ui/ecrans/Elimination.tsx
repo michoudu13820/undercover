@@ -32,11 +32,12 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
         <p id={idAnnonce} className="elimination__annonce">
           {t('elimination.annonce', { nom })}
         </p>
-        {parDestin && nomDuLie && (
-          <p className="elimination__role">{t('elimination.parDestin', { nom: nomDuLie })}</p>
-        )}
         {role && (
           <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
+        )}
+        {/* Audit 2026-12-07, constat 2 : le lien en contexte, sous le camp qui décide de la suite. */}
+        {parDestin && nomDuLie && (
+          <p className="elimination__destin">{t('elimination.parDestin', { nom: nomDuLie })}</p>
         )}
         {/* F-012 : tous ses rôles spéciaux, avec le cumul. */}
         {rolesSpeciaux.map((roleSpecial) => (

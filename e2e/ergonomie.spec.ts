@@ -494,6 +494,44 @@ test('carte retournée : tout le contenu tient (Mr. White avec rôle spécial, e
   expect(contenu).toBeLessThanOrEqual(visible + 1)
 })
 
+// source: audit 2026-12-07, constat 1
+test('carte retournée à quatre rôles cumulés : tout le contenu tient, le mot reste dans la carte', async ({
+  page,
+}) => {
+  // Hasard figé : la carte 3 reçoit les quatre rôles ; l'autre Cupidon, carte 2, a 20 caractères.
+  await page.addInitScript(() => {
+    Math.random = () => 0.99
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click()
+  for (const nom of ['Alice', 'Bartholomée-Aurélien', 'Chloé']) {
+    await page.getByRole('textbox', { name: 'Nom du joueur' }).fill(nom)
+    await page.getByRole('button', { name: 'Ajouter' }).click()
+  }
+  await page.getByRole('switch', { name: 'Ajouter des rôles spéciaux' }).click()
+  await page.getByRole('checkbox', { name: /^Cumuler les rôles spéciaux/ }).click()
+  await page.getByRole('button', { name: 'Lancer' }).click()
+  for (const numero of [1, 2]) {
+    await cestMoi(page)
+    await page.getByRole('button', { name: `Carte ${numero}`, exact: true }).click()
+    await page.getByRole('button', { name: /Touche la carte pour la recacher/ }).press('Enter')
+  }
+  await cestMoi(page)
+  await page.getByRole('button', { name: 'Carte 3', exact: true }).click()
+  const carte = page.getByRole('button', { name: /Touche la carte pour la recacher/ })
+  await expect(carte.getByText('Rôle spécial : Cupidon')).toBeVisible()
+  const { contenu, visible, motDansLaCarte } = await carte.evaluate((e) => {
+    const mot = e.querySelector('[data-testid="mot-revele"]') as HTMLElement
+    return {
+      contenu: e.scrollHeight,
+      visible: e.clientHeight,
+      motDansLaCarte: mot.getBoundingClientRect().top >= e.getBoundingClientRect().top,
+    }
+  })
+  expect(contenu).toBeLessThanOrEqual(visible + 1)
+  expect(motDansLaCarte).toBe(true)
+})
+
 // source: audit 2026-12-04, constat 19
 test('historique : le camp gagnant en tête de carte, la date d’un seul tenant', async ({
   page,

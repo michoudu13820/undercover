@@ -467,7 +467,13 @@
   z-index: var(--z-carte-retournee);
   margin: auto;
   width: min(calc(100% - 2 * var(--space-4)), 420px);
-  height: 360px;
+  /* Audit 2026-12-07, constat 1 : grandit avec ses rôles cumulés, défile au-delà de l'écran ;
+     « safe » garde le mot dans la carte quand le contenu dépasse. */
+  height: fit-content;
+  min-height: 360px;
+  max-height: calc(100svh - 2 * var(--space-4));
+  overflow-y: auto;
+  justify-content: safe center;
   aspect-ratio: auto;
   background: var(--color-surface);
   color: var(--color-text);
@@ -724,6 +730,13 @@
 /* Le camp décide de la suite ; le rôle spécial vient dessous, en plus petit (constat 14). */
 .elimination__role--special {
   font-size: var(--font-size-lg);
+}
+
+/* Élimination par le destin (F-011) : le lien en contexte, sous le camp (audit 2026-12-07, constat 2). */
+.elimination__destin {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 .tuile--eliminee {
