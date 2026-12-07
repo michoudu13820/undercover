@@ -87,9 +87,10 @@ describe('partie aux rôles cumulés (F-012)', () => {
       }),
     )
     await userEvent.click(oui())
-    for (const role of ['Vengeur', 'Fantôme', 'Justicier', 'Cupidon']) {
-      expect(screen.getByText(`Rôle spécial : ${role}`)).toBeInTheDocument()
-    }
+    // Audit 2026-12-07, constat 3 : une seule ligne au pluriel à l'élimination.
+    expect(
+      screen.getByText('Rôles spéciaux : Vengeur, Fantôme, Justicier, Cupidon'),
+    ).toBeInTheDocument()
 
     // Vengeance d'abord (F-012), puis Bruno emporté par le destin.
     await continuer()
@@ -104,9 +105,10 @@ describe('partie aux rôles cumulés (F-012)', () => {
     const chloe = within(screen.getByRole('list', { name: 'Joueurs et rôles' }))
       .getByText('Chloé')
       .closest('li') as HTMLElement
-    for (const role of ['Vengeur', 'Fantôme', 'Justicier', 'Cupidon']) {
-      expect(chloe).toHaveTextContent(role)
-    }
+    // Audit 2026-12-07, constat 4 : les rôles spéciaux sur une ligne, distincts du camp.
+    expect(within(chloe).getByText('Vengeur, Fantôme, Justicier, Cupidon')).toHaveClass(
+      'carte-fin__speciaux',
+    )
 
     await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })

@@ -43,12 +43,14 @@ export function DetailResultat({ resultat }: Props) {
               </span>
               <span className="carte-fin__role">{t(`role.${role}`)}</span>
               {/* F-007 Req-9 : rôle spécial à côté du camp, élimination par le Vengeur. */}
-              {/* F-012 : avec le cumul, chacun de ses rôles spéciaux. */}
-              {[...(roleSpecial ? [roleSpecial] : []), ...(autresRolesSpeciaux ?? [])].map((r) => (
-                <span key={r} className="carte-fin__role">
-                  {t(`roleSpecial.${r}`)}
+              {/* F-012, audit 2026-12-07 constat 4 : sur une ligne, distincts du camp. */}
+              {roleSpecial && (
+                <span className="carte-fin__speciaux">
+                  {[roleSpecial, ...(autresRolesSpeciaux ?? [])]
+                    .map((r) => t(`roleSpecial.${r}`))
+                    .join(', ')}
                 </span>
-              ))}
+              )}
               {vengees.has(id) && <span className="carte-fin__detail">{t('fin.parVengeur')}</span>}
               {/* F-011 : lié emporté par le destin. */}
               {emportes.has(id) && <span className="carte-fin__detail">{t('fin.parDestin')}</span>}

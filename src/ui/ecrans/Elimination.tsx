@@ -39,12 +39,14 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
         {parDestin && nomDuLie && (
           <p className="elimination__destin">{t('elimination.parDestin', { nom: nomDuLie })}</p>
         )}
-        {/* F-012 : tous ses rôles spéciaux, avec le cumul. */}
-        {rolesSpeciaux.map((roleSpecial) => (
-          <p key={roleSpecial} className="elimination__role elimination__role--special">
-            {t('elimination.roleSpecial', { role: t(`roleSpecial.${roleSpecial}`) })}
+        {/* F-012, audit 2026-12-07 constat 3 : tous ses rôles spéciaux, sur une seule ligne. */}
+        {rolesSpeciaux.length > 0 && (
+          <p className="elimination__role elimination__role--special">
+            {t(rolesSpeciaux.length > 1 ? 'elimination.rolesSpeciaux' : 'elimination.roleSpecial', {
+              role: rolesSpeciaux.map((r) => t(`roleSpecial.${r}`)).join(', '),
+            })}
           </p>
-        ))}
+        )}
       </section>
       <div className="ecran__actions">
         <Bouton

@@ -602,3 +602,63 @@ test('thème sombre : contrôles natifs sombres, voile plus marqué', async ({ p
   expect(schema).toBe('dark')
   expect(voile).toBe('rgba(0, 0, 0, 0.7)')
 })
+
+// source: audit 2026-12-07, constats 5, 7, 8 et 11
+test('finitions de l’audit du 2026-12-07 : cumul séparé, prénom long lisible, tuile éliminée, champs de paires', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.99
+  })
+  await page.goto('/')
+
+  // Constat 11 : les champs de Mes paires occupent toute la largeur du formulaire.
+  await page.getByRole('button', { name: 'Mes paires' }).click()
+  const champ = page.locator('.paires__formulaire .champ__saisie').first()
+  const largeurs = await champ.evaluate((e) => ({
+    champ: e.getBoundingClientRect().width,
+    formulaire: (e.closest('.paires__formulaire') as HTMLElement).getBoundingClientRect().width,
+  }))
+  expect(largeurs.champ).toBeGreaterThan(largeurs.formulaire * 0.9)
+  await page.getByRole('button', { name: 'Retour' }).click()
+
+  // Constat 5 : la case du cumul est séparée des rôles.
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click()
+  for (const nom of ['Maximilien-Alexandre', 'Bruno', 'Chloé', 'David']) {
+    await page.getByRole('textbox', { name: 'Nom du joueur' }).fill(nom)
+    await page.getByRole('button', { name: 'Ajouter' }).click()
+  }
+  await page.getByRole('switch', { name: 'Ajouter des rôles spéciaux' }).click()
+  const cumul = page.locator('.role-special--cumul')
+  expect(await cumul.evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('solid')
+  await page.getByRole('switch', { name: 'Ajouter des rôles spéciaux' }).click()
+  await page.getByRole('button', { name: 'Lancer' }).click()
+
+  // Constat 7 : un prénom de 20 caractères tient en un corps réduit, coupé au tiret.
+  const nom = page.getByTestId('annonce-nom')
+  await expect(nom).toHaveText('Maximilien-Alexandre')
+  const annonce = await nom.evaluate((e) => ({
+    taille: parseFloat(getComputedStyle(e).fontSize),
+    coupure: getComputedStyle(e).overflowWrap,
+  }))
+  expect(annonce.taille).toBeLessThan(48)
+  expect(annonce.coupure).toBe('break-word')
+
+  // Constat 8 : sur une tuile éliminée, le camp est en poids normal (Bruno, Civil, éliminé).
+  for (const numero of [1, 2, 3, 4]) {
+    if (numero > 1) await cestMoi(page)
+    else await page.getByRole('dialog').getByRole('button', { name: 'C’est moi' }).click()
+    await carte(page, `Carte ${numero}`).click()
+    await recacher(page)
+  }
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+  await page
+    .getByRole('list', { name: 'Désigner l’éliminé' })
+    .getByRole('button', { name: 'Bruno' })
+    .click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await expect(page.getByText('Tour 2')).toBeVisible()
+  const camp = page.locator('.tuile--eliminee .carte__aide').first()
+  expect(await camp.evaluate((e) => getComputedStyle(e).fontWeight)).toBe('400')
+})

@@ -16,12 +16,15 @@ describe('règles du jeu', () => {
       'Le tour de parole',
       'Le vote',
       'Mr. White',
+      'Les points',
       'Rôles spéciaux (en option)',
+    ])
+    // Audit 2026-12-07, constat 9 : les rôles spéciaux en sous-sections.
+    expect(screen.getAllByRole('heading', { level: 3 }).map((titre) => titre.textContent)).toEqual([
       'Le Fantôme',
       'Le Vengeur',
       'Le Justicier',
       'Cupidon',
-      'Les points',
     ])
     // req: F-011
     expect(

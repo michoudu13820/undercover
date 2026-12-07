@@ -55,7 +55,7 @@ describe('Cupidon à la préparation (F-011)', () => {
     expect(screen.getByRole('button', { name: 'Lancer' })).toBeDisabled()
     expect(
       screen.getByText(
-        'Trop de rôles spéciaux pour si peu de joueurs : décoche-en un (Cupidon compte pour deux)',
+        'Trop de rôles spéciaux pour si peu de joueurs : décoche-en un, ou coche « Cumuler les rôles spéciaux » (Cupidon compte pour deux)',
       ),
     ).toBeInTheDocument()
 

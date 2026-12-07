@@ -336,11 +336,13 @@
   margin: 0;
   max-width: 100%;
   color: var(--color-text);
-  font-size: var(--font-size-4xl);
+  /* Audit 2026-12-07, constat 7 : le corps s'adapte à l'écran ; coupure aux espaces et tirets
+     d'abord, un prénom de 20 caractères sans espace revient quand même à la ligne. */
+  font-size: clamp(var(--font-size-3xl), 11vw, var(--font-size-4xl));
   font-weight: 700;
   line-height: 1.1;
-  /* Un prénom de 20 caractères sans espace revient à la ligne, jamais tronqué. */
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .annonce-joueur .bouton {
@@ -454,6 +456,13 @@
 
 .tuile__nom {
   font-size: 1rem;
+}
+
+/* Audit 2026-12-07, constat 8 : camp et rôles d'une tuile en petit, poids normal, coupés aux mots. */
+.tuile .carte__aide {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  overflow-wrap: break-word;
 }
 
 .carte__dos {
@@ -647,6 +656,13 @@
   font-size: var(--font-size-sm);
 }
 
+/* Audit 2026-12-07, constat 4 : les rôles spéciaux sur une ligne, distincts du camp. */
+.carte-fin__speciaux {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-style: italic;
+}
+
 .carte-fin__badge {
   margin-top: var(--space-half);
   padding: 0 var(--space-2);
@@ -776,6 +792,18 @@
 .regles__section p {
   margin: 0;
   color: var(--color-text-secondary);
+}
+
+/* Audit 2026-12-07, constat 9 : chaque rôle spécial en sous-section de « Rôles spéciaux ». */
+.regles__sous-section {
+  margin: var(--space-3) 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border);
+}
+
+.regles__sous-titre {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
 }
 
 /* Historique (F-003) et classement (F-004) : une carte par partie ou par joueur, pleine largeur. */
@@ -1023,6 +1051,18 @@
   grid-column: 2;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+/* Audit 2026-12-07, constat 5 : le cumul n'est pas un rôle, il est séparé de la liste. */
+.role-special--cumul {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Audit 2026-12-07, constat 11 : champs de Mes paires sur toute la largeur. */
+.paires__formulaire .champ__saisie {
+  width: 100%;
 }
 
 /* Carte retournée : rôle spécial sous le mot ; vote : rappel du Fantôme. */

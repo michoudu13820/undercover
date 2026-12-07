@@ -239,6 +239,10 @@ describe('élimination, Fantôme et Vengeur', () => {
 
     expect(screen.getByRole('heading', { name: 'Vengeance' })).toBeInTheDocument()
     expect(screen.getByText('David, le Vengeur, peut éliminer un joueur.')).toBeInTheDocument()
+    // Audit 2026-12-07, constat 10 : « Ne pas se venger » reste à portée, barre fixée en bas.
+    expect(screen.getByRole('button', { name: 'Ne pas se venger' }).parentElement).toHaveClass(
+      'ecran__actions--fixes',
+    )
     const choix = screen.getByRole('list', { name: 'Joueur à éliminer' })
     expect(
       within(choix)

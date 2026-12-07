@@ -53,8 +53,8 @@ Sur la préparation (F-001 Req-1, Req-2), une section « Rôles spéciaux » per
 - Chaque rôle coché est présent en **un seul exemplaire** (Q-2), sauf Cupidon, posé sur 2 cartes
   (Req-12) ; un joueur n'a jamais plus d'un rôle spécial (Q-3), sauf option de cumul (Req-13).
 - Rôles cochés demandant plus de cartes que de joueurs (Cupidon compte pour deux) : lancement
-  refusé, raison « Trop de rôles spéciaux pour si peu de joueurs : décoche-en un (Cupidon compte
-  pour deux) » (F-011).
+  refusé, raison « Trop de rôles spéciaux pour si peu de joueurs : décoche-en un, ou coche « Cumuler
+  les rôles spéciaux » (Cupidon compte pour deux) » (F-011, F-012).
 - Interrupteur activé avec aucune case cochée : lancement refusé, raison affichée « Choisis au
   moins un rôle spécial » (Q-1).
 - Aucun nombre minimal de joueurs en plus de RG-1 : 3 joueurs suffisent pour 3 rôles spéciaux (Q-4).
@@ -243,8 +243,9 @@ questions ouvertes) :
 | `regles.vote.texte` (modifié) | Après chaque tour, le groupe vote à voix haute pour éliminer un joueur ; son rôle est alors révélé. En cas d’égalité, l’application tire l’éliminé au sort parmi les ex aequo, sauf si le Justicier est en jeu. | After each round, the group votes out loud to eliminate a player, whose role is then revealed. In case of a tie, the app draws the eliminated player at random among the tied players, unless the Judge is in play. |
 
 **Critères d'acceptation**
-- Les sections s'affichent dans l'ordre : rôles, tour de parole, vote, Mr. White, rôles spéciaux,
-  Fantôme, Vengeur, Justicier, points ; toujours affichées, que l'option soit utilisée ou non.
+- Les sections s'affichent dans l'ordre : rôles, tour de parole, vote, Mr. White, points, rôles
+  spéciaux ; Fantôme, Vengeur, Justicier et Cupidon en sous-sections de « Rôles spéciaux »
+  (audit 2026-12-07, constat 9) ; toujours affichées, que l'option soit utilisée ou non.
 - Chaque clé existe dans les deux catalogues (test de parité des catalogues, NF-004).
 
 **Cas limites**
@@ -530,7 +531,7 @@ Feature: Rôles spéciaux
   Scenario Outline: Règles du jeu à jour
     Given la langue <langue>
     When j'ouvre "Règles du jeu"
-    Then les sections <fantome>, <vengeur> et <justicier> s'affichent avant celle des points
+    Then les sous-sections <fantome>, <vengeur> et <justicier> s'affichent dans « Rôles spéciaux », après celle des points
     Examples:
       | langue | fantome    | vengeur     | justicier   |
       | FR     | Le Fantôme | Le Vengeur  | Le Justicier |
