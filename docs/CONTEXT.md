@@ -12,10 +12,12 @@
 | Joueur | Personne participant à la partie, identifiée par un nom unique dans la partie | utilisateur, compte |
 | Liste de joueurs | Joueurs inscrits avant le lancement ; mémorisée localement pour la partie suivante | lobby |
 | Rôle | Camp secret d'un joueur : Civil, Undercover ou Mr. White | équipe, statut |
-| Rôle spécial | Pouvoir optionnel qui s'ajoute au rôle d'un joueur sans le remplacer : Fantôme, Vengeur ou Justicier ; porté par la carte, découvert avec le mot, secret jusqu'à sa révélation (F-007) | pouvoir, statut, 4e rôle |
+| Rôle spécial | Pouvoir optionnel qui s'ajoute au rôle d'un joueur sans le remplacer : Fantôme, Vengeur, Justicier ou Cupidon ; porté par la carte, découvert avec le mot, secret jusqu'à sa révélation (F-007) | pouvoir, statut, 4e rôle |
 | Fantôme | Rôle spécial : une fois éliminé, continue de voter (F-007) | revenant |
 | Vengeur | Rôle spécial : une fois éliminé, et si ce n'est pas Mr. White, peut éliminer un joueur (F-007 ; jamais posé sur une carte Mr. White, ADR 002) | chasseur |
 | Justicier | Rôle spécial : en cas d'égalité, choisit l'éliminé parmi les ex aequo au lieu du tirage au sort (F-007) | juge, arbitre |
+| Cupidon | Rôle spécial porté par 2 cartes : les deux joueurs qui les tirent sont liés par le destin, quel que soit leur camp ; si l'un est éliminé, l'autre l'est aussi (F-011) | amoureux |
+| Élimination par le destin | Élimination du lié encore en vie d'un joueur Cupidon éliminé, juste après la sienne, avant le test de victoire (F-011) | |
 | Vengeance | Élimination faite par le Vengeur juste après la sienne, avant le test de victoire (F-007) | |
 | Révélation | Moment où un rôle spécial devient connu de tous : le Justicier qui tranche, l'élimination de son porteur, l'écran de fin (F-007) | |
 | Civil | Rôle majoritaire ; reçoit le mot des civils | citoyen |
@@ -61,7 +63,8 @@ Détail : `docs/adr/001-regles-du-jeu.md` et spec `F-001`.
 - **RG-10** (F-007, demande du 2026-12-04) : rôles spéciaux en option au lancement ; chacun s'ajoute
   au rôle d'un joueur, est attribué avec la carte qu'il tire et reste secret jusqu'à ce qu'il doive
   se révéler. Fantôme : vote après son élimination ; Vengeur (sauf Mr. White) : élimine un joueur
-  après son élimination ; Justicier : tranche les égalités. Détail des règles : ADR 002.
+  après son élimination ; Justicier : tranche les égalités ; Cupidon (F-011) : lie deux joueurs,
+  l'élimination de l'un emporte l'autre. Un seul rôle spécial par joueur. Détail : ADR 002.
 
 ## Arbitrages ouverts
 
@@ -88,6 +91,7 @@ Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans
 | Révélation à l'élimination, Fantôme (vote, parole), points, historique, noms EN ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : révélé avec le camp ; vote à voix haute sans parler ; barème inchangé ; rôle et « éliminé par le Vengeur » gardés ; Ghost, Avenger, Judge |
 | Répartition : Civils > infiltrés bloquant ou conseillé ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-008) : conseillé seulement ; restent bloquants au moins 1 infiltré et au moins 2 Civils. RG-1 réécrite |
 | Premier à parler après une élimination ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-009) : 1er tour tiré au sort, jamais Mr. White ; ensuite, voisin de gauche = joueur en vie suivant l'éliminé au vote dans la liste, en bouclant, Mr. White compris ; après une vengeance, compté depuis le Vengeur. RG-4 réécrite |
+| Cupidon : les liés le savent-ils ? Mr. White emporté devine-t-il ? Cumul avec le Vengeur ? Victoire ? Trop peu de joueurs ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-011) : oui, sur leur carte ; oui, il devine ; un seul rôle spécial par joueur (cumul = F-012) ; victoire par camp inchangée ; « Lancer » bloqué si les rôles cochés demandent plus de cartes que de joueurs |
 
 ## Hors périmètre (assumé)
 

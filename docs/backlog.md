@@ -35,6 +35,12 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | UX-011 | Distribution : pop-up « C'est ton tour », prénom en grand - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
 | F-010 | Ordre de choix des cartes tiré au sort à chaque partie - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
 | F-009 | Premier à parler : tiré au sort au 1er tour, puis voisin de gauche de l'éliminé - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
+| F-011 | Rôle spécial Cupidon : deux joueurs liés par le destin (`docs/specs/stories/F-011-cupidon.story.md`) | P2 | M | 🟡 In progress | post-v1 | utilisateur |
+| F-012 | Option « Cumuler les rôles spéciaux » : un joueur peut en porter plusieurs, effets enchaînés (un Vengeur emporté par le lien se venge) | P3 | L | 🔵 Pending | post-v1 | utilisateur |
+
+F-011, F-012 : demandes utilisateur du 2026-12-07. Cupidon livré d'abord avec un seul rôle
+spécial par joueur (Q-3 de F-007) ; le cumul (F-012) attend sa spec : modèle de carte à plusieurs
+rôles, migration de la partie en cours, enchaînement des effets.
 
 F-008, UX-011, F-009, F-010 : demandes utilisateur du 2026-12-07, livrées le même jour. F-008
 assouplit RG-1 et F-009 change RG-4 (`docs/CONTEXT.md`, arbitrages consignés) ; spec F-001 et
