@@ -83,6 +83,8 @@ Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans
 | Vengeur : cible, caractère facultatif, test de victoire avant ou après ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : tout joueur en vie (Mr. White ciblé devine), facultative, vengeance puis un seul test de victoire |
 | Justicier éliminé, concerné par l'égalité, révélé ensuite ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : éliminé → tirage ; concerné → tranche quand même ; reste révélé |
 | Révélation à l'élimination, Fantôme (vote, parole), points, historique, noms EN ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : révélé avec le camp ; vote à voix haute sans parler ; barème inchangé ; rôle et « éliminé par le Vengeur » gardés ; Ghost, Avenger, Judge |
+| Répartition : Civils > infiltrés bloquant ou conseillé ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-008) : conseillé seulement ; restent bloquants au moins 1 infiltré et au moins 2 Civils. RG-1 sera réécrite à la livraison |
+| Premier à parler après une élimination ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-009) : 1er tour tiré au sort, jamais Mr. White ; ensuite, voisin de gauche = joueur en vie suivant l'éliminé au vote dans la liste, en bouclant, Mr. White compris ; après une vengeance, compté depuis le Vengeur. RG-4 sera réécrite à la livraison |
 
 ## Hors périmètre (assumé)
 
