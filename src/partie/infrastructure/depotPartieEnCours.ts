@@ -94,7 +94,19 @@ function estPartie(valeur: unknown): valeur is Partie {
     eliminations.every(estElimination) &&
     (valeur.rolesSpeciaux === undefined ||
       (Array.isArray(valeur.rolesSpeciaux) && valeur.rolesSpeciaux.every(estRoleSpecial))) &&
-    (valeur.justicierRevele === undefined || typeof valeur.justicierRevele === 'boolean')
+    (valeur.justicierRevele === undefined || typeof valeur.justicierRevele === 'boolean') &&
+    (valeur.ordreDistribution === undefined ||
+      estPermutation(valeur.ordreDistribution, joueurs.length))
+  )
+}
+
+/** Ordre de distribution (F-010) : chaque indice de joueur, une seule fois. */
+function estPermutation(valeur: unknown, nb: number): boolean {
+  return (
+    Array.isArray(valeur) &&
+    valeur.length === nb &&
+    valeur.every((v) => estEntier(v, 0) && v < nb) &&
+    new Set(valeur).size === nb
   )
 }
 

@@ -156,6 +156,29 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
   })
 })
 
+describe('ordre de distribution (F-010)', () => {
+  // req: F-010
+  it('restitue l’ordre de distribution tiré', () => {
+    const { depot } = creer()
+    const partie: Partie = { ...PARTIE, ordreDistribution: [2, 0, 1] }
+    depot.enregistrer(partie)
+    expect(depot.lire()).toEqual(partie)
+  })
+
+  // req: F-010
+  it.each([
+    ['avec un doublon', [0, 0, 1]],
+    ['trop court', [0, 1]],
+    ['hors liste', [0, 1, 3]],
+    ['non entier', [0, 1, 1.5]],
+    ['qui n’est pas une liste', '012'],
+  ])('met de côté un ordre de distribution %s', (_cas, ordreDistribution) => {
+    const { depot } = creer()
+    stocker({ ...PARTIE, ordreDistribution })
+    expect(depot.lire()).toBeNull()
+  })
+})
+
 describe('partie en cours avec rôles spéciaux (F-007)', () => {
   const AVEC_ROLES: Partie = {
     ...PARTIE,

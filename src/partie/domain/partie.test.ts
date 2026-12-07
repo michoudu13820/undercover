@@ -73,6 +73,38 @@ describe('machine à états de la partie', () => {
     expect(roleDe(jouer(suivante, choisir(0)), 'j2')).toBe('undercover')
   })
 
+  // req: F-010
+  it('suit l’ordre de distribution tiré : premier joueur, puis les suivants, puis la discussion', () => {
+    const tiree = nouvellePartie('p1', JOUEURS, CARTES, MOTS, [], [2, 0, 1])
+    expect(tiree.ordreDistribution).toEqual([2, 0, 1])
+    expect(tiree.etat).toEqual({ nom: 'distribution', joueur: 2, carte: null, retournee: false })
+
+    const apresChloe = jouer(tiree, choisir(0), recacher)
+    expect(apresChloe.cartes[0].joueurId).toBe('j3')
+    expect(apresChloe.etat).toEqual({
+      nom: 'distribution',
+      joueur: 0,
+      carte: null,
+      retournee: false,
+    })
+
+    const apresAlice = jouer(apresChloe, choisir(1), recacher)
+    expect(apresAlice.etat).toEqual({
+      nom: 'distribution',
+      joueur: 1,
+      carte: null,
+      retournee: false,
+    })
+
+    expect(jouer(apresAlice, choisir(2), recacher).etat.nom).toBe('discussion')
+  })
+
+  // req: F-010
+  it('sans ordre tiré (partie d’avant F-010) : ordre de la liste', () => {
+    const ancienne = jouer(partie(), choisir(0), recacher, choisir(1), recacher)
+    expect(ancienne.etat).toEqual({ nom: 'distribution', joueur: 2, carte: null, retournee: false })
+  })
+
   // req: F-001.Req-4
   it('refuse une carte inexistante', () => {
     expect(transition(partie(), choisir(3))).toEqual({ ok: false, raison: 'carteIndisponible' })

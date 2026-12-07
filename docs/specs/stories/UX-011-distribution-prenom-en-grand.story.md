@@ -76,10 +76,11 @@ Then  le prénom est lisible (contraste AA) et les textes sont traduits (« Your
   contraste dans les deux thèmes. Mettre à jour les e2e existants qui distribuent les cartes.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (test vu échouer avant le code)
-- [ ] Tests passent, e2e verts (Chromium, WebKit)
-- [ ] Documentation mise à jour (F-001 Req-3 / Req-4, flux critique « distribution »)
-- [ ] Backlog : UX-011 retiré et consigné dans `docs/done.md`
+- [x] Code implémenté et testé (test vu échouer avant le code)
+- [x] Tests passent, e2e verts (Chromium, WebKit)
+- [x] Documentation mise à jour (F-001 Req-3 / Req-4, flux critique « distribution »)
+- [x] Backlog : UX-011 retiré et consigné dans `docs/done.md`
 
 ## Statut
-🔵 À faire
+✅ Done (2026-12-07) - branche `feat/f-008-f-011-regles-et-distribution`. Revue (`/review`) non passée.
+Écarts : la pop-up est un état d’interface, pas un indicateur enregistré dans la partie (le comportement au rechargement est le même : elle se rouvre) ; la consigne sous la pop-up garde le prénom (« Au tour de <prénom> : choisis une carte »).

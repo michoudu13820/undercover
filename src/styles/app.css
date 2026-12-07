@@ -164,6 +164,16 @@
   color: var(--color-text-secondary);
 }
 
+/* F-008 : répartition déséquilibrée, conseil non bloquant. */
+.repartition__conseil {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
 /* Champ de saisie (formulaire noValidate, validation applicative i18n). */
 .champ__libelle {
   display: block;
@@ -305,6 +315,49 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-3);
+}
+
+/* UX-011 : pop-up « C'est ton tour », le prénom lisible d'un coup d'œil. */
+.annonce-joueur {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.annonce-joueur__ligne {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+}
+
+.annonce-joueur__nom {
+  margin: 0;
+  max-width: 100%;
+  color: var(--color-text);
+  font-size: var(--font-size-4xl);
+  font-weight: 700;
+  line-height: 1.1;
+  /* Un prénom de 20 caractères sans espace revient à la ligne, jamais tronqué. */
+  overflow-wrap: anywhere;
+}
+
+.annonce-joueur .bouton {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .annonce-joueur {
+    animation: annonce-apparition var(--duration-base) ease-out;
+  }
+}
+
+@keyframes annonce-apparition {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 /* Distribution : cartes face cachée à choisir (F-001 Req-4) et tuiles des joueurs (Req-13). */

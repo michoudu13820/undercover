@@ -32,6 +32,69 @@ const voter: ActionPartie = { type: 'passerAuVote' }
 const eliminer = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
 const continuer: ActionPartie = { type: 'continuer' }
 
+describe('premier à parler après une élimination : voisin de gauche (F-009)', () => {
+  // Alice, Bruno, Chloé (Civils), David (Undercover), Emma (Mr. White).
+  const premierApres = (depart: Partie, ...actions: ActionPartie[]) => {
+    const apres = jouer(depart, fixe(0.99), ...actions)
+    return apres.etat.nom === 'discussion' ? apres.joueurs[apres.etat.premier].nom : apres.etat.nom
+  }
+
+  // req: F-009
+  it('le joueur en vie qui suit l’éliminé dans la liste parle en premier, quel que soit le tirage', () => {
+    expect(premierApres(enDiscussion(CINQ), voter, eliminer('j3'), continuer)).toBe('David')
+    expect(premierApres(enDiscussion(CINQ), voter, eliminer('j2'), continuer)).toBe('Chloé')
+  })
+
+  // req: F-009
+  it('voisin Mr. White : il commence quand même', () => {
+    expect(premierApres(enDiscussion(CINQ), voter, eliminer('j4'), continuer)).toBe('Emma')
+  })
+
+  // req: F-009
+  it('bouclage : après le dernier de la liste, le premier', () => {
+    const sixieme: Partie = {
+      ...enDiscussion([...CINQ, 'civil']),
+      joueurs: enDiscussion([...CINQ, 'civil']).joueurs.map((j, i) =>
+        i === 5 ? { ...j, nom: 'Farid' } : j,
+      ),
+    }
+    expect(premierApres(sixieme, voter, eliminer('j6'), continuer)).toBe('Alice')
+  })
+
+  // req: F-009
+  it('voisin déjà éliminé (ou Fantôme) : sauté', () => {
+    const davidElimine: Partie = {
+      ...enDiscussion(CINQ),
+      joueurs: enDiscussion(CINQ).joueurs.map((j) => (j.id === 'j4' ? { ...j, elimine: true } : j)),
+    }
+    expect(premierApres(davidElimine, voter, eliminer('j3'), continuer)).toBe('Emma')
+  })
+
+  // req: F-009
+  it('Mr. White qui rate sa devinette : son voisin commence', () => {
+    const pourEmma = enDiscussion(['civil', 'civil', 'civil', 'mrWhite', 'undercover'])
+    const devinette = jouer(pourEmma, fixe(0), voter, eliminer('j4'), continuer)
+    expect(premierApres(devinette, { type: 'deviner', reponse: 'tigre' })).toBe('Emma')
+  })
+
+  // req: F-009
+  it('après une vengeance : compté depuis le Vengeur éliminé au vote, sa cible sautée', () => {
+    const avecVengeur: Partie = {
+      ...enDiscussion(CINQ),
+      cartes: enDiscussion(CINQ).cartes.map((c, i) =>
+        i === 2 ? { ...c, roleSpecial: 'vengeur' } : c,
+      ),
+      rolesSpeciaux: ['vengeur'],
+    }
+    expect(
+      premierApres(avecVengeur, voter, eliminer('j3'), continuer, eliminer('j4'), continuer),
+    ).toBe('Emma')
+    expect(
+      premierApres(avecVengeur, voter, eliminer('j3'), continuer, { type: 'renoncerVengeance' }),
+    ).toBe('David')
+  })
+})
+
 describe('tour de parole, vote, élimination et victoire', () => {
   // req: F-001.Req-4
   // req: F-001.Req-5

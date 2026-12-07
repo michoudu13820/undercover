@@ -20,6 +20,7 @@ async function jusquAuTourDeParole(noms: string[]) {
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
   for (const [i] of noms.entries()) {
+    await userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
     await userEvent.click(
       within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
         name: `Carte ${i + 1}`,
@@ -151,7 +152,8 @@ describe('vote et élimination', () => {
   // req: F-001.Req-6
   // req: F-001.Req-8
   // req: F-001.Req-13
-  it('la partie continue : tour 2, l’éliminé ne parle plus, n’est plus désignable, sa tuile montre son rôle', async () => {
+  // req: F-009
+  it('la partie continue : tour 2 ouvert par le voisin de l’éliminée, qui ne parle plus ni n’est désignable', async () => {
     await jusquAuTourDeParole(CINQ)
     await passerAuVote()
     await eliminer('Alice')
@@ -159,7 +161,7 @@ describe('vote et élimination', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 
     expect(screen.getByText('Tour 2')).toBeInTheDocument()
-    expect(ordre()).toEqual(['1. David', '2. Emma', '3. Bruno', '4. Chloé'])
+    expect(ordre()).toEqual(['1. Bruno', '2. Chloé', '3. David', '4. Emma'])
     // L'éliminée vient en dernier, sans numéro, avec son rôle.
     const tuileAlice = within(paquetParole()).getAllByRole('button').at(-1)!
     expect(tuileAlice).toHaveTextContent(/^Alice/)

@@ -11,6 +11,8 @@ export {
   MAX_JOUEURS,
   MIN_JOUEURS,
   nombreDeCivils,
+  peutAjouterInfiltre,
+  repartitionDesequilibree,
   repartitionParDefaut,
   validerConfiguration,
   type ConfigurationRoles,

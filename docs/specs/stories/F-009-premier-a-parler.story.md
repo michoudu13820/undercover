@@ -84,10 +84,11 @@ Then  elles disent : « Au 1er tour, le premier à parler est tiré au sort (jam
 - e2e : une partie de 2 tours dont l'ordre de parole du tour 2 commence au voisin de l'éliminé.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (test vu échouer avant le code)
-- [ ] Tests passent, e2e verts (Chromium, WebKit)
-- [ ] Documentation mise à jour (RG-4, ADR 001, F-001 Req-5, règles dans l'app)
-- [ ] Backlog : F-009 retiré et consigné dans `docs/done.md`
+- [x] Code implémenté et testé (test vu échouer avant le code)
+- [x] Tests passent, e2e verts (Chromium, WebKit)
+- [x] Documentation mise à jour (RG-4, ADR 001, F-001 Req-5, règles dans l'app)
+- [x] Backlog : F-009 retiré et consigné dans `docs/done.md`
 
 ## Statut
-🔵 À faire
+✅ Done (2026-12-07) - branche `feat/f-008-f-011-regles-et-distribution`. Revue (`/review`) non passée.
+Écart : aucun ; l’éliminé au vote se retrouve dans `Partie.eliminations` (dernière élimination du tour sans `parVengeur`), sans nouveau champ d’état.

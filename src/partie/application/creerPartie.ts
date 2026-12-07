@@ -1,6 +1,11 @@
 import { tirerPaire, type DependancesTirage, type DepotPairesRecentes } from '../../mots'
 import type { Aleatoire } from '../../partage/aleatoire'
-import { attribuerMots, creerJoueurs, melangerCartes } from '../domain/attribution'
+import {
+  attribuerMots,
+  creerJoueurs,
+  melangerCartes,
+  tirerOrdreDistribution,
+} from '../domain/attribution'
 import { nouvellePartie, type Partie } from '../domain/partie'
 import type { ConfigurationRoles } from '../domain/repartition'
 import { placerRolesSpeciaux, type RoleSpecial } from '../domain/roleSpecial'
@@ -40,12 +45,16 @@ export async function creerPartie(
   const cartes = melangerCartes(noms.length, configuration, aleatoire)
   const mots = attribuerMots(resultat.paire.mots, aleatoire)
   const id = identifiantDePartie(aleatoire)
+  const cartesFinales = placerRolesSpeciaux(cartes, rolesSpeciaux, aleatoire)
+  // Tiré en dernier (F-010) : les tirages précédents restent ceux d'avant.
+  const ordreDistribution = tirerOrdreDistribution(noms.length, aleatoire)
   const partie = nouvellePartie(
     id,
     creerJoueurs(noms),
-    placerRolesSpeciaux(cartes, rolesSpeciaux, aleatoire),
+    cartesFinales,
     mots,
     rolesSpeciaux,
+    ordreDistribution,
   )
   // Un échec d'écriture est journalisé par le stockage ; la partie continue en mémoire.
   depot.enregistrer(partie)

@@ -2,7 +2,7 @@ import type { Aleatoire } from '../../partage/aleatoire'
 import type { Carte, MotsDeLaPartie } from './attribution'
 import type { Joueur } from './joueur'
 import { estJuste, validerDevinette } from './devinette'
-import { roleDe, tirerParmi, tirerPremier, vainqueur, type Camp } from './regles'
+import { roleDe, tirerParmi, tirerPremier, vainqueur, voisinDeGauche, type Camp } from './regles'
 import { roleSpecialDe, type RoleSpecial } from './roleSpecial'
 
 /**
@@ -49,6 +49,8 @@ export interface Partie {
   rolesSpeciaux?: readonly RoleSpecial[]
   /** Le Justicier a tranché une égalité : révélé à tous jusqu'à la fin (F-007 Req-4). */
   justicierRevele?: boolean
+  /** Ordre de choix des cartes tiré au lancement (F-010) ; absent : ordre de la liste. */
+  ordreDistribution?: readonly number[]
 }
 
 /** Partie à l'état `terminee` : celle dont on publie le résultat. */
@@ -92,18 +94,31 @@ export function nouvellePartie(
   cartes: readonly Carte[],
   paire: MotsDeLaPartie,
   rolesSpeciaux: readonly RoleSpecial[] = [],
+  ordreDistribution?: readonly number[],
 ): Partie {
   return {
     id,
     joueurs,
     cartes,
     paire,
-    etat: { nom: 'distribution', joueur: 0, carte: null, retournee: false },
+    etat: {
+      nom: 'distribution',
+      joueur: ordreDistribution?.[0] ?? 0,
+      carte: null,
+      retournee: false,
+    },
     tour: 1,
     eliminations: [],
     // Sans rôle spécial, la partie garde sa forme d'avant F-007.
     ...(rolesSpeciaux.length > 0 ? { rolesSpeciaux } : {}),
+    ...(ordreDistribution ? { ordreDistribution } : {}),
   }
+}
+
+/** Joueur qui choisit sa carte après `joueur` (F-010), null après le dernier. */
+function joueurSuivantALaDistribution(partie: Partie, joueur: number): number | null {
+  const ordre = partie.ordreDistribution ?? partie.joueurs.map((_, i) => i)
+  return ordre[ordre.indexOf(joueur) + 1] ?? null
 }
 
 /** L'abandon est possible dans tous les états sauf la fin (F-001 Req-12). */
@@ -168,16 +183,24 @@ export function transition(
   }
 }
 
-/** Test de victoire (Req-8) : fin de partie, ou nouveau tour de parole (tour + 1). */
+/**
+ * Test de victoire (Req-8) : fin de partie, ou nouveau tour de parole (tour + 1), ouvert par le
+ * voisin de gauche du joueur éliminé au vote, même après une vengeance (F-009).
+ */
 function testerVictoire(partie: Partie, aleatoire: Aleatoire): ResultatTransition {
   const camp = vainqueur(partie)
   if (camp) return vers(partie, { nom: 'terminee', vainqueur: camp })
+  const auVote = partie.eliminations.findLast(
+    ({ tour, parVengeur }) => tour === partie.tour && !parVengeur,
+  )
+  const voisin = auVote ? voisinDeGauche(partie, auVote.joueurId) : null
   return {
     ok: true,
     partie: {
       ...partie,
       tour: partie.tour + 1,
-      etat: { nom: 'discussion', premier: tirerPremier(partie, aleatoire) },
+      // Sans éliminé au vote (impossible ici), repli sur le tirage du 1er tour.
+      etat: { nom: 'discussion', premier: voisin ?? tirerPremier(partie, aleatoire) },
     },
   }
 }
@@ -212,8 +235,8 @@ function transitionDistribution(
     }
     case 'recacher': {
       if (!etat.retournee) return refus('etatIncompatible')
-      const suivant = etat.joueur + 1
-      return suivant < partie.joueurs.length
+      const suivant = joueurSuivantALaDistribution(partie, etat.joueur)
+      return suivant !== null
         ? vers(partie, { nom: 'distribution', joueur: suivant, carte: null, retournee: false })
         : vers(partie, { nom: 'discussion', premier: tirerPremier(partie, aleatoire) })
     }

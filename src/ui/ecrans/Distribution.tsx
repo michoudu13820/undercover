@@ -1,9 +1,10 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { deNom } from '../../i18n/elision'
 import { useI18n } from '../../i18n/useI18n'
 import { motDe, type ActionPartie, type EtatPartie, type Partie } from '../../partie'
 import { abregerNom } from '../abreviation'
 import { remonterEnHaut } from '../defilement'
+import { AnnonceJoueur } from '../composants/AnnonceJoueur'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { FaceCarte } from '../composants/FaceCarte'
 
@@ -28,15 +29,19 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
   const courant = partie.joueurs[etat.joueur]
   const parametres = { nom: courant.nom, deNom: deNom(courant.nom) }
   const nomDe = (id: string | null) => partie.joueurs.find((joueur) => joueur.id === id)?.nom ?? ''
+  // UX-011 : pop-up à chaque nouveau joueur et à l'ouverture de l'écran (rechargement compris).
+  const [annonceFermeePour, setAnnonceFermeePour] = useState<number | null>(null)
+  const annonce = annonceFermeePour !== etat.joueur
 
-  // Au changement de joueur, le focus va à la première carte qu'il peut toucher, sans faire
+  // Pop-up fermée, le focus va à la première carte que le joueur peut toucher, sans faire
   // défiler : l'écran revient en haut pour que la consigne « Au tour de … » soit visible.
   useEffect(() => {
+    if (annonce) return
     paquet.current
       ?.querySelector<HTMLButtonElement>('button:enabled')
       ?.focus({ preventScroll: true })
     remonterEnHaut()
-  }, [etat.joueur])
+  }, [etat.joueur, annonce])
 
   useEffect(() => {
     if (!etat.retournee) return
@@ -83,7 +88,7 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
               <button
                 type="button"
                 className={`carte${retournee ? ' carte--retournee' : ''}${prise ? ' carte--prise' : ''}`}
-                disabled={!active}
+                disabled={!active || annonce}
                 aria-label={
                   retournee
                     ? undefined
@@ -111,9 +116,13 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
         })}
       </ol>
 
-      <div className="ecran__actions">
+      <div className="ecran__actions" inert={annonce}>
         <BoutonAbandonner surAbandon={surAbandon} />
       </div>
+
+      {annonce && (
+        <AnnonceJoueur nom={courant.nom} surConfirmer={() => setAnnonceFermeePour(etat.joueur)} />
+      )}
     </main>
   )
 }

@@ -25,6 +25,14 @@ describe('règles du jeu', () => {
     // req: F-007.Req-11
     expect(screen.getByText(/sauf si le Justicier est en jeu/)).toBeInTheDocument()
     expect(screen.getByText(/10 points à chaque Undercover encore en vie/)).toBeInTheDocument()
+    // req: F-009
+    expect(
+      screen.getByText(/Au 1er tour, le premier à parler est tiré au sort \(jamais Mr\. White\)/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/c’est le voisin de gauche du dernier éliminé qui commence/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/ne parle jamais en premier/)).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
 

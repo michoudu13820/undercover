@@ -93,10 +93,13 @@ describe('réglages de la dernière partie lancée (audit 2026-12-04, constat 29
   })
 
   it('répartition invalide pour la liste (ou moins de 3 joueurs) : proposition par défaut', () => {
-    const tropDInfiltres = { configuration: { undercover: 3, mrWhite: 2 }, rolesSpeciaux: null }
-    expect(creerPreparation(CINQ, tropDInfiltres).configuration).toEqual(
+    const unSeulCivil = { configuration: { undercover: 3, mrWhite: 1 }, rolesSpeciaux: null }
+    expect(creerPreparation(CINQ, unSeulCivil).configuration).toEqual(
       creerPreparation(CINQ).configuration,
     )
+    // F-008 : autant d'infiltrés que de Civils reste valide, donc reproposé.
+    const equilibre = { configuration: { undercover: 2, mrWhite: 1 }, rolesSpeciaux: null }
+    expect(creerPreparation(CINQ, equilibre).configuration).toEqual({ undercover: 2, mrWhite: 1 })
     expect(creerPreparation(['Alice'], reglages).configuration).toBeNull()
   })
 

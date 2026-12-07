@@ -169,11 +169,21 @@ describe('préparation d’une partie', () => {
     )
     expect(raisonLancementImpossible(aucunInfiltre)).toBe('auMoinsUnInfiltre')
 
-    const tropDInfiltres = reduirePreparation(creerPreparation(noms(3)), {
+    const unSeulCivil = reduirePreparation(creerPreparation(noms(3)), {
       type: 'reglerMrWhite',
       valeur: 1,
     })
-    expect(raisonLancementImpossible(tropDInfiltres)).toBe('tropDInfiltres')
+    expect(raisonLancementImpossible(unSeulCivil)).toBe('auMoinsDeuxCivils')
+  })
+
+  // req: F-008
+  it('autorise le lancement avec autant d’infiltrés que de Civils (conseil seulement)', () => {
+    const equilibre = reduirePreparation(creerPreparation(noms(6)), {
+      type: 'reglerUndercover',
+      valeur: 2,
+    })
+    expect(equilibre.configuration).toEqual({ undercover: 2, mrWhite: 1 })
+    expect(raisonLancementImpossible(equilibre)).toBeNull()
   })
 
   // req: F-001.Req-1

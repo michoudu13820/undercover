@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { carte, cestMoi, distribuer, recacher } from './distribution-aides'
 
 // Ergonomie au format téléphone (360 × 640), constats de docs/audits/2026-12-03-ux-ui.md.
 const DOUZE = [
@@ -40,11 +41,6 @@ async function lancerAvec(page: Page, noms: string[]) {
   await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
 }
 
-const carte = (page: Page, nom: string) =>
-  page.getByRole('list', { name: 'Cartes' }).getByRole('button', { name: nom, exact: true })
-const recacher = (page: Page) =>
-  page.getByRole('button', { name: /Touche la carte pour la recacher/ }).press('Enter')
-
 for (const theme of ['light', 'dark'] as const) {
   // source: UX-004 (docs/specs/stories/UX-004-cartes-prises-lisibles.story.md)
   test(`carte prise lisible en thème ${theme === 'light' ? 'clair' : 'sombre'} : contraste ≥ 4,5:1`, async ({
@@ -52,10 +48,12 @@ for (const theme of ['light', 'dark'] as const) {
   }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
     await lancerAvec(page, ['Clément', 'Mathilde', 'Léa'])
+    const premier = await cestMoi(page)
     await carte(page, 'Carte 1').click()
     await recacher(page)
+    await cestMoi(page)
 
-    const mesure = await carte(page, 'Carte 1, prise par Clément').evaluate((element) => {
+    const mesure = await carte(page, `Carte 1, prise par ${premier}`).evaluate((element) => {
       const rgb = (couleur: string) => (couleur.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
       const luminance = ([r, g, b]: number[]) => {
         const canal = (c: number) => {
@@ -87,10 +85,7 @@ test('filigrane deux fois plus discret sur les cartes à texte (tour de parole) 
   const opaciteFiligrane = (element: Element) =>
     Number(getComputedStyle(element, '::before').opacity)
   const faceCachee = await carte(page, 'Carte 1').evaluate(opaciteFiligrane)
-  for (const numero of [1, 2, 3]) {
-    await carte(page, `Carte ${numero}`).click()
-    await recacher(page)
-  }
+  await distribuer(page, 3)
 
   const parole = await page
     .getByRole('list', { name: 'Ordre de parole' })
@@ -105,10 +100,7 @@ test('filigrane deux fois plus discret sur les cartes à texte (tour de parole) 
 // source: UX-005 (docs/specs/stories/UX-005-elimination-carte.story.md)
 test('élimination : grande carte, rôle en très grand', async ({ page }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'])
-  for (const numero of [1, 2, 3, 4, 5]) {
-    await carte(page, `Carte ${numero}`).click()
-    await recacher(page)
-  }
+  await distribuer(page, 5)
   await page.getByRole('button', { name: 'Passer au vote' }).click()
   await page
     .getByRole('list', { name: 'Désigner l’éliminé' })
@@ -132,10 +124,7 @@ test('vote à 6 joueurs : « Égalité » visible sans défiler ; l’égalité 
   page,
 }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'])
-  for (const numero of [1, 2, 3, 4, 5, 6]) {
-    await carte(page, `Carte ${numero}`).click()
-    await recacher(page)
-  }
+  await distribuer(page, 6)
   await page.getByRole('button', { name: 'Passer au vote' }).click()
 
   const egalite = page.getByRole('button', { name: 'Égalité' })
@@ -226,10 +215,7 @@ test('classement : aucun défilement horizontal à 360 px', async ({ page }) => 
     Math.random = () => 0.99
   })
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
-  for (const numero of [1, 2, 3]) {
-    await carte(page, `Carte ${numero}`).click()
-    await recacher(page)
-  }
+  await distribuer(page, 3)
   await page.getByRole('button', { name: 'Passer au vote' }).click()
   await page
     .getByRole('list', { name: 'Désigner l’éliminé' })
@@ -494,9 +480,11 @@ test('carte retournée : tout le contenu tient (Mr. White avec rôle spécial, e
   await page.getByRole('switch').click()
   await page.getByRole('button', { name: 'Start' }).click()
   for (const numero of [1, 2, 3, 4]) {
+    await cestMoi(page, 'It’s me')
     await page.getByRole('button', { name: `Card ${numero}`, exact: true }).click()
     await page.getByRole('button', { name: /Tap the card to hide it/ }).press('Enter')
   }
+  await cestMoi(page, 'It’s me')
   await page.getByRole('button', { name: 'Card 5', exact: true }).click()
   const carte = page.getByRole('button', { name: /Tap the card to hide it/ })
   const { contenu, visible } = await carte.evaluate((e) => ({
@@ -514,10 +502,7 @@ test('historique : le camp gagnant en tête de carte, la date d’un seul tenant
     Math.random = () => 0.99
   })
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
-  for (const numero of [1, 2, 3]) {
-    await carte(page, `Carte ${numero}`).click()
-    await recacher(page)
-  }
+  await distribuer(page, 3)
   await page.getByRole('button', { name: 'Passer au vote' }).click()
   await page
     .getByRole('list', { name: 'Désigner l’éliminé' })

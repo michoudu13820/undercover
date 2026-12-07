@@ -23,7 +23,21 @@ function auHasard<T>(elements: readonly T[], aleatoire: Aleatoire): T {
 const indicesEnVie = (table: Table) =>
   table.joueurs.flatMap((joueur, i) => (joueur.elimine ? [] : [i]))
 
-/** Premier à parler : tiré parmi les joueurs en vie, jamais un Mr. White (F-001 Req-5). */
+/**
+ * Voisin de gauche (F-009) : premier joueur en vie après `joueurId` dans la liste, en bouclant,
+ * Mr. White compris ; null si personne n'est en vie.
+ */
+export function voisinDeGauche(table: Table, joueurId: string): number | null {
+  const n = table.joueurs.length
+  const depart = table.joueurs.findIndex((joueur) => joueur.id === joueurId)
+  for (let k = 1; k <= n; k++) {
+    const i = (depart + k) % n
+    if (!table.joueurs[i].elimine) return i
+  }
+  return null
+}
+
+/** Premier à parler au 1er tour : tiré parmi les vivants, jamais un Mr. White (F-001 Req-5). */
 export function tirerPremier(table: Table, aleatoire: Aleatoire): number {
   const vivants = indicesEnVie(table)
   const candidats = vivants.filter((i) => roleDe(table, table.joueurs[i].id) !== 'mrWhite')

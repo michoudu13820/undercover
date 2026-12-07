@@ -61,10 +61,11 @@ Then  la partie reprend dans l'ordre de la liste, sans erreur (repli compatible)
 - e2e : distribution complète avec un aléatoire maîtrisé.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (test vu échouer avant le code)
-- [ ] Tests passent, e2e verts (Chromium, WebKit)
-- [ ] Documentation mise à jour (F-001 Req-3)
-- [ ] Backlog : F-010 retiré et consigné dans `docs/done.md`
+- [x] Code implémenté et testé (test vu échouer avant le code)
+- [x] Tests passent, e2e verts (Chromium, WebKit)
+- [x] Documentation mise à jour (F-001 Req-3)
+- [x] Backlog : F-010 retiré et consigné dans `docs/done.md`
 
 ## Statut
-🔵 À faire
+✅ Done (2026-12-07) - branche `feat/f-008-f-011-regles-et-distribution`. Revue (`/review`) non passée.
+Écart : aucun.

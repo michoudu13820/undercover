@@ -101,7 +101,8 @@ describe('mes paires', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     }
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Carte 1' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'C’est moi' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Carte 1' }))
 
     expect(['pizza', 'quiche']).toContain(screen.getByTestId('mot-revele').textContent)
   })

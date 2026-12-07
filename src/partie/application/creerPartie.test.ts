@@ -68,6 +68,36 @@ describe('créer une partie (lancement)', () => {
     expect(resultat.partie.rolesSpeciaux).toEqual(['fantome', 'justicier'])
   })
 
+  // req: F-010
+  it('tire l’ordre de choix des cartes en dernier : le premier à choisir peut être n’importe qui', async () => {
+    let n = 0
+    // Tout à 0.99 (comme avant F-010), sauf le dernier tirage, celui de l'ordre de distribution.
+    const avant = 1 + 4 + 1 + 2 // paire, mélange des 5 cartes, mots, identifiant
+    const { deps } = dependances({
+      aleatoire: { suivant: () => (n++ < avant ? 0.99 : 0) },
+    })
+
+    const resultat = await creerPartie(NOMS, CONFIGURATION, deps)
+
+    if (!resultat.ok) throw new Error('lancement refusé')
+    const ordre = resultat.partie.ordreDistribution ?? []
+    expect([...ordre].sort()).toEqual([0, 1, 2, 3, 4])
+    expect(ordre[0]).not.toBe(0)
+    expect(resultat.partie.etat).toEqual({
+      nom: 'distribution',
+      joueur: ordre[0],
+      carte: null,
+      retournee: false,
+    })
+    expect(resultat.partie.cartes.map(({ role }) => role)).toEqual([
+      'civil',
+      'civil',
+      'civil',
+      'undercover',
+      'mrWhite',
+    ])
+  })
+
   // req: F-007.Req-1
   it('sans rôle spécial retenu, la partie n’en porte aucun', async () => {
     const { deps } = dependances()

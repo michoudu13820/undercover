@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { cestMoi } from './distribution-aides'
 
 // Hasard figé (Math.random = 0.99, seule source du port Aleatoire) : cartes non mélangées, chaque
 // rôle spécial sur la dernière carte libre (Vengeur d'abord, jamais sur Mr. White), dernier
@@ -40,6 +41,7 @@ test('partie avec rôles spéciaux : Justicier, Fantôme et Vengeur jusqu’à l
 
   // Distribution : chacun prend la carte de son rang ; Chloé découvre le Justicier avec son mot.
   for (const [i] of NOMS.entries()) {
+    await cestMoi(page)
     await page
       .getByRole('list', { name: 'Cartes' })
       .getByRole('button', { name: `Carte ${i + 1}`, exact: true })

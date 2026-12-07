@@ -249,18 +249,35 @@ describe('écran de préparation', () => {
     expect(nomsAffiches()).toEqual(['Alice', 'Bruno', 'Chloé'])
   })
 
-  // req: F-001.Req-2
-  it('refuse 1 Undercover et 1 Mr. White à 3 joueurs : « Il faut plus de Civils que d’infiltrés »', async () => {
+  // req: F-008
+  it('à 3 joueurs (2 Civils), « + » est désactivé : jamais moins de 2 Civils', async () => {
     partieLanceeAvec(['Alice', 'Bruno', 'Chloé'])
     demarrer()
     await ouvrirPreparation()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Mr. White : un de plus' }))
+    expect(valeurDuRole('Civils')).toBe('2')
+    expect(screen.getByRole('button', { name: 'Mr. White : un de plus' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Undercover : un de plus' })).toBeDisabled()
+    expect(boutonLancer()).toBeEnabled()
+  })
 
-    expect(valeurDuRole('Mr. White')).toBe('1')
-    expect(valeurDuRole('Civils')).toBe('1')
-    expect(boutonLancer()).toBeDisabled()
-    expect(boutonLancer()).toHaveAccessibleDescription("Il faut plus de Civils que d'infiltrés")
+  // req: F-008
+  it('conseille plus de Civils que d’infiltrés sans bloquer « Lancer »', async () => {
+    partieLanceeAvec(noms(6))
+    demarrer()
+    await ouvrirPreparation()
+    expect(screen.queryByText('Conseillé : plus de Civils que d’infiltrés')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undercover : un de plus' }))
+
+    expect(valeurDuRole('Civils')).toBe('3')
+    expect(screen.getByText('Conseillé : plus de Civils que d’infiltrés')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(boutonLancer()).toBeEnabled()
+    await userEvent.click(boutonLancer())
+    expect(
+      await screen.findByRole('heading', { name: 'Distribution des mots' }),
+    ).toBeInTheDocument()
   })
 
   // req: F-001.Req-2

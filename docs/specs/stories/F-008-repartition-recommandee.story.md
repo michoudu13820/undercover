@@ -74,10 +74,11 @@ Then  la recommandation et la raison bloquante sont traduites
 - e2e : lancement d'une partie déséquilibrée à 360×640.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (test vu échouer avant le code)
-- [ ] Tests passent, e2e verts (Chromium, WebKit)
-- [ ] Documentation mise à jour (RG-1, ADR 001, F-001 Req-2, règles du jeu dans l'app si besoin)
-- [ ] Backlog : F-008 retiré et consigné dans `docs/done.md`
+- [x] Code implémenté et testé (test vu échouer avant le code)
+- [x] Tests passent, e2e verts (Chromium, WebKit)
+- [x] Documentation mise à jour (RG-1, ADR 001, F-001 Req-2, règles du jeu dans l'app si besoin)
+- [x] Backlog : F-008 retiré et consigné dans `docs/done.md`
 
 ## Statut
-🔵 À faire
+✅ Done (2026-12-07) - branche `feat/f-008-f-011-regles-et-distribution`. Revue (`/review`) non passée.
+Écart : aucun ; ADR 001 amendée (pas de changement des règles du jeu affichées dans l’app, qui ne citaient pas la répartition).

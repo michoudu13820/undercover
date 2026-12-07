@@ -31,14 +31,14 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-007-1 | Rôles spéciaux : option au lancement, attribution secrète à la carte, Fantôme (`docs/specs/stories/F-007-1-option-attribution-fantome.story.md`) | P2 | M | Done (2026-12-04) | post-v1 | utilisateur |
 | F-007-2 | Rôles spéciaux : le Justicier tranche les égalités (`docs/specs/stories/F-007-2-justicier.story.md`) | P2 | S | Done (2026-12-04) | post-v1 | utilisateur |
 | F-007-3 | Rôles spéciaux : le Vengeur élimine un joueur à son élimination (`docs/specs/stories/F-007-3-vengeur.story.md`) | P2 | M | Done (2026-12-04) | post-v1 | utilisateur |
-| F-008 | Répartition libre : Civils ≥ infiltrés recommandé, plus imposé ; 2 Civils minimum (`docs/specs/stories/F-008-repartition-recommandee.story.md`) | P2 | S | 🔵 Pending | post-v1 | utilisateur |
-| UX-011 | Distribution : pop-up « Au tour de <prénom> », fermée par le joueur avant son choix (`docs/specs/stories/UX-011-distribution-prenom-en-grand.story.md`) | P2 | S | 🔵 Pending | post-v1 | utilisateur |
-| F-010 | Ordre de choix des cartes tiré au sort à chaque partie (`docs/specs/stories/F-010-ordre-distribution-aleatoire.story.md`) | P2 | S | 🔵 Pending | post-v1 | utilisateur |
-| F-009 | Premier à parler : tiré au sort au 1er tour (jamais Mr. White), puis voisin de gauche de l'éliminé (`docs/specs/stories/F-009-premier-a-parler.story.md`) | P2 | M | 🔵 Pending | post-v1 | utilisateur |
+| F-008 | Répartition libre : Civils > infiltrés conseillé, plus imposé ; 2 Civils minimum - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
+| UX-011 | Distribution : pop-up « C'est ton tour », prénom en grand - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
+| F-010 | Ordre de choix des cartes tiré au sort à chaque partie - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
+| F-009 | Premier à parler : tiré au sort au 1er tour, puis voisin de gauche de l'éliminé - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
 
-F-008, UX-011, F-009, F-010 : demandes utilisateur du 2026-12-07. F-008 assouplit RG-1 et F-009 change
-RG-4. Les arbitrages de F-009 (sens du voisin, Mr. White, Vengeur) sont consignés dans
-`docs/CONTEXT.md`. Le tirage du 1er tour sans Mr. White existe déjà (RG-4) et il est conservé.
+F-008, UX-011, F-009, F-010 : demandes utilisateur du 2026-12-07, livrées le même jour. F-008
+assouplit RG-1 et F-009 change RG-4 (`docs/CONTEXT.md`, arbitrages consignés) ; spec F-001 et
+ADR 001 amendées.
 
 F-007 : spec `docs/specs/details/METIER/F-007-roles-speciaux.spec.md` (demande utilisateur du
 2026-12-04) ; les 16 questions tranchées par l'utilisateur (recommandations retenues), stockage et

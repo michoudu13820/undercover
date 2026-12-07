@@ -19,7 +19,12 @@ const carte = (numero: number) =>
   within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
     name: `Carte ${numero}`,
   })
-const recacher = () => userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+/** Recache la carte puis ferme la pop-up du joueur suivant, s'il y en a un (UX-011). */
+async function recacher() {
+  await userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+  if (screen.queryByRole('dialog')) await cestMoi()
+}
+const cestMoi = () => userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
 const passerAuVote = () => userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
 const continuer = () => userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 const cibles = () => screen.getByRole('list', { name: 'Désigner l’éliminé' })
@@ -36,6 +41,7 @@ async function preparer(noms: string[], rolesSpeciaux = true) {
 async function distribuer(noms: string[]) {
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
+  await cestMoi()
   for (const [i] of noms.entries()) {
     await userEvent.click(carte(i + 1))
     await recacher()
@@ -86,6 +92,7 @@ describe('découverte du rôle spécial', () => {
     await preparer(CINQ)
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
+    await cestMoi()
 
     await userEvent.click(carte(1))
     expect(screen.getByText('Aucun rôle spécial')).toBeInTheDocument()
@@ -110,6 +117,7 @@ describe('découverte du rôle spécial', () => {
     await preparer(TROIS, false)
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
+    await cestMoi()
 
     await userEvent.click(carte(1))
 
@@ -296,6 +304,7 @@ describe('fin de partie avec rôles spéciaux', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
+    await cestMoi()
     await userEvent.click(carte(4))
 
     expect(screen.getByText('Rôle spécial : Vengeur')).toBeInTheDocument()

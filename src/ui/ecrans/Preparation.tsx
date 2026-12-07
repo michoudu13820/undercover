@@ -15,7 +15,9 @@ import {
   creerPreparation,
   estModifiee,
   nombreDeCivils,
+  peutAjouterInfiltre,
   raisonAjoutImpossible,
+  repartitionDesequilibree,
   raisonLancementImpossible,
   reduirePreparation,
   ROLES_SPECIAUX,
@@ -201,6 +203,7 @@ export function Preparation({
             role="undercover"
             libelle="preparation.role.undercover"
             configuration={configuration}
+            plusPossible={peutAjouterInfiltre(joueurs.length, configuration)}
             surReglage={(valeur) => envoyer({ type: 'reglerUndercover', valeur })}
           />
           <Reglage
@@ -208,8 +211,13 @@ export function Preparation({
             role="mrWhite"
             libelle="preparation.role.mrWhite"
             configuration={configuration}
+            plusPossible={peutAjouterInfiltre(joueurs.length, configuration)}
             surReglage={(valeur) => envoyer({ type: 'reglerMrWhite', valeur })}
           />
+          {/* F-008 : conseil seulement, « Lancer » reste actif. */}
+          {repartitionDesequilibree(joueurs.length, configuration) && (
+            <p className="repartition__conseil">{t('preparation.conseil.desequilibre')}</p>
+          )}
         </section>
       )}
 
@@ -304,11 +312,13 @@ interface PropsReglage {
   role: keyof ConfigurationRoles
   libelle: CleI18n
   configuration: ConfigurationRoles
+  /** Faux quand un infiltré de plus laisserait moins de 2 Civils (F-008). */
+  plusPossible: boolean
   surReglage: (valeur: number) => void
 }
 
-/** Compteur −/+ d'un rôle ; jamais sous 0 (F-001 Req-2), validation affichée sur « Lancer ». */
-function Reglage({ id, role, libelle, configuration, surReglage }: PropsReglage) {
+/** Compteur −/+ d'un rôle ; jamais sous 0 (F-001 Req-2), ni sous 2 Civils (F-008). */
+function Reglage({ id, role, libelle, configuration, plusPossible, surReglage }: PropsReglage) {
   const { t } = useI18n()
   const nom = t(libelle)
   const valeur = configuration[role]
@@ -328,6 +338,7 @@ function Reglage({ id, role, libelle, configuration, surReglage }: PropsReglage)
       <Bouton
         className="bouton--icone"
         aria-label={t('preparation.repartition.plus', { role: nom })}
+        disabled={!plusPossible}
         onClick={() => surReglage(valeur + 1)}
       >
         <Plus aria-hidden="true" size={20} />

@@ -160,3 +160,26 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `e2e/roles-speciaux.spec.ts` (Chromium, WebKit).
 - Limites : le vote du Fantôme reste une règle orale (l'app ne compte pas les voix) ; e2e écrit
   après le code (jamais vu rouge) ; aucun essai sur un vrai téléphone.
+
+## F-008, UX-011, F-009, F-010 - Répartition conseillée, pop-up du joueur, premier à parler, ordre de distribution (livrés le 2026-12-07)
+
+- Stories : `docs/specs/stories/F-008-repartition-recommandee.story.md`,
+  `UX-011-distribution-prenom-en-grand.story.md`, `F-009-premier-a-parler.story.md`,
+  `F-010-ordre-distribution-aleatoire.story.md` ; spec F-001 Req-2, Req-4, Req-5 amendées ; RG-1 et
+  RG-4 (`docs/CONTEXT.md`) et ADR 001 réécrites.
+- F-008 : plus de Civils que d'infiltrés devient un conseil (`repartitionDesequilibree`) ; restent
+  bloquants au moins 1 infiltré et au moins 2 Civils (`auMoinsDeuxCivils`, « + » plafonné par
+  `peutAjouterInfiltre`).
+- UX-011 : pop-up modale `AnnonceJoueur` (prénom en grand, « C'est moi »), à chaque joueur et à
+  l'ouverture de l'écran ; cartes inactives tant qu'elle est ouverte ; état d'interface, non
+  enregistré.
+- F-009 : `voisinDeGauche` ouvre chaque tour après le 1er (joueur en vie suivant l'éliminé au vote,
+  Mr. White compris, compté depuis le Vengeur après une vengeance) ; `tirerPremier` ne sert plus
+  qu'au 1er tour ; règles du jeu de l'app mises à jour (FR, EN).
+- F-010 : `tirerOrdreDistribution` (Fisher-Yates, tiré en dernier au lancement), enregistré dans
+  `Partie.ordreDistribution`, validé par le dépôt ; partie d'avant F-010 distribuée dans l'ordre de
+  la liste.
+- Tests : unitaires du domaine et des écrans, e2e `e2e/distribution.spec.ts` (Chromium, WebKit) ;
+  aides e2e partagées `e2e/distribution-aides.ts`.
+- Limites : aucun essai sur un vrai téléphone ; la consigne sous la pop-up garde le prénom
+  (« Au tour de <prénom> : choisis une carte ») plutôt que « Choisis une carte » seul.

@@ -19,6 +19,7 @@ async function lancerEtDistribuer() {
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
   for (const [i] of CINQ.entries()) {
+    await userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
     await userEvent.click(
       within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
         name: `Carte ${i + 1}`,
