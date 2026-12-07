@@ -16,6 +16,7 @@ const SECTIONS = [
   'fantome',
   'vengeur',
   'justicier',
+  'cupidon',
   'points',
 ] as const
 

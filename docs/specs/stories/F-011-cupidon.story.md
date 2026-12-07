@@ -33,7 +33,7 @@ Then  la case « Cupidon » s'affiche, après Justicier, cochée comme les autre
       « Lie deux joueurs : si l'un est éliminé, l'autre aussi. »
 
 Given 4 joueurs et les quatre rôles cochés (5 cartes nécessaires)
-Then  « Lancer » est désactivé, raison « Trop de rôles spéciaux pour 4 joueurs : décoches-en un »
+Then  « Lancer » est désactivé, raison « Trop de rôles spéciaux pour si peu de joueurs : décoche-en un
 When  je décoche Fantôme (4 cartes nécessaires)
 Then  « Lancer » est actif
 
@@ -64,7 +64,7 @@ Then  sa carte affiche « Ton destin est lié à Bruno… »
 Given Alice et Bruno liés, Alice éliminée par le vote
 When  on touche « Continuer » sur l'écran d'élimination d'Alice
 Then  Bruno est éliminé au même tour, « éliminé par le destin » ; son écran d'élimination annonce
-      « Bruno était lié à Alice par le destin », son camp et « Rôle spécial : Cupidon »
+      « Son destin était lié à celui d'Alice. », son camp et « Rôle spécial : Cupidon »
 And   un seul test de victoire suit, après l'élimination de Bruno
 
 Given Alice et Bruno liés, Bruno Mr. White, Alice éliminée
@@ -139,10 +139,13 @@ Then  une section « Cupidon » / « Cupid » s'affiche après « Le Justicier �
 - e2e : une partie avec Cupidon seul, où l'élimination d'un lié emporte l'autre.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (test vu échouer avant le code)
-- [ ] Tests passent, e2e verts (Chromium, WebKit)
-- [ ] Documentation mise à jour (F-007, ADR 002, CONTEXT, règles dans l'app)
-- [ ] Backlog : F-011 consigné dans `docs/done.md` ; F-012 (cumul des rôles) inscrit
+- [x] Code implémenté et testé (test vu échouer avant le code)
+- [x] Tests passent, e2e verts (Chromium, WebKit)
+- [x] Documentation mise à jour (F-007, ADR 002, CONTEXT, règles dans l'app)
+- [x] Backlog : F-011 consigné dans `docs/done.md` ; F-012 (cumul des rôles) inscrit
 
 ## Statut
-À faire.
+✅ Done (2026-12-07) - branche `feat/f-011-cupidon`. Revue (`/review`) non passée.
+Écarts : la raison du refus ne cite pas le nombre de joueurs (les raisons de la préparation
+n'ont pas de paramètre) ; l'annonce du lié emporté est « Son destin était lié à celui de <nom>. »,
+sans accord en genre.

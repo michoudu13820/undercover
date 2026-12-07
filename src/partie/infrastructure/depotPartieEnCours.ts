@@ -38,7 +38,8 @@ const estElimination = (valeur: unknown): valeur is Elimination =>
   estObjet(valeur) &&
   estEntier(valeur.tour, 1) &&
   estTexte(valeur.joueurId) &&
-  (valeur.parVengeur === undefined || valeur.parVengeur === true)
+  (valeur.parVengeur === undefined || valeur.parVengeur === true) &&
+  (valeur.parDestin === undefined || valeur.parDestin === true)
 
 /** Une carte par joueur : `nb` borne à la fois le joueur courant et la carte courante. */
 function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {

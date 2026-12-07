@@ -48,10 +48,13 @@ Sur la préparation (F-001 Req-1, Req-2), une section « Rôles spéciaux » per
 
 **Critères d'acceptation**
 - Un interrupteur « Ajouter des rôles spéciaux », désactivé par défaut (Q-1).
-- Activé, il affiche une case par rôle - Fantôme, Vengeur, Justicier -, toutes cochées, chacune
-  décochable, avec une ligne d'explication (Q-1).
-- Chaque rôle coché est présent en **un seul exemplaire** (Q-2) ; un joueur n'a jamais plus d'un
-  rôle spécial (Q-3).
+- Activé, il affiche une case par rôle - Fantôme, Vengeur, Justicier, Cupidon (F-011, Req-12) -,
+  toutes cochées, chacune décochable, avec une ligne d'explication (Q-1).
+- Chaque rôle coché est présent en **un seul exemplaire** (Q-2), sauf Cupidon, posé sur 2 cartes
+  (Req-12) ; un joueur n'a jamais plus d'un rôle spécial (Q-3).
+- Rôles cochés demandant plus de cartes que de joueurs (Cupidon compte pour deux) : lancement
+  refusé, raison « Trop de rôles spéciaux pour si peu de joueurs : décoche-en un (Cupidon compte
+  pour deux) » (F-011).
 - Interrupteur activé avec aucune case cochée : lancement refusé, raison affichée « Choisis au
   moins un rôle spécial » (Q-1).
 - Aucun nombre minimal de joueurs en plus de RG-1 : 3 joueurs suffisent pour 3 rôles spéciaux (Q-4).
@@ -246,6 +249,31 @@ questions ouvertes) :
 
 **Cas limites**
 - Langue EN active : tous les textes ci-dessus en anglais, aucune clé brute affichée.
+
+### Req-12 — Cupidon (F-011, 2026-12-07)
+
+Story : `docs/specs/stories/F-011-cupidon.story.md` ; règles consignées dans l'ADR 002 (amendement
+du 2026-12-07).
+
+**Critères d'acceptation**
+- Cupidon retenu : posé sur 2 cartes différentes tirées au hasard, tout camp, jamais avec un autre
+  rôle spécial ; les deux joueurs qui les tirent sont liés par le destin.
+- Carte retournée : « Rôle spécial : Cupidon » et « Ton destin est lié à <nom> : si l'un de vous
+  est éliminé, l'autre l'est aussi. » ; si l'autre carte n'est pas encore choisie, « Ton destin
+  est lié à un joueur qui n'a pas encore choisi sa carte. Revois ta carte au tour de parole pour
+  savoir qui. »
+- Un lié éliminé (vote, Vengeur) emporte l'autre au même tour, marqué « par le destin » ; l'écran
+  d'élimination du lié dit « Son destin était lié à celui de <nom>. », son camp et son rôle
+  spécial. Mr. White emporté fait sa devinette ; Mr. White lié qui devine juste gagne seul, sans
+  emporter son lié.
+- Un seul test de victoire, après la dernière élimination de l'enchaînement ; victoire par camp
+  inchangée (RG-7). Le tour suivant s'ouvre au voisin de gauche de l'éliminé au vote (F-009).
+- Fin et historique : « Cupidon » à côté des liés, « Éliminé par le destin » pour le lié emporté ;
+  « Rejouer » reprend Cupidon ; classement inchangé.
+
+**Cas limites**
+- Lié déjà éliminé : personne d'autre n'est éliminé.
+- Cible du Vengeur liée : son lié est emporté, puis test de victoire.
 
 ## Exigences non-fonctionnelles
 
@@ -506,9 +534,14 @@ Feature: Rôles spéciaux
 - [x] Résultat, gardes du stockage et de l'import, compatibilité des résultats anciens, rejouer (Req-9) - `src/partie/domain/resultat.test.ts`, `src/historique/domain/resultatDePartie.test.ts`, `src/sauvegarde/domain/sauvegarde.test.ts`
 - [x] Reprise et abandon dans les nouveaux états (Req-10) - `src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/ui/RolesSpeciaux.test.tsx`
 - [x] Règles du jeu : sections, ordre, parité FR/EN (Req-11) - `src/ui/ecrans/Regles.test.tsx`
+- [x] Cupidon : placement sur 2 cartes, lié, élimination par le destin (vote, Vengeur, Mr. White), voisin de gauche, victoire (Req-12) - `src/partie/domain/cupidon.test.ts`
+- [x] Cupidon : trop de rôles pour les joueurs (Req-1, Req-12) - `src/partie/domain/preparationRolesSpeciaux.test.ts`, `src/ui/Cupidon.test.tsx`
+- [x] Cupidon : carte (lié connu, inconnu), tuile, élimination par le destin, fin (Req-12) - `src/ui/Cupidon.test.tsx`
+- [x] Cupidon : résultat, gardes du stockage, de l'historique et des réglages, rejouer (Req-12) - `src/partie/domain/resultat.test.ts`, `src/historique/domain/resultatDePartie.test.ts`, `src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/historique/infrastructure/depotJoueursMemorises.test.ts`
 
 ### E2E UI (`/e2e`)
 - [x] Partie avec rôles spéciaux : Justicier qui tranche, Vengeur (renonce) et Fantôme rappelé au vote, jusqu'à la fin et l'historique (Chromium, WebKit) - `e2e/roles-speciaux.spec.ts`
+- [x] Partie avec Cupidon : un lié éliminé emporte l'autre, devinette de Mr. White emporté, fin (Chromium, WebKit) - `e2e/roles-speciaux.spec.ts::partie avec Cupidon`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.

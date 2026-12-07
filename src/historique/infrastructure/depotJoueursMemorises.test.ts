@@ -67,6 +67,14 @@ describe('réglages de la dernière partie lancée (undercover:reglagesMemorises
     expect(creer().lireReglages()).toBeNull()
   })
 
+  // req: F-011
+  it('Cupidon fait partie des rôles mémorisés', () => {
+    const reglages = { undercover: 1, mrWhite: 0, rolesSpeciaux: ['cupidon'] as const }
+    creer().memoriserReglages(reglages)
+
+    expect(creer().lireReglages()).toEqual(reglages)
+  })
+
   it('mémorisés d’une instance à l’autre, versionnés', () => {
     const reglages = { undercover: 2, mrWhite: 0, rolesSpeciaux: ['fantome', 'justicier'] as const }
     creer().memoriserReglages(reglages)

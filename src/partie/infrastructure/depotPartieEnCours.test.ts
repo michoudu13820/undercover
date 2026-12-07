@@ -208,6 +208,29 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
     expect(depot.lire()).toEqual(partie)
   })
 
+  // req: F-011
+  it('restitue à l’identique une partie avec Cupidon, à l’élimination d’un lié emporté', () => {
+    const { depot } = creer()
+    const partie: Partie = {
+      ...AVEC_ROLES,
+      cartes: [
+        { role: 'civil', joueurId: 'j1', roleSpecial: 'cupidon' },
+        { role: 'mrWhite', joueurId: 'j2', roleSpecial: 'cupidon' },
+        { role: 'undercover', joueurId: 'j3' },
+      ],
+      rolesSpeciaux: ['cupidon'],
+      eliminations: [
+        { tour: 1, joueurId: 'j1' },
+        { tour: 1, joueurId: 'j2', parDestin: true },
+      ],
+      etat: { nom: 'elimination', joueurId: 'j2' },
+    }
+
+    depot.enregistrer(partie)
+
+    expect(depot.lire()).toEqual(partie)
+  })
+
   // req: F-007.Req-10
   it('lit une partie enregistrée avant F-007, sans rôle spécial', () => {
     const { depot } = creer()
@@ -233,6 +256,10 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
     [
       'marque du Vengeur invalide',
       { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parVengeur: 1 }] },
+    ],
+    [
+      'marque du destin invalide',
+      { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parDestin: 'oui' }] },
     ],
     ['ex aequo invalides', { ...AVEC_ROLES, etat: { nom: 'vote', tirage: null, exAequo: 'j1' } }],
     ['vengeance sans Vengeur', { ...AVEC_ROLES, etat: { nom: 'vengeance' } }],

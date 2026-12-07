@@ -183,3 +183,20 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   aides e2e partagées `e2e/distribution-aides.ts`.
 - Limites : aucun essai sur un vrai téléphone ; la consigne sous la pop-up garde le prénom
   (« Au tour de <prénom> : choisis une carte ») plutôt que « Choisis une carte » seul.
+
+## F-011 - Rôle spécial Cupidon (livré le 2026-12-07)
+
+- Story : `docs/specs/stories/F-011-cupidon.story.md` ; spec F-007 Req-12 ; ADR 002 amendé ;
+  arbitrages dans `docs/CONTEXT.md`. Gate : `docs/specs/gates/F-011-gate.md`.
+- Domaine : `'cupidon'` posé sur 2 cartes (`placerRolesSpeciaux`), lié = joueur de l'autre carte
+  (`lieDe`), `cartesARoleSpecial` ; `suiteDeLElimination` enchaîne lié emporté (`parDestin`),
+  vengeance, test de victoire (`src/partie/domain/partie.ts`) ; raison
+  `rolesSpeciauxTropNombreux` à la préparation.
+- Stockage et contrat : `parDestin` et `'cupidon'` acceptés par les gardes de la partie en cours,
+  de l'historique (import compris) et des réglages mémorisés ; lecture tolérante, sans migration.
+- Écrans : carte et tuile (lié connu ou inconnu), élimination par le destin, fin et historique,
+  règles du jeu FR/EN.
+- Tests : `src/partie/domain/cupidon.test.ts`, `src/ui/Cupidon.test.tsx`, e2e
+  `e2e/roles-speciaux.spec.ts::partie avec Cupidon`.
+- Limites : un seul rôle spécial par joueur (cumul = F-012) ; activer les rôles spéciaux coche
+  aussi Cupidon, donc à 3 ou 4 joueurs « Lancer » reste bloqué tant qu'on n'a pas décoché un rôle.

@@ -20,8 +20,13 @@ describe('règles du jeu', () => {
       'Le Fantôme',
       'Le Vengeur',
       'Le Justicier',
+      'Cupidon',
       'Les points',
     ])
+    // req: F-011
+    expect(
+      screen.getByText(/Si l’un des deux est éliminé, l’autre l’est aussitôt/),
+    ).toBeInTheDocument()
     // req: F-007.Req-11
     expect(screen.getByText(/sauf si le Justicier est en jeu/)).toBeInTheDocument()
     expect(screen.getByText(/10 points à chaque Undercover encore en vie/)).toBeInTheDocument()

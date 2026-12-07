@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import {
+  lieDe,
   motDe,
   ordreDeParole,
   roleDe,
@@ -87,6 +88,7 @@ export function TuilesJoueurs({ partie, premier }: Props) {
                     mot={motDe(role, partie.paire)}
                     roleSpecial={roleSpecialDe(partie, id)}
                     optionRolesSpeciaux={(partie.rolesSpeciaux?.length ?? 0) > 0}
+                    lie={partie.joueurs.find((j) => j.id === lieDe(partie, id))?.nom ?? null}
                   />
                 )}
               </button>

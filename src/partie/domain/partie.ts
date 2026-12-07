@@ -3,7 +3,7 @@ import type { Carte, MotsDeLaPartie } from './attribution'
 import type { Joueur } from './joueur'
 import { estJuste, validerDevinette } from './devinette'
 import { roleDe, tirerParmi, tirerPremier, vainqueur, voisinDeGauche, type Camp } from './regles'
-import { roleSpecialDe, type RoleSpecial } from './roleSpecial'
+import { lieDe, roleSpecialDe, type RoleSpecial } from './roleSpecial'
 
 /**
  * États persistés d'une partie lancée (F-001, « Workflow ») ; `Preparation` vit dans l'interface,
@@ -30,8 +30,10 @@ export type EtatPartie =
 export interface Elimination {
   tour: number
   joueurId: string
-  /** Éliminé par le Vengeur (F-007 Req-7) ; absent : par le vote. */
+  /** Éliminé par le Vengeur (F-007 Req-7) ; absent, comme parDestin : par le vote. */
   parVengeur?: true
+  /** Emporté par l'élimination de son lié (Cupidon, F-011). */
+  parDestin?: true
 }
 
 export interface Partie {
@@ -159,16 +161,12 @@ export function transition(
       if (roleDe(partie, etat.joueurId) === 'mrWhite') {
         return vers(partie, { nom: 'devinette', joueurId: etat.joueurId })
       }
-      // Le Vengeur n'est jamais Mr. White (F-007 Req-2) : la vengeance précède la victoire (Req-8).
-      if (roleSpecialDe(partie, etat.joueurId) === 'vengeur') {
-        return vers(partie, { nom: 'vengeance', vengeurId: etat.joueurId })
-      }
-      return testerVictoire(partie, aleatoire)
+      return suiteDeLElimination(partie, etat.joueurId, aleatoire)
     case 'vengeance':
       if (action.type === 'renoncerVengeance') return testerVictoire(partie, aleatoire)
       if (action.type !== 'eliminer') return refus('etatIncompatible')
       if (!enVie(partie, action.joueurId)) return refus('joueurIndisponible')
-      return eliminerJoueur(partie, action.joueurId, true)
+      return eliminerJoueur(partie, action.joueurId, 'vengeur')
     case 'devinette': {
       if (action.type !== 'deviner') return refus('etatIncompatible')
       const devinette = validerDevinette(action.reponse)
@@ -176,7 +174,7 @@ export function transition(
       if (estJuste(devinette.reponse, partie.paire.motCivils)) {
         return vers(partie, { nom: 'terminee', vainqueur: 'mrWhite', gagnantId: etat.joueurId })
       }
-      return testerVictoire(partie, aleatoire)
+      return suiteDeLElimination(partie, etat.joueurId, aleatoire)
     }
     case 'terminee':
       return refus('etatIncompatible')
@@ -184,14 +182,34 @@ export function transition(
 }
 
 /**
+ * Après l'élimination de `joueurId` (et sa devinette ratée s'il est Mr. White) : son lié encore en
+ * vie est emporté par le destin (F-011) ; sinon le Vengeur se venge (F-007 Req-7) ; sinon test de
+ * victoire. Un seul rôle spécial par joueur : un lié n'est jamais Vengeur.
+ */
+function suiteDeLElimination(
+  partie: Partie,
+  joueurId: string,
+  aleatoire: Aleatoire,
+): ResultatTransition {
+  const lie = lieDe(partie, joueurId)
+  if (lie !== null && enVie(partie, lie)) return eliminerJoueur(partie, lie, 'destin')
+  // Le Vengeur n'est jamais Mr. White (F-007 Req-2) : la vengeance précède la victoire (Req-8).
+  if (roleSpecialDe(partie, joueurId) === 'vengeur') {
+    return vers(partie, { nom: 'vengeance', vengeurId: joueurId })
+  }
+  return testerVictoire(partie, aleatoire)
+}
+
+/**
  * Test de victoire (Req-8) : fin de partie, ou nouveau tour de parole (tour + 1), ouvert par le
- * voisin de gauche du joueur éliminé au vote, même après une vengeance (F-009).
+ * voisin de gauche du joueur éliminé au vote, même après une vengeance (F-009) ou un lié emporté
+ * par le destin (F-011).
  */
 function testerVictoire(partie: Partie, aleatoire: Aleatoire): ResultatTransition {
   const camp = vainqueur(partie)
   if (camp) return vers(partie, { nom: 'terminee', vainqueur: camp })
   const auVote = partie.eliminations.findLast(
-    ({ tour, parVengeur }) => tour === partie.tour && !parVengeur,
+    ({ tour, parVengeur, parDestin }) => tour === partie.tour && !parVengeur && !parDestin,
   )
   const voisin = auVote ? voisinDeGauche(partie, auVote.joueurId) : null
   return {
@@ -283,7 +301,7 @@ function transitionVote(
       if (!enVie(partie, joueurId)) return refus('joueurIndisponible')
       if (etat.tirage !== null && etat.tirage !== joueurId) return refus('joueurIndisponible')
       if (etat.exAequo && !etat.exAequo.includes(joueurId)) return refus('joueurIndisponible')
-      return eliminerJoueur(partie, joueurId, false)
+      return eliminerJoueur(partie, joueurId, 'vote')
     }
     default:
       return refus('etatIncompatible')
@@ -295,11 +313,21 @@ const justicierEnVie = (partie: Partie) =>
     (joueur) => !joueur.elimine && roleSpecialDe(partie, joueur.id) === 'justicier',
   )
 
-/** Élimination confirmée, par le vote ou par le Vengeur (F-007 Req-7) : annoncée à tous. */
-function eliminerJoueur(partie: Partie, joueurId: string, parVengeur: boolean): ResultatTransition {
-  const elimination: Elimination = parVengeur
-    ? { tour: partie.tour, joueurId, parVengeur: true }
-    : { tour: partie.tour, joueurId }
+/**
+ * Élimination, par le vote, par le Vengeur (F-007 Req-7) ou par le destin (F-011) : annoncée à
+ * tous.
+ */
+function eliminerJoueur(
+  partie: Partie,
+  joueurId: string,
+  cause: 'vote' | 'vengeur' | 'destin',
+): ResultatTransition {
+  const elimination: Elimination = {
+    tour: partie.tour,
+    joueurId,
+    ...(cause === 'vengeur' ? { parVengeur: true as const } : {}),
+    ...(cause === 'destin' ? { parDestin: true as const } : {}),
+  }
   return {
     ok: true,
     partie: {

@@ -19,6 +19,7 @@ export function DetailResultat({ resultat }: Props) {
     .map((joueur) => ({ ...joueur, points: pointsDe(resultat, joueur.id) }))
     .sort((a, b) => b.points - a.points)
   const vengees = new Set(resultat.eliminations.filter((e) => e.parVengeur).map((e) => e.joueurId))
+  const emportes = new Set(resultat.eliminations.filter((e) => e.parDestin).map((e) => e.joueurId))
   return (
     <>
       <h1 className="ecran__titre">{t(`fin.titre.${resultat.campGagnant}`)}</h1>
@@ -43,6 +44,8 @@ export function DetailResultat({ resultat }: Props) {
               <span className="carte-fin__role">{t(`roleSpecial.${roleSpecial}`)}</span>
             )}
             {vengees.has(id) && <span className="carte-fin__detail">{t('fin.parVengeur')}</span>}
+            {/* F-011 : lié emporté par le destin. */}
+            {emportes.has(id) && <span className="carte-fin__detail">{t('fin.parDestin')}</span>}
             {points > 0 && <span className="carte-fin__badge">{t('fin.gagnant')}</span>}
           </li>
         ))}

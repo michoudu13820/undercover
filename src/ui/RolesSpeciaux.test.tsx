@@ -29,11 +29,15 @@ const passerAuVote = () => userEvent.click(screen.getByRole('button', { name: 'P
 const continuer = () => userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 const cibles = () => screen.getByRole('list', { name: 'Désigner l’éliminé' })
 
+/** Rôles spéciaux activés : Fantôme, Vengeur, Justicier ; Cupidon décoché (testé dans Cupidon.test). */
 async function preparer(noms: string[], rolesSpeciaux = true) {
   dependancesDeTest().depotJoueursMemorises.memoriser(noms)
   const app = demarrerApp()
   await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
-  if (rolesSpeciaux) await userEvent.click(interrupteur())
+  if (rolesSpeciaux) {
+    await userEvent.click(interrupteur())
+    await userEvent.click(caseRole('Cupidon'))
+  }
   return app
 }
 
@@ -62,7 +66,8 @@ async function eliminer(nom: string) {
 
 describe('rôles spéciaux à la préparation', () => {
   // req: F-007.Req-1
-  it('désactivés par défaut ; activés, les trois rôles sont cochés, avec leur explication', async () => {
+  // req: F-011
+  it('désactivés par défaut ; activés, les quatre rôles sont cochés, avec leur explication', async () => {
     await preparer(CINQ, false)
 
     expect(interrupteur()).not.toBeChecked()
@@ -71,8 +76,13 @@ describe('rôles spéciaux à la préparation', () => {
     await userEvent.click(interrupteur())
 
     expect(interrupteur()).toBeChecked()
-    for (const nom of ['Fantôme', 'Vengeur', 'Justicier']) expect(caseRole(nom)).toBeChecked()
+    for (const nom of ['Fantôme', 'Vengeur', 'Justicier', 'Cupidon']) {
+      expect(caseRole(nom)).toBeChecked()
+    }
     expect(screen.getByText('Il tranche les égalités.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Lie deux joueurs : si l’un est éliminé, l’autre aussi.'),
+    ).toBeInTheDocument()
   })
 
   // req: F-007.Req-1

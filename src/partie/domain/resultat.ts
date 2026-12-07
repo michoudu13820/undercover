@@ -43,9 +43,12 @@ export function resultatDe(partie: PartieTerminee, date: string): ResultatDePart
     }),
     paire: { motCivils: partie.paire.motCivils, motUndercover: partie.paire.motUndercover },
     campGagnant: etat.vainqueur,
-    eliminations: partie.eliminations.map(({ tour, joueurId, parVengeur }) =>
-      parVengeur ? { tour, joueurId, parVengeur } : { tour, joueurId },
-    ),
+    eliminations: partie.eliminations.map(({ tour, joueurId, parVengeur, parDestin }) => ({
+      tour,
+      joueurId,
+      ...(parVengeur ? { parVengeur } : {}),
+      ...(parDestin ? { parDestin } : {}),
+    })),
     ...(etat.vainqueur === 'mrWhite' ? { gagnantMrWhiteId: etat.gagnantId } : {}),
   }
 }

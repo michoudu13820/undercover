@@ -7,7 +7,7 @@ import {
   type ConfigurationRoles,
   type ErreurRepartition,
 } from './repartition'
-import { ROLES_SPECIAUX, type RoleSpecial } from './roleSpecial'
+import { cartesARoleSpecial, ROLES_SPECIAUX, type RoleSpecial } from './roleSpecial'
 
 /**
  * État `Preparation` (F-001 Req-1, Req-2) : liste ordonnée (ordre de parole) et répartition.
@@ -34,6 +34,7 @@ export type RaisonLancementImpossible =
   | 'joueursMinimum'
   | 'joueursMaximum'
   | 'rolesSpeciauxAucun'
+  | 'rolesSpeciauxTropNombreux'
   | ErreurRepartition
 
 /** Changer le nombre de joueurs remet la proposition par défaut (F-001 Req-2). Liste ≤ 20. */
@@ -168,5 +169,9 @@ export function raisonLancementImpossible(etat: EtatPreparation): RaisonLancemen
   if (etat.joueurs.length < MIN_JOUEURS) return 'joueursMinimum'
   if (etat.joueurs.length > MAX_JOUEURS || !etat.configuration) return 'joueursMaximum'
   if (etat.rolesSpeciaux?.length === 0) return 'rolesSpeciauxAucun'
+  // Un seul rôle spécial par carte (F-011) : Cupidon en prend deux.
+  if (cartesARoleSpecial(etat.rolesSpeciaux ?? []) > etat.joueurs.length) {
+    return 'rolesSpeciauxTropNombreux'
+  }
   return validerConfiguration(etat.joueurs.length, etat.configuration)
 }

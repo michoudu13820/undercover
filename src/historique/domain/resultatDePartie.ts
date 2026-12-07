@@ -1,8 +1,8 @@
 /** Rôles et camps du contrat publié par `partie` (mêmes valeurs que son domaine). */
 export type RoleJoueur = 'civil' | 'undercover' | 'mrWhite'
 export type CampGagnant = 'civils' | 'infiltres' | 'mrWhite'
-/** Rôle spécial (F-007), en plus du camp. */
-export type RoleSpecialJoueur = 'fantome' | 'vengeur' | 'justicier'
+/** Rôle spécial (F-007, Cupidon F-011), en plus du camp. */
+export type RoleSpecialJoueur = 'fantome' | 'vengeur' | 'justicier' | 'cupidon'
 
 export interface JoueurDuResultat {
   id: string
@@ -26,8 +26,8 @@ export interface ResultatDePartie {
   joueurs: readonly JoueurDuResultat[]
   paire: { motCivils: string; motUndercover: string }
   campGagnant: CampGagnant
-  /** parVengeur : élimination faite par le Vengeur (F-007 Req-7). */
-  eliminations: readonly { tour: number; joueurId: string; parVengeur?: true }[]
+  /** parVengeur : par le Vengeur (F-007 Req-7) ; parDestin : lié emporté (Cupidon, F-011). */
+  eliminations: readonly { tour: number; joueurId: string; parVengeur?: true; parDestin?: true }[]
   /** Présent seulement en victoire de Mr. White (devinette juste). */
   gagnantMrWhiteId?: string
 }
@@ -55,7 +55,7 @@ const estTexte = (v: unknown): v is string => typeof v === 'string'
 const estTour = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1
 const ROLES: readonly unknown[] = ['civil', 'undercover', 'mrWhite']
 const CAMPS: readonly unknown[] = ['civils', 'infiltres', 'mrWhite']
-const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier']
+const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier', 'cupidon']
 
 const estJoueur = (v: unknown): v is JoueurDuResultat =>
   estObjet(v) &&
@@ -83,7 +83,8 @@ function estResultat(v: unknown): v is ResultatDePartie {
         estObjet(e) &&
         estTour(e.tour) &&
         estTexte(e.joueurId) &&
-        (e.parVengeur === undefined || e.parVengeur === true),
+        (e.parVengeur === undefined || e.parVengeur === true) &&
+        (e.parDestin === undefined || e.parDestin === true),
     ) &&
     (v.campGagnant === 'mrWhite' ? estTexte(v.gagnantMrWhiteId) : true)
   )

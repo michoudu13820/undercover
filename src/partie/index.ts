@@ -41,6 +41,7 @@ export {
 export { ordreDeParole, roleDe, type Camp } from './domain/regles'
 export {
   ROLES_SPECIAUX,
+  lieDe,
   roleSpecialDe,
   roleSpecialRevele,
   type RoleSpecial,

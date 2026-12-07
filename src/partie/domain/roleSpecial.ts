@@ -4,18 +4,31 @@ import type { Joueur } from './joueur'
 
 /**
  * Rôle spécial (F-007, ADR 002) : s'ajoute au camp d'un joueur (`Role`), sans le remplacer.
- * Ordre de cette liste = ordre d'affichage et de placement (le Vengeur avant tout : il a une
- * contrainte, jamais sur une carte Mr. White).
+ * Ordre de cette liste = ordre d'affichage. Cupidon (F-011) se pose sur 2 cartes : les deux
+ * joueurs qui les tirent sont liés par le destin.
  */
-export type RoleSpecial = 'fantome' | 'vengeur' | 'justicier'
+export type RoleSpecial = 'fantome' | 'vengeur' | 'justicier' | 'cupidon'
 
-export const ROLES_SPECIAUX: readonly RoleSpecial[] = ['fantome', 'vengeur', 'justicier']
+export const ROLES_SPECIAUX: readonly RoleSpecial[] = ['fantome', 'vengeur', 'justicier', 'cupidon']
 
-const ORDRE_DE_PLACEMENT: readonly RoleSpecial[] = ['vengeur', 'fantome', 'justicier']
+/** Le Vengeur avant tout : il a une contrainte, jamais sur une carte Mr. White. */
+const ORDRE_DE_PLACEMENT: readonly RoleSpecial[] = [
+  'vengeur',
+  'fantome',
+  'justicier',
+  'cupidon',
+  'cupidon',
+]
+
+/** Cartes à rôle spécial pour ces rôles : une chacun, deux pour Cupidon (F-011). */
+export function cartesARoleSpecial(roles: readonly RoleSpecial[]): number {
+  return roles.length + (roles.includes('cupidon') ? 1 : 0)
+}
 
 /**
- * Pose chaque rôle spécial retenu sur une carte différente tirée au hasard (F-007 Req-2) ; le
- * Vengeur jamais sur une carte Mr. White. Toujours possible : au moins 2 cartes Civil (RG-1).
+ * Pose chaque rôle spécial retenu sur une carte différente tirée au hasard (F-007 Req-2), Cupidon
+ * sur deux (F-011) ; le Vengeur jamais sur une carte Mr. White. Un seul rôle par carte : la
+ * préparation refuse plus de cartes à rôle spécial que de joueurs (`cartesARoleSpecial`).
  */
 export function placerRolesSpeciaux(
   cartes: readonly Carte[],
@@ -32,6 +45,17 @@ export function placerRolesSpeciaux(
     resultat[choisie] = { ...resultat[choisie], roleSpecial }
   }
   return resultat
+}
+
+/**
+ * Lié par le destin (F-011) : le joueur de l'autre carte Cupidon ; null sans Cupidon, ou tant que
+ * l'autre carte n'est pas choisie.
+ */
+export function lieDe(table: Pick<TableRoles, 'cartes'>, joueurId: string): string | null {
+  const sienne = table.cartes.find((carte) => carte.joueurId === joueurId)
+  if (sienne?.roleSpecial !== 'cupidon') return null
+  const autre = table.cartes.find((carte) => carte.roleSpecial === 'cupidon' && carte !== sienne)
+  return autre?.joueurId ?? null
 }
 
 /** Ce dont la révélation a besoin : joueurs, cartes, état et Justicier révélé. */

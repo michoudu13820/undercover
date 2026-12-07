@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { useI18n } from '../../i18n/useI18n'
-import { roleDe, roleSpecialDe, type ActionPartie, type Partie } from '../../partie'
+import { lieDe, roleDe, roleSpecialDe, type ActionPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 
@@ -20,6 +20,9 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
   const nom = partie.joueurs.find((joueur) => joueur.id === joueurId)?.nom ?? ''
   const role = roleDe(partie, joueurId)
   const roleSpecial = roleSpecialDe(partie, joueurId)
+  // F-011 : emporté par le destin, l'écran dit à qui il était lié.
+  const parDestin = partie.eliminations.some((e) => e.joueurId === joueurId && e.parDestin)
+  const nomDuLie = partie.joueurs.find((joueur) => joueur.id === lieDe(partie, joueurId))?.nom
   const idAnnonce = useId()
   return (
     <main className="ecran ecran--elimination">
@@ -29,6 +32,9 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
         <p id={idAnnonce} className="elimination__annonce">
           {t('elimination.annonce', { nom })}
         </p>
+        {parDestin && nomDuLie && (
+          <p className="elimination__role">{t('elimination.parDestin', { nom: nomDuLie })}</p>
+        )}
         {role && (
           <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
         )}

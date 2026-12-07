@@ -10,7 +10,7 @@ export interface ReglagesMemorises {
   rolesSpeciaux: readonly RoleSpecialJoueur[] | null
 }
 
-const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier']
+const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier', 'cupidon']
 const estCompte = (valeur: unknown) => Number.isInteger(valeur) && (valeur as number) >= 0
 
 /** Garde structurelle du stockage ; la validité pour une liste donnée reste au contexte `partie`. */
