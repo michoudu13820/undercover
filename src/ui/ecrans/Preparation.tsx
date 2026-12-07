@@ -39,13 +39,14 @@ interface Props {
   /** Répartition et rôles spéciaux de la dernière partie lancée, reproposés s'ils restent valides. */
   reglages?: ReglagesDePreparation | null
   /**
-   * Appelé avec la liste, la répartition et les rôles spéciaux retenus (vide : option désactivée)
-   * quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1).
+   * Appelé avec la liste, la répartition, les rôles spéciaux retenus (vide : option désactivée) et
+   * le cumul quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1 ; F-012).
    */
   surLancer: (
     joueurs: readonly string[],
     configuration: ConfigurationRoles,
     rolesSpeciaux: readonly RoleSpecial[],
+    cumul: boolean,
   ) => void
   /** Raison du refus du dernier lancement, s'il y en a eu un. */
   lancementRefuse?: LancementRefuse
@@ -256,6 +257,19 @@ export function Preparation({
             ))}
           </ul>
         )}
+        {/* F-012 : cumul des rôles, décoché par défaut. */}
+        {rolesSpeciaux !== null && (
+          <label className="role-special role-special--cumul">
+            <input
+              type="checkbox"
+              className="role-special__case"
+              checked={etat.cumul}
+              onChange={() => envoyer({ type: 'basculerCumul' })}
+            />
+            <span className="role-special__nom">{t('preparation.rolesSpeciaux.cumul')}</span>
+            <span className="role-special__aide">{t('preparation.rolesSpeciaux.cumul.aide')}</span>
+          </label>
+        )}
       </section>
 
       {/* UX-003 : une seule sortie (« Retour »), actions fixées en bas de l'écran. */}
@@ -279,7 +293,9 @@ export function Preparation({
           variante="primaire"
           disabled={raisonLancement !== null}
           aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
-          onClick={() => configuration && surLancer(joueurs, configuration, rolesSpeciaux ?? [])}
+          onClick={() =>
+            configuration && surLancer(joueurs, configuration, rolesSpeciaux ?? [], etat.cumul)
+          }
         >
           {t('preparation.lancer')}
         </Bouton>

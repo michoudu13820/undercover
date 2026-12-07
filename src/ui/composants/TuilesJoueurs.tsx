@@ -5,8 +5,8 @@ import {
   motDe,
   ordreDeParole,
   roleDe,
-  roleSpecialDe,
-  roleSpecialRevele,
+  rolesSpeciauxDe,
+  rolesSpeciauxReveles,
   type Partie,
 } from '../../partie'
 import { Confirmation } from './Confirmation'
@@ -60,7 +60,7 @@ export function TuilesJoueurs({ partie, premier }: Props) {
           const visible = retournee === id
           const role = roleDe(partie, id)
           // Rôle spécial connu de tous : éliminé, ou Justicier qui a tranché (F-007 Req-4).
-          const revele = roleSpecialRevele(partie, id)
+          const reveles = rolesSpeciauxReveles(partie, id)
           return (
             <li key={id} className={visible ? 'cartes__retournee' : undefined}>
               <button
@@ -80,13 +80,15 @@ export function TuilesJoueurs({ partie, premier }: Props) {
                 <span className="tuile__nom">{nom}</span>
                 {/* Éliminé : rôle révélé à tous (Req-6), sans confirmation (Req-13). */}
                 {elimine && role && <span className="carte__aide">{t(`role.${role}`)}</span>}
-                {revele && !visible && (
-                  <span className="carte__aide">{t(`roleSpecial.${revele}`)}</span>
+                {reveles.length > 0 && !visible && (
+                  <span className="carte__aide">
+                    {reveles.map((role) => t(`roleSpecial.${role}`)).join(', ')}
+                  </span>
                 )}
                 {visible && role && (
                   <FaceCarte
                     mot={motDe(role, partie.paire)}
-                    roleSpecial={roleSpecialDe(partie, id)}
+                    rolesSpeciaux={rolesSpeciauxDe(partie, id)}
                     optionRolesSpeciaux={(partie.rolesSpeciaux?.length ?? 0) > 0}
                     lie={partie.joueurs.find((j) => j.id === lieDe(partie, id))?.nom ?? null}
                   />

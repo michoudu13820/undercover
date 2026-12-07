@@ -27,6 +27,12 @@ describe('règles du jeu', () => {
     expect(
       screen.getByText(/Si l’un des deux est éliminé, l’autre l’est aussitôt/),
     ).toBeInTheDocument()
+    // req: F-012
+    expect(
+      screen.getByText(
+        /Avec l’option « Cumuler les rôles spéciaux », un même joueur peut en recevoir plusieurs/,
+      ),
+    ).toBeInTheDocument()
     // req: F-007.Req-11
     expect(screen.getByText(/sauf si le Justicier est en jeu/)).toBeInTheDocument()
     expect(screen.getByText(/10 points à chaque Undercover encore en vie/)).toBeInTheDocument()

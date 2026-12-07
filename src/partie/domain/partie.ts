@@ -3,7 +3,7 @@ import type { Carte, MotsDeLaPartie } from './attribution'
 import type { Joueur } from './joueur'
 import { estJuste, validerDevinette } from './devinette'
 import { roleDe, tirerParmi, tirerPremier, vainqueur, voisinDeGauche, type Camp } from './regles'
-import { lieDe, roleSpecialDe, type RoleSpecial } from './roleSpecial'
+import { aLeRoleSpecial, lieDe, type RoleSpecial } from './roleSpecial'
 
 /**
  * États persistés d'une partie lancée (F-001, « Workflow ») ; `Preparation` vit dans l'interface,
@@ -53,6 +53,8 @@ export interface Partie {
   justicierRevele?: boolean
   /** Ordre de choix des cartes tiré au lancement (F-010) ; absent : ordre de la liste. */
   ordreDistribution?: readonly number[]
+  /** Option de cumul des rôles spéciaux (F-012) ; absente : un rôle par carte. */
+  cumulRolesSpeciaux?: true
 }
 
 /** Partie à l'état `terminee` : celle dont on publie le résultat. */
@@ -97,6 +99,7 @@ export function nouvellePartie(
   paire: MotsDeLaPartie,
   rolesSpeciaux: readonly RoleSpecial[] = [],
   ordreDistribution?: readonly number[],
+  cumulRolesSpeciaux = false,
 ): Partie {
   return {
     id,
@@ -114,6 +117,7 @@ export function nouvellePartie(
     // Sans rôle spécial, la partie garde sa forme d'avant F-007.
     ...(rolesSpeciaux.length > 0 ? { rolesSpeciaux } : {}),
     ...(ordreDistribution ? { ordreDistribution } : {}),
+    ...(cumulRolesSpeciaux ? { cumulRolesSpeciaux: true as const } : {}),
   }
 }
 
@@ -163,7 +167,7 @@ export function transition(
       }
       return suiteDeLElimination(partie, etat.joueurId, aleatoire)
     case 'vengeance':
-      if (action.type === 'renoncerVengeance') return testerVictoire(partie, aleatoire)
+      if (action.type === 'renoncerVengeance') return emporterLiesOuTester(partie, aleatoire)
       if (action.type !== 'eliminer') return refus('etatIncompatible')
       if (!enVie(partie, action.joueurId)) return refus('joueurIndisponible')
       return eliminerJoueur(partie, action.joueurId, 'vengeur')
@@ -182,20 +186,32 @@ export function transition(
 }
 
 /**
- * Après l'élimination de `joueurId` (et sa devinette ratée s'il est Mr. White) : son lié encore en
- * vie est emporté par le destin (F-011) ; sinon le Vengeur se venge (F-007 Req-7) ; sinon test de
- * victoire. Un seul rôle spécial par joueur : un lié n'est jamais Vengeur.
+ * Après l'élimination de `joueurId` (et sa devinette ratée s'il est Mr. White) : le Vengeur se venge
+ * (F-007 Req-7) ; sinon les liés encore en vie sont emportés (F-011) ; sinon test de victoire.
+ * Avec le cumul, la vengeance passe avant le lié (F-012) ; elle n'a lieu qu'une fois, à
+ * l'élimination du Vengeur lui-même.
  */
 function suiteDeLElimination(
   partie: Partie,
   joueurId: string,
   aleatoire: Aleatoire,
 ): ResultatTransition {
-  const lie = lieDe(partie, joueurId)
-  if (lie !== null && enVie(partie, lie)) return eliminerJoueur(partie, lie, 'destin')
   // Le Vengeur n'est jamais Mr. White (F-007 Req-2) : la vengeance précède la victoire (Req-8).
-  if (roleSpecialDe(partie, joueurId) === 'vengeur') {
+  if (aLeRoleSpecial(partie, joueurId, 'vengeur')) {
     return vers(partie, { nom: 'vengeance', vengeurId: joueurId })
+  }
+  return emporterLiesOuTester(partie, aleatoire)
+}
+
+/**
+ * Le lié encore en vie d'un éliminé du tour, dans l'ordre des éliminations, est emporté par le
+ * destin (F-011) ; s'il n'y en a plus, test de victoire.
+ */
+function emporterLiesOuTester(partie: Partie, aleatoire: Aleatoire): ResultatTransition {
+  for (const { tour, joueurId } of partie.eliminations) {
+    if (tour !== partie.tour) continue
+    const lie = lieDe(partie, joueurId)
+    if (lie !== null && enVie(partie, lie)) return eliminerJoueur(partie, lie, 'destin')
   }
   return testerVictoire(partie, aleatoire)
 }
@@ -309,9 +325,7 @@ function transitionVote(
 }
 
 const justicierEnVie = (partie: Partie) =>
-  partie.joueurs.some(
-    (joueur) => !joueur.elimine && roleSpecialDe(partie, joueur.id) === 'justicier',
-  )
+  partie.joueurs.some((joueur) => !joueur.elimine && aLeRoleSpecial(partie, joueur.id, 'justicier'))
 
 /**
  * Élimination, par le vote, par le Vengeur (F-007 Req-7) ou par le destin (F-011) : annoncée à

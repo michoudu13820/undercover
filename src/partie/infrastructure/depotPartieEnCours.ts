@@ -32,7 +32,9 @@ const estCarte = (valeur: unknown): valeur is Carte =>
   estObjet(valeur) &&
   ROLES.includes(valeur.role as Role) &&
   (valeur.joueurId === null || estTexte(valeur.joueurId)) &&
-  (valeur.roleSpecial === undefined || estRoleSpecial(valeur.roleSpecial))
+  (valeur.roleSpecial === undefined || estRoleSpecial(valeur.roleSpecial)) &&
+  (valeur.autresRolesSpeciaux === undefined ||
+    (Array.isArray(valeur.autresRolesSpeciaux) && valeur.autresRolesSpeciaux.every(estRoleSpecial)))
 
 const estElimination = (valeur: unknown): valeur is Elimination =>
   estObjet(valeur) &&
@@ -97,7 +99,8 @@ function estPartie(valeur: unknown): valeur is Partie {
       (Array.isArray(valeur.rolesSpeciaux) && valeur.rolesSpeciaux.every(estRoleSpecial))) &&
     (valeur.justicierRevele === undefined || typeof valeur.justicierRevele === 'boolean') &&
     (valeur.ordreDistribution === undefined ||
-      estPermutation(valeur.ordreDistribution, joueurs.length))
+      estPermutation(valeur.ordreDistribution, joueurs.length)) &&
+    (valeur.cumulRolesSpeciaux === undefined || valeur.cumulRolesSpeciaux === true)
   )
 }
 

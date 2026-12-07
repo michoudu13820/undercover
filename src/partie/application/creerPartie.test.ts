@@ -99,6 +99,27 @@ describe('créer une partie (lancement)', () => {
   })
 
   // req: F-007.Req-1
+  // req: F-012
+  it('avec le cumul, pose les rôles sur des cartes tirées parmi toutes et le garde dans la partie', async () => {
+    const { deps } = dependances()
+
+    const resultat = await creerPartie(
+      ['Alice', 'Bruno', 'Chloé'],
+      { undercover: 1, mrWhite: 0 },
+      deps,
+      ['fantome', 'vengeur', 'justicier', 'cupidon'],
+      true,
+    )
+
+    if (!resultat.ok) throw new Error('lancement refusé')
+    expect(resultat.partie.cumulRolesSpeciaux).toBe(true)
+    const poses = resultat.partie.cartes.flatMap((carte) => [
+      ...(carte.roleSpecial ? [carte.roleSpecial] : []),
+      ...(carte.autresRolesSpeciaux ?? []),
+    ])
+    expect(poses.sort()).toEqual(['cupidon', 'cupidon', 'fantome', 'justicier', 'vengeur'])
+  })
+
   it('sans rôle spécial retenu, la partie n’en porte aucun', async () => {
     const { deps } = dependances()
 

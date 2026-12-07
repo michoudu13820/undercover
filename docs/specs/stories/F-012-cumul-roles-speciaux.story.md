@@ -68,9 +68,11 @@ Then  Alice se venge d'abord (ou y renonce) ; ensuite Bruno est emporté par le 
 Given Alice liée à Bruno, Vengeur, Alice éliminée au vote
 Then  Bruno est emporté par le destin, puis se venge, puis test de victoire
 
-Given le Vengeur cible Chloé, liée à David, et le Vengeur est lié à Emma
-Then  après la vengeance : Emma, puis David, sont emportés (dans l'ordre des éliminations), puis
-      test de victoire
+Given Alice, Vengeur, liée à Bruno, cible David
+Then  David est éliminé, puis Bruno est emporté par le destin, puis test de victoire
+
+Given Alice, Vengeur, liée à Bruno, cible Bruno
+Then  Bruno n'est éliminé qu'une fois (par le Vengeur), puis test de victoire
 
 Given Alice, Fantôme et liée à Bruno, est emportée par le destin
 Then  elle vote encore comme Fantôme
@@ -109,10 +111,12 @@ Then  la garde le refuse
 - e2e : partie à 3 joueurs avec les quatre rôles cumulés, jusqu'à la fin.
 
 ## Definition of Done
-- [ ] Code implémenté et testé (test vu échouer avant le code)
-- [ ] Tests passent, e2e verts (Chromium, WebKit)
-- [ ] Documentation mise à jour (F-007, ADR 002, CONTEXT, règles dans l'app)
-- [ ] Backlog : F-012 consigné dans `docs/done.md`
+- [x] Code implémenté et testé (test vu échouer avant le code)
+- [x] Tests passent, e2e verts (Chromium, WebKit)
+- [x] Documentation mise à jour (F-007, ADR 002, CONTEXT, règles dans l'app)
+- [x] Backlog : F-012 consigné dans `docs/done.md`
 
 ## Statut
-À faire.
+✅ Done (2026-12-07) - branche `feat/f-011-cupidon`. Revue (`/review`) non passée.
+Écart : le cas « deux liés ciblés » de la première version était impossible (un seul Cupidon par
+partie) ; remplacé par le Vengeur lié qui cible un tiers, puis son propre lié.

@@ -231,6 +231,24 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
     expect(depot.lire()).toEqual(partie)
   })
 
+  // req: F-012
+  it('restitue à l’identique une partie aux rôles cumulés', () => {
+    const { depot } = creer()
+    const partie: Partie = {
+      ...AVEC_ROLES,
+      cartes: [
+        { role: 'civil', joueurId: 'j1', roleSpecial: 'vengeur', autresRolesSpeciaux: ['cupidon'] },
+        { role: 'mrWhite', joueurId: 'j2', roleSpecial: 'cupidon' },
+        { role: 'undercover', joueurId: 'j3' },
+      ],
+      cumulRolesSpeciaux: true,
+    }
+
+    depot.enregistrer(partie)
+
+    expect(depot.lire()).toEqual(partie)
+  })
+
   // req: F-007.Req-10
   it('lit une partie enregistrée avant F-007, sans rôle spécial', () => {
     const { depot } = creer()
@@ -257,6 +275,17 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
       'marque du Vengeur invalide',
       { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parVengeur: 1 }] },
     ],
+    [
+      'rôle cumulé inconnu',
+      {
+        ...AVEC_ROLES,
+        cartes: [
+          { role: 'civil', joueurId: 'j1', autresRolesSpeciaux: ['sorcier'] },
+          ...AVEC_ROLES.cartes.slice(1),
+        ],
+      },
+    ],
+    ['option de cumul invalide', { ...AVEC_ROLES, cumulRolesSpeciaux: false }],
     [
       'marque du destin invalide',
       { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parDestin: 'oui' }] },

@@ -67,6 +67,24 @@ describe('réglages de la dernière partie lancée (undercover:reglagesMemorises
     expect(creer().lireReglages()).toBeNull()
   })
 
+  // req: F-012
+  it('l’option de cumul est mémorisée ; une valeur invalide est refusée', () => {
+    const reglages = {
+      undercover: 1,
+      mrWhite: 0,
+      rolesSpeciaux: ['cupidon', 'vengeur'] as const,
+      cumulRolesSpeciaux: true,
+    }
+    creer().memoriserReglages(reglages)
+    expect(creer().lireReglages()).toEqual(reglages)
+
+    localStorage.setItem(
+      'undercover:reglagesMemorises',
+      JSON.stringify({ schemaVersion: 1, donnee: { ...reglages, cumulRolesSpeciaux: 'oui' } }),
+    )
+    expect(creer().lireReglages()).toBeNull()
+  })
+
   // req: F-011
   it('Cupidon fait partie des rôles mémorisés', () => {
     const reglages = { undercover: 1, mrWhite: 0, rolesSpeciaux: ['cupidon'] as const }

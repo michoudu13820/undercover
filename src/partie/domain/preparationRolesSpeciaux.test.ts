@@ -77,6 +77,41 @@ describe('rôles spéciaux à la préparation', () => {
     expect(raisonLancementImpossible(appliquer(creerPreparation(CINQ), activer))).toBeNull()
   })
 
+  // req: F-012
+  it('cumul : décoché par défaut ; coché, la limite de cartes ne s’applique plus', () => {
+    const quatre = appliquer(creerPreparation(CINQ.slice(0, 4)), activer)
+    expect(quatre.cumul).toBe(false)
+    const cumul = appliquer(quatre, { type: 'basculerCumul' })
+    expect(cumul.cumul).toBe(true)
+    expect(raisonLancementImpossible(cumul)).toBeNull()
+    expect(estModifiee(quatre, cumul)).toBe(true)
+    // Désactiver les rôles spéciaux retire aussi le cumul.
+    expect(appliquer(cumul, desactiver).cumul).toBe(false)
+    // Sans rôles spéciaux, la case n'a pas d'effet.
+    expect(appliquer(creerPreparation(CINQ), { type: 'basculerCumul' }).cumul).toBe(false)
+  })
+
+  // req: F-012
+  it('le cumul est gardé quand la liste change, et repris des réglages mémorisés', () => {
+    const cumul = appliquer(
+      creerPreparation(CINQ),
+      activer,
+      { type: 'basculerCumul' },
+      {
+        type: 'retirer',
+        index: 0,
+      },
+    )
+    expect(cumul.cumul).toBe(true)
+    const reprise = creerPreparation(CINQ, {
+      configuration: { undercover: 1, mrWhite: 0 },
+      rolesSpeciaux: ['vengeur'],
+      cumul: true,
+    })
+    expect(reprise.cumul).toBe(true)
+    expect(creerPreparation(CINQ).cumul).toBe(false)
+  })
+
   // req: F-011
   it('3 joueurs, Cupidon seul : lancement accepté', () => {
     const trois = appliquer(

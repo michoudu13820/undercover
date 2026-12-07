@@ -51,7 +51,7 @@ Sur la préparation (F-001 Req-1, Req-2), une section « Rôles spéciaux » per
 - Activé, il affiche une case par rôle - Fantôme, Vengeur, Justicier, Cupidon (F-011, Req-12) -,
   toutes cochées, chacune décochable, avec une ligne d'explication (Q-1).
 - Chaque rôle coché est présent en **un seul exemplaire** (Q-2), sauf Cupidon, posé sur 2 cartes
-  (Req-12) ; un joueur n'a jamais plus d'un rôle spécial (Q-3).
+  (Req-12) ; un joueur n'a jamais plus d'un rôle spécial (Q-3), sauf option de cumul (Req-13).
 - Rôles cochés demandant plus de cartes que de joueurs (Cupidon compte pour deux) : lancement
   refusé, raison « Trop de rôles spéciaux pour si peu de joueurs : décoche-en un (Cupidon compte
   pour deux) » (F-011).
@@ -274,6 +274,24 @@ du 2026-12-07).
 **Cas limites**
 - Lié déjà éliminé : personne d'autre n'est éliminé.
 - Cible du Vengeur liée : son lié est emporté, puis test de victoire.
+
+### Req-13 — Cumul des rôles spéciaux (F-012, 2026-12-07)
+
+Story : `docs/specs/stories/F-012-cumul-roles-speciaux.story.md` ; ADR 002 (amendement du
+2026-12-07). Remplace Q-3 (« pas de cumul ») par une option.
+
+**Critères d'acceptation**
+- Rôles spéciaux activés : case « Cumuler les rôles spéciaux », décochée par défaut, avec l'aide
+  « Un joueur peut recevoir plusieurs rôles spéciaux. » ; cochée, « Lancer » n'est plus refusé
+  pour trop de rôles (Req-1) ; désactiver les rôles spéciaux la décoche.
+- Placement : chaque rôle retenu sur une carte tirée au hasard parmi celles qui ne l'ont pas déjà ;
+  Cupidon sur 2 cartes différentes ; Vengeur jamais sur Mr. White.
+- Carte, élimination, fin, historique : tous les rôles du joueur, chacun avec son pouvoir sur la
+  carte ; le Justicier qui tranche ne révèle que le Justicier.
+- Un Vengeur lié se venge d'abord, puis son lié est emporté ; un lié emporté qui est le Vengeur se
+  venge ensuite ; un seul test de victoire à la fin.
+- Mémorisé avec les réglages ; « Rejouer » le reprend ; les parties et résultats d'avant F-012 se
+  lisent tels quels.
 
 ## Exigences non-fonctionnelles
 
@@ -537,11 +555,15 @@ Feature: Rôles spéciaux
 - [x] Cupidon : placement sur 2 cartes, lié, élimination par le destin (vote, Vengeur, Mr. White), voisin de gauche, victoire (Req-12) - `src/partie/domain/cupidon.test.ts`
 - [x] Cupidon : trop de rôles pour les joueurs (Req-1, Req-12) - `src/partie/domain/preparationRolesSpeciaux.test.ts`, `src/ui/Cupidon.test.tsx`
 - [x] Cupidon : carte (lié connu, inconnu), tuile, élimination par le destin, fin (Req-12) - `src/ui/Cupidon.test.tsx`
+- [x] Cumul : placement, rôles d'un joueur, révélation partielle, ordre vengeance puis lié (Req-13) - `src/partie/domain/cumul.test.ts`
+- [x] Cumul : case, levée de la limite, mémorisation, création, résultat, gardes, rejouer (Req-13) - `src/partie/domain/preparationRolesSpeciaux.test.ts`, `src/partie/application/creerPartie.test.ts`, `src/partie/domain/resultat.test.ts`, `src/historique/domain/resultatDePartie.test.ts`, `src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/historique/infrastructure/depotJoueursMemorises.test.ts`
+- [x] Cumul : écrans (case, carte et élimination à plusieurs rôles, fin, rejouer) (Req-13) - `src/ui/CumulRoles.test.tsx`
 - [x] Cupidon : résultat, gardes du stockage, de l'historique et des réglages, rejouer (Req-12) - `src/partie/domain/resultat.test.ts`, `src/historique/domain/resultatDePartie.test.ts`, `src/partie/infrastructure/depotPartieEnCours.test.ts`, `src/historique/infrastructure/depotJoueursMemorises.test.ts`
 
 ### E2E UI (`/e2e`)
 - [x] Partie avec rôles spéciaux : Justicier qui tranche, Vengeur (renonce) et Fantôme rappelé au vote, jusqu'à la fin et l'historique (Chromium, WebKit) - `e2e/roles-speciaux.spec.ts`
 - [x] Partie avec Cupidon : un lié éliminé emporte l'autre, devinette de Mr. White emporté, fin (Chromium, WebKit) - `e2e/roles-speciaux.spec.ts::partie avec Cupidon`
+- [x] Partie aux rôles cumulés : 3 joueurs, quatre rôles, vengeance puis le lié emporté (Chromium, WebKit) - `e2e/roles-speciaux.spec.ts::partie aux rôles cumulés`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.

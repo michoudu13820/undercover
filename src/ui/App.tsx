@@ -138,6 +138,7 @@ export function App({
     joueurs: readonly string[],
     configuration: ConfigurationRoles,
     rolesSpeciaux: readonly RoleSpecial[],
+    cumul = false,
   ) => {
     if (lancementEnCours.current) return
     lancementEnCours.current = true
@@ -149,12 +150,18 @@ export function App({
           : {
               nom: 'preparation',
               nomsMemorises: joueurs,
-              reglages: { configuration, rolesSpeciaux },
+              reglages: { configuration, rolesSpeciaux, cumul },
               lancementRefuse,
             },
       )
     try {
-      const resultat = await creerPartie(joueurs, configuration, dependancesPartie, rolesSpeciaux)
+      const resultat = await creerPartie(
+        joueurs,
+        configuration,
+        dependancesPartie,
+        rolesSpeciaux,
+        cumul,
+      )
       if (ecranCourant.current !== depart) {
         // Écran quitté pendant le chargement : la partie créée n'est pas reprise.
         if (resultat.ok) abandonner(dependancesPartie.depot)
@@ -165,6 +172,7 @@ export function App({
         depotJoueursMemorises.memoriserReglages({
           ...configuration,
           rolesSpeciaux: rolesSpeciaux.length ? [...rolesSpeciaux] : null,
+          ...(cumul && rolesSpeciaux.length ? { cumulRolesSpeciaux: true } : {}),
         })
         allerA(ecranDePartie(resultat.partie, dependancesPartie))
       } else {
@@ -335,8 +343,8 @@ export function App({
             surReessayer={reessayerEnregistrement}
             surContinuerSansEnregistrer={quitterLaPartie}
             surRejouer={() => {
-              const { noms, configuration, rolesSpeciaux } = pourRejouer(ecran.resultat)
-              void lancer(noms, configuration, rolesSpeciaux)
+              const { noms, configuration, rolesSpeciaux, cumul } = pourRejouer(ecran.resultat)
+              void lancer(noms, configuration, rolesSpeciaux, cumul)
             }}
             surAccueil={() => allerA({ nom: 'accueil' })}
           />
@@ -396,8 +404,12 @@ export function App({
 function reglagesMemorises(depot: DepotJoueursMemorises): ReglagesDePreparation | null {
   const reglages = depot.lireReglages()
   if (!reglages) return null
-  const { undercover, mrWhite, rolesSpeciaux } = reglages
-  return { configuration: { undercover, mrWhite }, rolesSpeciaux }
+  const { undercover, mrWhite, rolesSpeciaux, cumulRolesSpeciaux } = reglages
+  return {
+    configuration: { undercover, mrWhite },
+    rolesSpeciaux,
+    cumul: cumulRolesSpeciaux === true,
+  }
 }
 
 interface PropsEcranDePartie {

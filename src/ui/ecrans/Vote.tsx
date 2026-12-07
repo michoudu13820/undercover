@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { useI18n } from '../../i18n/useI18n'
-import { roleSpecialDe, roleSpecialRevele, type ActionPartie, type Partie } from '../../partie'
+import { aLeRoleSpecial, rolesSpeciauxReveles, type ActionPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 import { Confirmation } from '../composants/Confirmation'
@@ -32,15 +32,20 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
   const vivants = partie.joueurs.filter((joueur) => !joueur.elimine)
   const nomDe = (id: string) => partie.joueurs.find((joueur) => joueur.id === id)?.nom ?? ''
   const tirageImpossible = exAequo.length < 2
-  const roleDuJoueur = (id: string) => roleSpecialDe(partie, id)
-  const justicier = vivants.find(({ id }) => roleDuJoueur(id) === 'justicier')
+  const justicier = vivants.find(({ id }) => aLeRoleSpecial(partie, id, 'justicier'))
   const fantome = partie.joueurs.find(
-    ({ id, elimine }) => elimine && roleDuJoueur(id) === 'fantome',
+    ({ id, elimine }) => elimine && aLeRoleSpecial(partie, id, 'fantome'),
   )
   const [choixDuJusticier, setChoixDuJusticier] = useState<string | null>(null)
   const etiquette = (id: string) => {
-    const revele = roleSpecialRevele(partie, id)
-    return revele && <span className="cible__role">{t(`roleSpecial.${revele}`)}</span>
+    const reveles = rolesSpeciauxReveles(partie, id)
+    return (
+      reveles.length > 0 && (
+        <span className="cible__role">
+          {reveles.map((role) => t(`roleSpecial.${role}`)).join(', ')}
+        </span>
+      )
+    )
   }
 
   const basculer = (id: string) =>

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { deNom } from '../../i18n/elision'
 import { useI18n } from '../../i18n/useI18n'
-import { lieDe, motDe, type ActionPartie, type EtatPartie, type Partie } from '../../partie'
+import {
+  lieDe,
+  motDe,
+  rolesDeCarte,
+  type ActionPartie,
+  type EtatPartie,
+  type Partie,
+} from '../../partie'
 import { abregerNom } from '../abreviation'
 import { remonterEnHaut } from '../defilement'
 import { AnnonceJoueur } from '../composants/AnnonceJoueur'
@@ -102,7 +109,7 @@ export function Distribution({ partie, etat, surAction, surAbandon }: Props) {
                 {retournee ? (
                   <FaceCarte
                     mot={motDe(carte.role, partie.paire)}
-                    roleSpecial={carte.roleSpecial ?? null}
+                    rolesSpeciaux={rolesDeCarte(carte)}
                     optionRolesSpeciaux={(partie.rolesSpeciaux?.length ?? 0) > 0}
                     lie={nomDe(lieDe(partie, courant.id)) || null}
                   />

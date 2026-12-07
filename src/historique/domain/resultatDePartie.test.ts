@@ -101,6 +101,25 @@ describe('rôles spéciaux dans le résultat stocké (F-007)', () => {
     expect(estHistorique([avecRoles])).toBe(true)
   })
 
+  // req: F-012
+  it('reconnaît un résultat avec rôles cumulés et l’option de cumul', () => {
+    const cumule = resultat('p1', {
+      joueurs: [
+        {
+          id: 'j1',
+          nom: 'A',
+          role: 'civil',
+          elimineAuTour: null,
+          roleSpecial: 'vengeur',
+          autresRolesSpeciaux: ['fantome', 'cupidon'],
+        },
+      ],
+      cumulRolesSpeciaux: true,
+    })
+
+    expect(estHistorique([cumule])).toBe(true)
+  })
+
   // req: F-011
   it('reconnaît un résultat avec Cupidon et un lié emporté par le destin', () => {
     const avecCupidon = resultat('p1', {
@@ -129,6 +148,22 @@ describe('rôles spéciaux dans le résultat stocké (F-007)', () => {
       'marque du Vengeur invalide',
       resultat('p1', { eliminations: [{ tour: 1, joueurId: 'j1', parVengeur: 'oui' as never }] }),
     ],
+    [
+      'rôle cumulé inconnu',
+      resultat('p1', {
+        joueurs: [
+          {
+            id: 'j1',
+            nom: 'A',
+            role: 'civil',
+            elimineAuTour: null,
+            roleSpecial: 'vengeur',
+            autresRolesSpeciaux: ['sorcier'] as never,
+          },
+        ],
+      }),
+    ],
+    ['option de cumul invalide', resultat('p1', { cumulRolesSpeciaux: 'oui' as never })],
     [
       'marque du destin invalide',
       resultat('p1', { eliminations: [{ tour: 1, joueurId: 'j1', parDestin: 1 as never }] }),

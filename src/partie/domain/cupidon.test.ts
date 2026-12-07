@@ -7,7 +7,7 @@ import {
   cartesARoleSpecial,
   lieDe,
   placerRolesSpeciaux,
-  roleSpecialRevele,
+  rolesSpeciauxReveles,
   type RoleSpecial,
 } from './roleSpecial'
 
@@ -188,7 +188,7 @@ describe('Cupidon : élimination par le destin (F-011)', () => {
   // req: F-011
   it('le lié emporté par le destin est révélé, avec son rôle spécial', () => {
     const partie = jouer(avecLies(), interdit, eliminer('j1'), continuer)
-    expect(roleSpecialRevele(partie, 'j4')).toBe('cupidon')
+    expect(rolesSpeciauxReveles(partie, 'j4')).toEqual(['cupidon'])
   })
 
   // req: F-011

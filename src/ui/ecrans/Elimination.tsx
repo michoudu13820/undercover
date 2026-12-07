@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { useI18n } from '../../i18n/useI18n'
-import { lieDe, roleDe, roleSpecialDe, type ActionPartie, type Partie } from '../../partie'
+import { lieDe, roleDe, rolesSpeciauxDe, type ActionPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 
@@ -19,7 +19,7 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
   const { t } = useI18n()
   const nom = partie.joueurs.find((joueur) => joueur.id === joueurId)?.nom ?? ''
   const role = roleDe(partie, joueurId)
-  const roleSpecial = roleSpecialDe(partie, joueurId)
+  const rolesSpeciaux = rolesSpeciauxDe(partie, joueurId)
   // F-011 : emporté par le destin, l'écran dit à qui il était lié.
   const parDestin = partie.eliminations.some((e) => e.joueurId === joueurId && e.parDestin)
   const nomDuLie = partie.joueurs.find((joueur) => joueur.id === lieDe(partie, joueurId))?.nom
@@ -38,11 +38,12 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
         {role && (
           <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
         )}
-        {roleSpecial && (
-          <p className="elimination__role elimination__role--special">
+        {/* F-012 : tous ses rôles spéciaux, avec le cumul. */}
+        {rolesSpeciaux.map((roleSpecial) => (
+          <p key={roleSpecial} className="elimination__role elimination__role--special">
             {t('elimination.roleSpecial', { role: t(`roleSpecial.${roleSpecial}`) })}
           </p>
-        )}
+        ))}
       </section>
       <div className="ecran__actions">
         <Bouton

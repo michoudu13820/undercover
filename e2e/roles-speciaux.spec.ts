@@ -160,3 +160,54 @@ test('partie avec Cupidon : l’élimination d’un lié emporte l’autre, jusq
       .filter({ hasText: 'Emma' }),
   ).toContainText('Éliminé par le destin')
 })
+
+// req: F-012
+test('partie aux rôles cumulés : 3 joueurs, quatre rôles, vengeance puis le lié emporté', async ({
+  page,
+}) => {
+  // Hasard figé : Chloé (Undercover) reçoit Vengeur, Fantôme, Justicier et Cupidon ; Bruno, l'autre
+  // Cupidon.
+  await page.addInitScript(() => {
+    Math.random = () => 0.99
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click()
+  for (const nom of NOMS.slice(0, 3)) {
+    await page.getByRole('textbox', { name: 'Nom du joueur' }).fill(nom)
+    await page.getByRole('button', { name: 'Ajouter' }).click()
+  }
+  await page.getByRole('switch', { name: 'Ajouter des rôles spéciaux' }).click()
+  await expect(page.getByRole('button', { name: 'Lancer' })).toBeDisabled()
+  await page.getByRole('checkbox', { name: /^Cumuler les rôles spéciaux/ }).click()
+  await page.getByRole('button', { name: 'Lancer' }).click()
+
+  for (const [i] of NOMS.slice(0, 3).entries()) {
+    await cestMoi(page)
+    await page
+      .getByRole('list', { name: 'Cartes' })
+      .getByRole('button', { name: `Carte ${i + 1}`, exact: true })
+      .click()
+    if (i === 2) {
+      for (const role of ['Vengeur', 'Fantôme', 'Justicier', 'Cupidon']) {
+        await expect(page.getByText(`Rôle spécial : ${role}`)).toBeVisible()
+      }
+    }
+    await recacher(page)
+  }
+
+  await eliminer(page, 'Chloé')
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await expect(page.getByText('Chloé, le Vengeur, peut éliminer un joueur.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ne pas se venger' }).click()
+  await oui(page).click()
+  await expect(page.getByText('Son destin était lié à celui de Chloé.')).toBeVisible()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Victoire des Civils' })).toBeVisible()
+  await expect(
+    page
+      .getByRole('list', { name: 'Joueurs et rôles' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Chloé' }),
+  ).toContainText('Cupidon')
+})

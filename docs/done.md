@@ -200,3 +200,17 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `e2e/roles-speciaux.spec.ts::partie avec Cupidon`.
 - Limites : un seul rôle spécial par joueur (cumul = F-012) ; activer les rôles spéciaux coche
   aussi Cupidon, donc à 3 ou 4 joueurs « Lancer » reste bloqué tant qu'on n'a pas décoché un rôle.
+
+## F-012 - Option « Cumuler les rôles spéciaux » (livré le 2026-12-07)
+
+- Story : `docs/specs/stories/F-012-cumul-roles-speciaux.story.md` ; spec F-007 Req-13 ; ADR 002
+  amendé ; arbitrages dans `docs/CONTEXT.md`. Gate : `docs/specs/gates/F-012-gate.md`.
+- Domaine : `placerRolesSpeciaux(..., cumul)`, `Carte.autresRolesSpeciaux`, accesseurs
+  `rolesDeCarte`, `rolesSpeciauxDe`, `aLeRoleSpecial`, `rolesSpeciauxReveles` (remplacent
+  `roleSpecialDe` / `roleSpecialRevele`) ; suite d'élimination : vengeance, puis liés du tour
+  (`emporterLiesOuTester`), puis victoire.
+- Préparation : case « Cumuler les rôles spéciaux » (`basculerCumul`), mémorisée, reprise par
+  « Rejouer » (`cumulRolesSpeciaux` dans la partie, le résultat et les réglages).
+- Écrans : carte, tuile, vote, élimination et fin à plusieurs rôles ; règles du jeu FR/EN.
+- Tests : `src/partie/domain/cumul.test.ts`, `src/ui/CumulRoles.test.tsx`, e2e
+  `e2e/roles-speciaux.spec.ts::partie aux rôles cumulés`.

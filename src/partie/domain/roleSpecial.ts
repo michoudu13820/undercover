@@ -25,37 +25,42 @@ export function cartesARoleSpecial(roles: readonly RoleSpecial[]): number {
   return roles.length + (roles.includes('cupidon') ? 1 : 0)
 }
 
+/** Rôles spéciaux d'une carte : le premier, puis les suivants (cumul, F-012). */
+export function rolesDeCarte(carte: Carte): RoleSpecial[] {
+  return [...(carte.roleSpecial ? [carte.roleSpecial] : []), ...(carte.autresRolesSpeciaux ?? [])]
+}
+
+/** Ajoute un rôle à une carte : `roleSpecial` d'abord, puis `autresRolesSpeciaux`. */
+function avecRole(carte: Carte, roleSpecial: RoleSpecial): Carte {
+  if (!carte.roleSpecial) return { ...carte, roleSpecial }
+  return { ...carte, autresRolesSpeciaux: [...(carte.autresRolesSpeciaux ?? []), roleSpecial] }
+}
+
 /**
- * Pose chaque rôle spécial retenu sur une carte différente tirée au hasard (F-007 Req-2), Cupidon
- * sur deux (F-011) ; le Vengeur jamais sur une carte Mr. White. Un seul rôle par carte : la
- * préparation refuse plus de cartes à rôle spécial que de joueurs (`cartesARoleSpecial`).
+ * Pose chaque rôle spécial retenu sur une carte tirée au hasard (F-007 Req-2), Cupidon sur deux
+ * cartes différentes (F-011) ; le Vengeur jamais sur une carte Mr. White. Sans cumul, un seul rôle
+ * par carte : la préparation refuse plus de cartes à rôle spécial que de joueurs
+ * (`cartesARoleSpecial`). Avec le cumul (F-012), toute carte qui n'a pas déjà ce rôle convient.
  */
 export function placerRolesSpeciaux(
   cartes: readonly Carte[],
   roles: readonly RoleSpecial[],
   aleatoire: Aleatoire,
+  cumul = false,
 ): Carte[] {
   const resultat = [...cartes]
   for (const roleSpecial of ORDRE_DE_PLACEMENT.filter((r) => roles.includes(r))) {
-    const libres = resultat.flatMap((carte, i) =>
-      carte.roleSpecial || (roleSpecial === 'vengeur' && carte.role === 'mrWhite') ? [] : [i],
-    )
+    const libres = resultat.flatMap((carte, i) => {
+      const prise = cumul
+        ? rolesDeCarte(carte).includes(roleSpecial)
+        : rolesDeCarte(carte).length > 0
+      return prise || (roleSpecial === 'vengeur' && carte.role === 'mrWhite') ? [] : [i]
+    })
     const choisie =
       libres[Math.min(Math.floor(aleatoire.suivant() * libres.length), libres.length - 1)]
-    resultat[choisie] = { ...resultat[choisie], roleSpecial }
+    resultat[choisie] = avecRole(resultat[choisie], roleSpecial)
   }
   return resultat
-}
-
-/**
- * Lié par le destin (F-011) : le joueur de l'autre carte Cupidon ; null sans Cupidon, ou tant que
- * l'autre carte n'est pas choisie.
- */
-export function lieDe(table: Pick<TableRoles, 'cartes'>, joueurId: string): string | null {
-  const sienne = table.cartes.find((carte) => carte.joueurId === joueurId)
-  if (sienne?.roleSpecial !== 'cupidon') return null
-  const autre = table.cartes.find((carte) => carte.roleSpecial === 'cupidon' && carte !== sienne)
-  return autre?.joueurId ?? null
 }
 
 /** Ce dont la révélation a besoin : joueurs, cartes, état et Justicier révélé. */
@@ -66,25 +71,44 @@ interface TableRoles {
   justicierRevele?: boolean
 }
 
-/** Rôle spécial d'un joueur : celui de sa carte, null s'il n'en a pas. */
-export function roleSpecialDe(
+/** Rôles spéciaux d'un joueur : ceux de sa carte, dans l'ordre ; vide s'il n'en a pas. */
+export function rolesSpeciauxDe(
   table: Pick<TableRoles, 'cartes'>,
   joueurId: string,
-): RoleSpecial | null {
-  return table.cartes.find((carte) => carte.joueurId === joueurId)?.roleSpecial ?? null
+): RoleSpecial[] {
+  const sienne = table.cartes.find((carte) => carte.joueurId === joueurId)
+  return sienne ? rolesDeCarte(sienne) : []
+}
+
+/** Vrai si le joueur porte ce rôle spécial, seul ou cumulé. */
+export function aLeRoleSpecial(
+  table: Pick<TableRoles, 'cartes'>,
+  joueurId: string,
+  roleSpecial: RoleSpecial,
+): boolean {
+  return rolesSpeciauxDe(table, joueurId).includes(roleSpecial)
 }
 
 /**
- * Rôle spécial connu de tous (F-007 Req-4) : à l'élimination de son porteur, quand le Justicier
- * a tranché, et à la fin ; null sinon (secret, ou aucun).
+ * Lié par le destin (F-011) : le joueur de l'autre carte Cupidon ; null sans Cupidon, ou tant que
+ * l'autre carte n'est pas choisie.
  */
-export function roleSpecialRevele(table: TableRoles, joueurId: string): RoleSpecial | null {
-  const roleSpecial = roleSpecialDe(table, joueurId)
-  if (roleSpecial === null) return null
+export function lieDe(table: Pick<TableRoles, 'cartes'>, joueurId: string): string | null {
+  const sienne = table.cartes.find((carte) => carte.joueurId === joueurId)
+  if (!sienne || !rolesDeCarte(sienne).includes('cupidon')) return null
+  const autre = table.cartes.find(
+    (carte) => carte !== sienne && rolesDeCarte(carte).includes('cupidon'),
+  )
+  return autre?.joueurId ?? null
+}
+
+/**
+ * Rôles spéciaux connus de tous (F-007 Req-4) : tous à l'élimination de leur porteur et à la fin ;
+ * le Justicier seul quand il a tranché (F-012 : ses autres rôles restent secrets).
+ */
+export function rolesSpeciauxReveles(table: TableRoles, joueurId: string): RoleSpecial[] {
+  const roles = rolesSpeciauxDe(table, joueurId)
   const elimine = table.joueurs.some((joueur) => joueur.id === joueurId && joueur.elimine)
-  const revele =
-    elimine ||
-    table.etat.nom === 'terminee' ||
-    (roleSpecial === 'justicier' && table.justicierRevele === true)
-  return revele ? roleSpecial : null
+  if (elimine || table.etat.nom === 'terminee') return roles
+  return roles.filter((role) => role === 'justicier' && table.justicierRevele === true)
 }

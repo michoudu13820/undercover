@@ -90,6 +90,7 @@ describe('rejouer une partie terminée', () => {
       noms: ['Alice', 'Bruno', 'Chloé', 'David', 'Emma'],
       configuration: { undercover: 2, mrWhite: 1 },
       rolesSpeciaux: [],
+      cumul: false,
     })
   })
 })
@@ -159,6 +160,32 @@ describe('rôles spéciaux dans le résultat', () => {
     ])
     // Le Fantôme de `avecRoles` (3e carte) reste en jeu.
     expect(pourRejouer(resultat).rolesSpeciaux).toEqual(['fantome', 'cupidon'])
+  })
+
+  // req: F-012
+  it('cumul : publie tous les rôles d’un joueur et l’option ; « Rejouer » les reprend', () => {
+    const base = avecRoles()
+    const cumulee: PartieTerminee = {
+      ...base,
+      cartes: base.cartes.map((carte, i) =>
+        i === 0 ? { ...carte, autresRolesSpeciaux: ['justicier', 'cupidon'] } : carte,
+      ),
+      rolesSpeciaux: ['fantome', 'vengeur', 'justicier', 'cupidon'],
+      cumulRolesSpeciaux: true,
+    }
+    const resultat = resultatDe(cumulee, DATE)
+
+    expect(resultat.joueurs[0]).toMatchObject({
+      roleSpecial: 'vengeur',
+      autresRolesSpeciaux: ['justicier', 'cupidon'],
+    })
+    expect(resultat.cumulRolesSpeciaux).toBe(true)
+    expect(pourRejouer(resultat)).toMatchObject({
+      rolesSpeciaux: ['fantome', 'vengeur', 'justicier', 'cupidon'],
+      cumul: true,
+    })
+    expect(resultatDe(base, DATE)).not.toHaveProperty('cumulRolesSpeciaux')
+    expect(pourRejouer(resultatDe(base, DATE)).cumul).toBe(false)
   })
 
   // req: F-007.Req-9

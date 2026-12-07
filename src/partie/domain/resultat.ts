@@ -2,22 +2,27 @@ import type { ResultatDePartie } from '../../historique'
 import type { PartieTerminee } from './partie'
 import { roleDe } from './regles'
 import type { ConfigurationRoles } from './repartition'
-import { ROLES_SPECIAUX, roleSpecialDe, type RoleSpecial } from './roleSpecial'
+import { ROLES_SPECIAUX, rolesSpeciauxDe, type RoleSpecial } from './roleSpecial'
 
 /**
  * « Rejouer avec les mêmes joueurs » (choix utilisateur du 2026-12-03) : même liste, même ordre,
- * même répartition des rôles et mêmes rôles spéciaux (F-007 Req-9), déduits du résultat.
+ * même répartition des rôles, mêmes rôles spéciaux (F-007 Req-9) et même option de cumul (F-012),
+ * déduits du résultat.
  */
 export function pourRejouer(resultat: ResultatDePartie): {
   noms: string[]
   configuration: ConfigurationRoles
   rolesSpeciaux: RoleSpecial[]
+  cumul: boolean
 } {
   const nombre = (role: string) => resultat.joueurs.filter((joueur) => joueur.role === role).length
   return {
     noms: resultat.joueurs.map((joueur) => joueur.nom),
     configuration: { undercover: nombre('undercover'), mrWhite: nombre('mrWhite') },
-    rolesSpeciaux: ROLES_SPECIAUX.filter((r) => resultat.joueurs.some((j) => j.roleSpecial === r)),
+    rolesSpeciaux: ROLES_SPECIAUX.filter((r) =>
+      resultat.joueurs.some((j) => j.roleSpecial === r || j.autresRolesSpeciaux?.includes(r)),
+    ),
+    cumul: resultat.cumulRolesSpeciaux === true,
   }
 }
 
@@ -31,7 +36,7 @@ export function resultatDe(partie: PartieTerminee, date: string): ResultatDePart
     id: partie.id,
     date,
     joueurs: partie.joueurs.map(({ id, nom }) => {
-      const roleSpecial = roleSpecialDe(partie, id)
+      const [roleSpecial, ...autresRolesSpeciaux] = rolesSpeciauxDe(partie, id)
       return {
         id,
         nom,
@@ -39,6 +44,7 @@ export function resultatDe(partie: PartieTerminee, date: string): ResultatDePart
         role: roleDe(partie, id) ?? 'civil',
         elimineAuTour: partie.eliminations.find((e) => e.joueurId === id)?.tour ?? null,
         ...(roleSpecial ? { roleSpecial } : {}),
+        ...(autresRolesSpeciaux.length > 0 ? { autresRolesSpeciaux } : {}),
       }
     }),
     paire: { motCivils: partie.paire.motCivils, motUndercover: partie.paire.motUndercover },
@@ -50,5 +56,6 @@ export function resultatDe(partie: PartieTerminee, date: string): ResultatDePart
       ...(parDestin ? { parDestin } : {}),
     })),
     ...(etat.vainqueur === 'mrWhite' ? { gagnantMrWhiteId: etat.gagnantId } : {}),
+    ...(partie.cumulRolesSpeciaux ? { cumulRolesSpeciaux: true as const } : {}),
   }
 }

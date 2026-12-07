@@ -17,6 +17,8 @@ export interface Carte {
   role: Role
   joueurId: string | null
   roleSpecial?: RoleSpecial
+  /** Rôles suivants du même joueur, avec l'option de cumul seulement (F-012). */
+  autresRolesSpeciaux?: readonly RoleSpecial[]
 }
 
 /** Entier dans [0, borne) tiré par l'aléatoire injecté. */

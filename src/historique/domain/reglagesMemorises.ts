@@ -8,6 +8,8 @@ export interface ReglagesMemorises {
   undercover: number
   mrWhite: number
   rolesSpeciaux: readonly RoleSpecialJoueur[] | null
+  /** Option de cumul (F-012) ; absente dans les réglages d'avant F-012. */
+  cumulRolesSpeciaux?: boolean
 }
 
 const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier', 'cupidon']
@@ -22,6 +24,7 @@ export function estReglagesMemorises(valeur: unknown): valeur is ReglagesMemoris
     estCompte(v.mrWhite) &&
     (v.rolesSpeciaux === null ||
       (Array.isArray(v.rolesSpeciaux) &&
-        v.rolesSpeciaux.every((role) => ROLES_SPECIAUX.includes(role))))
+        v.rolesSpeciaux.every((role) => ROLES_SPECIAUX.includes(role)))) &&
+    (v.cumulRolesSpeciaux === undefined || typeof v.cumulRolesSpeciaux === 'boolean')
   )
 }

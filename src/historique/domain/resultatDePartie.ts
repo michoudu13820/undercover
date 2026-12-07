@@ -12,6 +12,8 @@ export interface JoueurDuResultat {
   elimineAuTour: number | null
   /** Absent : aucun rôle spécial (résultat d'avant F-007 compris). */
   roleSpecial?: RoleSpecialJoueur
+  /** Rôles suivants, avec l'option de cumul seulement (F-012). */
+  autresRolesSpeciaux?: readonly RoleSpecialJoueur[]
 }
 
 /**
@@ -30,6 +32,8 @@ export interface ResultatDePartie {
   eliminations: readonly { tour: number; joueurId: string; parVengeur?: true; parDestin?: true }[]
   /** Présent seulement en victoire de Mr. White (devinette juste). */
   gagnantMrWhiteId?: string
+  /** Option de cumul des rôles spéciaux (F-012), reprise par « Rejouer ». */
+  cumulRolesSpeciaux?: true
 }
 
 export type Historique = readonly ResultatDePartie[]
@@ -63,7 +67,10 @@ const estJoueur = (v: unknown): v is JoueurDuResultat =>
   estTexte(v.nom) &&
   ROLES.includes(v.role) &&
   (v.elimineAuTour === null || estTour(v.elimineAuTour)) &&
-  (v.roleSpecial === undefined || ROLES_SPECIAUX.includes(v.roleSpecial))
+  (v.roleSpecial === undefined || ROLES_SPECIAUX.includes(v.roleSpecial)) &&
+  (v.autresRolesSpeciaux === undefined ||
+    (Array.isArray(v.autresRolesSpeciaux) &&
+      v.autresRolesSpeciaux.every((role) => ROLES_SPECIAUX.includes(role))))
 
 function estResultat(v: unknown): v is ResultatDePartie {
   if (!estObjet(v)) return false
@@ -86,7 +93,8 @@ function estResultat(v: unknown): v is ResultatDePartie {
         (e.parVengeur === undefined || e.parVengeur === true) &&
         (e.parDestin === undefined || e.parDestin === true),
     ) &&
-    (v.campGagnant === 'mrWhite' ? estTexte(v.gagnantMrWhiteId) : true)
+    (v.campGagnant === 'mrWhite' ? estTexte(v.gagnantMrWhiteId) : true) &&
+    (v.cumulRolesSpeciaux === undefined || v.cumulRolesSpeciaux === true)
   )
 }
 
