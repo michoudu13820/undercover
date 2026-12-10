@@ -25,10 +25,11 @@ src/
     application/     créerPartie, révélerMot, masquerMot, voter, deviner (Mr. White), abandonner
     infrastructure/  DepotPartieEnCours (localStorage)
   mots/              Contexte « Banque de mots »
-    domain/          PaireDeMots, BanqueDeMots (tirage sans répétition récente)
+    domain/          PaireDeMots, BanqueDeMots (tirage sans répétition récente) ; catégories,
+                     niveaux et filtre des paires, source du tirage (F-016, F-017, ADR 004)
     application/     tirerPaire, ajouterPairePerso, supprimerPairePerso
-    infrastructure/  banques intégrées FR et EN (JSON, > 200 paires, chargées en lazy selon la
-                     langue) + DepotPairesPerso
+    infrastructure/  banques intégrées FR et EN (JSON étiqueté catégorie + niveau, > 400 paires,
+                     chargées en lazy selon la langue) + DepotPairesPerso
   historique/        Contexte « Historique »
     domain/          ResultatDePartie, ListeDeJoueursMemorisee
     application/     enregistrerResultat, consulterHistorique, effacerHistorique
@@ -111,6 +112,11 @@ fin ou à la préparation, masquée sans être démontée : « Retour à la part
 - **Horodatages** : ISO 8601 UTC. Clés : `undercover:partieEnCours`, `undercover:joueursMemorises`, `undercover:reglagesMemorises`,
   `undercover:historique`, `undercover:pairesRecentes`, `undercover:pairesPerso`,
   `undercover:preferences` (langue, thème), `undercover:corrompu:<clé>:<ISO>`.
+- **Réglages mémorisés** (`undercover:reglagesMemorises`, réglages de la dernière partie lancée,
+  repris par la préparation et « Rejouer ») : répartition, rôles spéciaux, `cumulRolesSpeciaux?`
+  (F-012), et depuis F-016 / F-017 (ADR 004) `seulementMesPaires?` (booléen), `categories?`
+  (identifiants cochés ; absent = toutes) et `niveau?` (absent = tous). Champs facultatifs, lecture
+  tolérante sans montée de `schemaVersion` ; identifiants inconnus ignorés par `mots`.
 - **Points** : jamais stockés ; le classement et l'écran de fin les calculent depuis le résultat.
 
 ## Contraintes non-fonctionnelles
@@ -144,4 +150,4 @@ service worker (`sw.js` non mis en cache) dans `netlify.toml`.
 | Table de répartition des rôles selon le nombre de joueurs, réglable ou non | `/product-spec` de la feature Partie |
 | Égalité au vote, règle exacte de la devinette de Mr. White | `/product-spec` de la feature Partie |
 | Taille maximale de l'historique (proposition : 200 parties, les plus anciennes supprimées) | Spec Historique |
-| Catégories de mots | Si la banque dépasse ~500 paires ou demande utilisateur |
+| Catégories de mots | Tranchée le 2026-12-10 : [ADR 004](adr/004-categories-niveaux-paires.md) (F-016, F-017), livrée le 2026-12-11 |

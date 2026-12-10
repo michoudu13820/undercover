@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Journal } from '../../partage/journal'
+import { FILTRE_AUCUN } from '../domain/filtreDePaires'
 import { creerPaire } from '../domain/paireDeMots'
 import { tirerPaire } from './tirerPaire'
 
@@ -39,5 +40,17 @@ describe('tirerPaire', () => {
       cause: expect.objectContaining({ message: 'aucune paire candidate' }),
       correlation: 'app',
     })
+  })
+
+  // req: F-017.Req-1
+  // req: F-016.Req-3
+  it('charge les candidates selon la source choisie à la préparation', async () => {
+    const chargerCandidates = vi.fn(async () => [merOcean])
+    const reglages = { filtre: FILTRE_AUCUN, seulementMesPaires: true }
+
+    const resultat = await tirerPaire({ ...dependances().deps, chargerCandidates }, reglages)
+
+    expect(resultat).toEqual({ ok: true, paire: merOcean })
+    expect(chargerCandidates).toHaveBeenCalledWith(reglages)
   })
 })

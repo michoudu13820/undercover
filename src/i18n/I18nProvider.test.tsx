@@ -95,4 +95,7 @@ const NEUTRES = new Set([
   'regles.mrWhite.titre',
   'historique.mots',
   'classement.detail',
+  // F-016 Req-1 : niveau « Normal » identique en EN ; gabarit du résumé sans mot.
+  'mots.niveau.normal',
+  'mots.resume.filtre',
 ])

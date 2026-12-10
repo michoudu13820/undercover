@@ -4,7 +4,7 @@ title: Jouer seulement avec mes paires (option de préparation)
 category: Metier
 priority: Should-Have
 complexity: Facile
-status: TODO
+status: DONE
 depends_on: [F-002]
 ---
 
@@ -30,10 +30,10 @@ depends_on: [F-002]
 
 ## Objectifs
 
-- ⏳ Cocher « Seulement mes paires » à la préparation pour ne tirer que parmi ses paires perso
-- ⏳ Voir pourquoi la case est indisponible quand il n'y a aucune paire perso
-- ⏳ Retrouver l'option à la préparation suivante et avec « Rejouer »
-- ⏳ Être prévenu quand toutes ses paires ont été jouées récemment (elles reviennent)
+- ✅ Cocher « Seulement mes paires » à la préparation pour ne tirer que parmi ses paires perso
+- ✅ Voir pourquoi la case est indisponible quand il n'y a aucune paire perso
+- ✅ Retrouver l'option à la préparation suivante et avec « Rejouer »
+- ✅ Être prévenu quand toutes ses paires ont été jouées récemment (elles reviennent)
 - 🚫 Hors périmètre : listes de paires multiples ou nommées ; partage de paires (F-018, écarté) ;
   étiquetage des paires perso (catégorie, niveau) ; mélange pondéré banque / perso
 
@@ -249,17 +249,14 @@ Feature: Seulement mes paires
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Source des candidates selon l'option, banque non chargée avec l'option (Req-1)
-- [ ] Anti-répétition parmi les paires perso, compte des non-jouées, information (Req-2)
-- [ ] Garde `ReglagesMemorises` (champ absent, booléen, autre valeur) ; « Rejouer » avec l'option,
-  refus sans paire perso (Req-3)
-- [ ] Préparation : case désactivée avec raison, résumé, filtres F-016 désactivés et conservés
-  (Req-1, Req-4)
-- [ ] Clés FR / EN, accords (Req-5)
+- [x] Source des candidates selon l'option, banque non chargée avec l'option (Req-1) - `src/mots/application/chargerCandidates.test.ts::seulement mes paires : paires perso seules, banque jamais chargée`, `src/mots/domain/filtreDePaires.test.ts::candidatesDuTirage`, `src/partie/application/creerPartie.test.ts::tire la paire dans la source choisie à la préparation`
+- [x] Anti-répétition parmi les paires perso, compte des non-jouées, information (Req-2) - `src/mots/domain/filtreDePaires.test.ts::toutesJoueesRecemment`, `src/ui/SectionMots.test.tsx::anti-répétition parmi les paires perso : la paire non jouée récemment est tirée`, `src/ui/SectionMots.test.tsx::toutes les paires perso jouées récemment : information non bloquante, une d’elles rejouée`
+- [x] Garde `ReglagesMemorises` (champ absent, booléen, autre valeur) ; « Rejouer » avec l'option, refus sans paire perso (Req-3) - `src/historique/infrastructure/depotJoueursMemorises.test.ts::l’option « Seulement mes paires », les catégories et le niveau sont mémorisés`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::option « Seulement mes paires » non booléenne`, `src/ui/SectionMots.test.tsx::option gardée par « Rejouer » ; sans paire perso, lancement refusé avec un message dédié`, `src/ui/SectionMots.test.tsx::option mémorisée : cochée à la préparation suivante`
+- [x] Préparation : case désactivée avec raison, résumé, filtres F-016 désactivés et conservés (Req-1, Req-4) - `src/ui/SectionMots.test.tsx::section « Mots » : seulement mes paires (F-017)`, `src/partie/domain/preparationMots.test.ts::cocher l’option conserve les filtres`
+- [x] Clés FR / EN, accords (Req-5) - `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`, `src/ui/SectionMots.test.tsx::en anglais : « Only my pairs », accord « 1 custom pair »`
 
 ### E2E UI (`/e2e`)
-- [ ] Ajouter une paire perso, cocher « Seulement mes paires », lancer : le mot distribué est
-  celui de la paire perso (Chromium, WebKit)
+- [x] Ajouter une paire perso, cocher « Seulement mes paires », lancer : le mot distribué est celui de la paire perso (Chromium, WebKit) - `e2e/mots.spec.ts::parcours « Seulement mes paires » : la paire perso ajoutée est la paire distribuée`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -267,6 +264,8 @@ Feature: Seulement mes paires
 Coverage attendue : 80 % des lignes modifiées.
 
 ## Notes
+
+- Livré le 2026-12-11 avec F-016 ; F-002 Req-3 et F-001 Req-3 amendés (renvoi vers F-016 / F-017).
 
 - Pièges :
   - `chargerCandidates` charge aujourd'hui toujours la banque ; avec l'option, ne pas la charger

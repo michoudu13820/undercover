@@ -2,7 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { partiesDeLaSoireeEnCours } from '../classement'
 import type { DepotHistorique, DepotJoueursMemorises, ResultatDePartie } from '../historique'
 import type { Langue } from '../i18n/catalogues'
-import type { DepotPairesPerso } from '../mots'
+import {
+  CATEGORIES,
+  lireFiltre,
+  TIRAGE_PAR_DEFAUT,
+  type DepotPairesPerso,
+  type PaireDeMots,
+  type ReglagesDuTirage,
+} from '../mots'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { Horloge } from '../partage/horloge'
 import { CORRELATION_HORS_PARTIE } from '../partage/journal'
@@ -63,6 +70,8 @@ interface Props {
   depotJoueursMemorises: DepotJoueursMemorises
   /** Paires de mots perso (F-002), aussi lues par le tirage. */
   depotPairesPerso: DepotPairesPerso
+  /** Banque intégrée de la langue (NF-004), chargée par la préparation pour son compte (F-016). */
+  chargerBanque: (langue: Langue) => Promise<readonly PaireDeMots[]>
   dependancesPartie: DependancesPartie
   preferencesParDefaut: Preferences
   /** Nouvelle version de l'app (service worker) ; défaut : aucune. */
@@ -108,6 +117,7 @@ export function App({
   stockage,
   depotJoueursMemorises,
   depotPairesPerso,
+  chargerBanque,
   dependancesPartie,
   preferencesParDefaut,
   miseAJour = miseAJourInerte,
@@ -135,6 +145,21 @@ export function App({
     setBilanOuvert(ouvert)
   }, [])
 
+  // Échec de chargement journalisé (F-016 Req-2) ; la préparation affiche « Banque indisponible ».
+  const chargerBanqueJournalisee = useCallback(
+    (langue: Langue) =>
+      chargerBanque(langue).catch((cause: unknown) => {
+        dependancesPartie.journal.erreur({
+          operation: 'mots.chargerBanque',
+          objet: 'banque',
+          cause,
+          correlation: CORRELATION_HORS_PARTIE,
+        })
+        throw cause
+      }),
+    [chargerBanque, dependancesPartie.journal],
+  )
+
   const allerA = useCallback(
     (suivant: Ecran) => {
       ecranCourant.current = suivant
@@ -153,6 +178,7 @@ export function App({
     configuration: ConfigurationRoles,
     rolesSpeciaux: readonly RoleSpecial[],
     cumul = false,
+    mots: ReglagesDuTirage = TIRAGE_PAR_DEFAUT,
   ) => {
     if (lancementEnCours.current) return
     lancementEnCours.current = true
@@ -165,7 +191,7 @@ export function App({
           : {
               nom: 'preparation',
               nomsMemorises: joueurs,
-              reglages: { configuration, rolesSpeciaux, cumul },
+              reglages: { configuration, rolesSpeciaux, cumul, mots },
               lancementRefuse,
             },
       )
@@ -176,6 +202,7 @@ export function App({
         dependancesPartie,
         rolesSpeciaux,
         cumul,
+        mots,
       )
       if (ecranCourant.current !== depart) {
         // Écran quitté pendant le chargement : la partie créée n'est pas reprise.
@@ -188,10 +215,11 @@ export function App({
           ...configuration,
           rolesSpeciaux: rolesSpeciaux.length ? [...rolesSpeciaux] : null,
           ...(cumul && rolesSpeciaux.length ? { cumulRolesSpeciaux: true } : {}),
+          ...reglagesDeMotsAMemoriser(mots),
         })
         allerA(ecranDePartie(resultat.partie, dependancesPartie))
       } else {
-        refuser('aucunePaire')
+        refuser(mots.seulementMesPaires ? 'aucunePairePerso' : 'aucunePaire')
       }
     } catch (cause) {
       // Ex. chunk de la banque introuvable après un redéploiement (import dynamique).
@@ -389,7 +417,9 @@ export function App({
               surContinuerSansEnregistrer={quitterLaPartie}
               surRejouer={() => {
                 const { noms, configuration, rolesSpeciaux, cumul } = pourRejouer(ecran.resultat)
-                void lancer(noms, configuration, rolesSpeciaux, cumul)
+                // Source du tirage lue dans les réglages de la dernière partie lancée (ADR 004).
+                const mots = reglagesMemorises(depotJoueursMemorises)?.mots
+                void lancer(noms, configuration, rolesSpeciaux, cumul, mots)
               }}
               surAccueil={() => allerA({ nom: 'accueil' })}
               {...raccourciBilan}
@@ -401,6 +431,9 @@ export function App({
               lancementRefuse={ecran.lancementRefuse}
               demandeRetour={demandeRetourPreparation}
               surLancer={lancer}
+              pairesPerso={depotPairesPerso.lire()}
+              idsRecents={dependancesPartie.pairesRecentes.lire()}
+              chargerBanque={chargerBanqueJournalisee}
               surRetour={() => allerA({ nom: 'accueil' })}
               {...raccourciBilan}
             />
@@ -466,6 +499,19 @@ function reglagesMemorises(depot: DepotJoueursMemorises): ReglagesDePreparation 
     configuration: { undercover, mrWhite },
     rolesSpeciaux,
     cumul: cumulRolesSpeciaux === true,
+    mots: {
+      filtre: lireFiltre(reglages.categories, reglages.niveau),
+      seulementMesPaires: reglages.seulementMesPaires === true,
+    },
+  }
+}
+
+/** Champs facultatifs de `ReglagesMemorises` (ADR 004) : seulement ce qui diffère du défaut. */
+function reglagesDeMotsAMemoriser({ filtre, seulementMesPaires }: ReglagesDuTirage) {
+  return {
+    ...(seulementMesPaires ? { seulementMesPaires: true } : {}),
+    ...(filtre.categories.length < CATEGORIES.length ? { categories: [...filtre.categories] } : {}),
+    ...(filtre.niveau ? { niveau: filtre.niveau } : {}),
   }
 }
 

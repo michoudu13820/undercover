@@ -27,6 +27,20 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Liste nommée « Podium du soir » (« Tonight's podium »).
 - Date de partie lue seulement au format ISO (`AAAA-MM-JJTHH:MM…`) ; autre format = ignorée du bilan.
 
+### F-016, F-017 - livrés le 2026-12-11 (branche `feat/f-016-f-017-paires`, non commités)
+- Section « Mots » sous les rôles spéciaux ; son en-tête (bouton `aria-expanded`) porte « Mots » et
+  le résumé : « Toutes les paires (N) », « Seulement mes paires (N) » ou « Facile · 3 catégories
+  (N paires) » (niveau seul : « Facile (N paires) » ; catégories seules : « 3 catégories (N paires) »).
+- Compte affiché : « N paires disponibles » (candidates réelles du tirage).
+- « Vos paires perso ne sont pas comptées… » n'apparaît que s'il existe des paires perso.
+- Textes au vouvoiement, repris tels quels des specs (le reste de l'app mêle tu et vous).
+- Modifier un choix de mots compte comme une modification : « Retour » demande confirmation.
+- Banque indisponible : filtres ignorés au tirage (paires perso jouées), même si un filtre est coché.
+- Réglages mémorisés : seuls les champs hors défaut sont écrits (`categories` si une catégorie est
+  décochée, `niveau` s'il est choisi, `seulementMesPaires` si coché et des paires perso existent).
+- « Rejouer » avec un filtre devenu vide : refus générique (« aucune paire ») et la raison du
+  filtre sous « Lancer ».
+
 ## F-017 - Seulement mes paires
 
 Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md`

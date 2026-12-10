@@ -1,3 +1,10 @@
+import {
+  CATEGORIES,
+  TIRAGE_PAR_DEFAUT,
+  type Categorie,
+  type Niveau,
+  type ReglagesDuTirage,
+} from '../../mots'
 import { validerNom } from './nomDeJoueur'
 import {
   MAX_JOUEURS,
@@ -20,6 +27,8 @@ export interface EtatPreparation {
   rolesSpeciaux: readonly RoleSpecial[] | null
   /** Cumul des rôles spéciaux (F-012) : faux par défaut, toujours faux sans rôles spéciaux. */
   cumul: boolean
+  /** Section « Mots » : filtres de catégories et niveau (F-016), « Seulement mes paires » (F-017). */
+  mots: ReglagesDuTirage
 }
 
 export type ActionPreparation =
@@ -32,6 +41,10 @@ export type ActionPreparation =
   | { type: 'activerRolesSpeciaux'; actif: boolean }
   | { type: 'basculerRoleSpecial'; role: RoleSpecial }
   | { type: 'basculerCumul' }
+  | { type: 'basculerSeulementMesPaires' }
+  | { type: 'basculerCategorie'; categorie: Categorie }
+  | { type: 'toutesCategories'; cochees: boolean }
+  | { type: 'choisirNiveau'; niveau: Niveau | null }
 
 export type RaisonLancementImpossible =
   | 'joueursMinimum'
@@ -41,14 +54,15 @@ export type RaisonLancementImpossible =
   | ErreurRepartition
 
 /** Changer le nombre de joueurs remet la proposition par défaut (F-001 Req-2). Liste ≤ 20. */
-/** Le choix des rôles spéciaux et du cumul, lui, est gardé (F-007 Req-1, F-012). */
+/** Le choix des rôles spéciaux, du cumul et des mots, lui, est gardé (F-007 Req-1, F-012, F-016). */
 function avecJoueurs(
   joueurs: readonly string[],
   rolesSpeciaux: readonly RoleSpecial[] | null = null,
   cumul = false,
+  mots: ReglagesDuTirage = TIRAGE_PAR_DEFAUT,
 ): EtatPreparation {
   const configuration = joueurs.length >= MIN_JOUEURS ? repartitionParDefaut(joueurs.length) : null
-  return { joueurs, configuration, rolesSpeciaux, cumul: rolesSpeciaux !== null && cumul }
+  return { joueurs, configuration, rolesSpeciaux, cumul: rolesSpeciaux !== null && cumul, mots }
 }
 
 /** Réglages de la dernière partie lancée (audit UX du 2026-12-04, constat 29). */
@@ -58,6 +72,8 @@ export interface ReglagesDePreparation {
   rolesSpeciaux: readonly RoleSpecial[] | null
   /** Cumul des rôles spéciaux (F-012) ; absent : non. */
   cumul?: boolean
+  /** Filtres et « Seulement mes paires » (F-016, F-017) ; absent : aucun filtre, option décochée. */
+  mots?: ReglagesDuTirage
 }
 
 /**
@@ -77,7 +93,7 @@ export function creerPreparation(
   }
   const roles = reglages?.rolesSpeciaux
   const rolesSpeciaux = roles?.length ? ROLES_SPECIAUX.filter((r) => roles.includes(r)) : null
-  const etat = avecJoueurs(joueurs, rolesSpeciaux, reglages?.cumul === true)
+  const etat = avecJoueurs(joueurs, rolesSpeciaux, reglages?.cumul === true, reglages?.mots)
   if (
     !etat.configuration ||
     !reglages ||
@@ -104,6 +120,13 @@ function regler(
   return { ...etat, configuration: { ...etat.configuration, [role]: valeur } }
 }
 
+function avecFiltre(
+  etat: EtatPreparation,
+  modification: Partial<ReglagesDuTirage['filtre']>,
+): EtatPreparation {
+  return { ...etat, mots: { ...etat.mots, filtre: { ...etat.mots.filtre, ...modification } } }
+}
+
 export function reduirePreparation(
   etat: EtatPreparation,
   action: ActionPreparation,
@@ -114,7 +137,7 @@ export function reduirePreparation(
       if (raisonAjoutImpossible(etat)) return etat
       const resultat = validerNom(action.nom, joueurs)
       return resultat.ok
-        ? avecJoueurs([...joueurs, resultat.nom], etat.rolesSpeciaux, etat.cumul)
+        ? avecJoueurs([...joueurs, resultat.nom], etat.rolesSpeciaux, etat.cumul, etat.mots)
         : etat
     }
     case 'retirer':
@@ -123,6 +146,7 @@ export function reduirePreparation(
         joueurs.filter((_, i) => i !== action.index),
         etat.rolesSpeciaux,
         etat.cumul,
+        etat.mots,
       )
     case 'monter':
       if (action.index < 1 || action.index >= joueurs.length) return etat
@@ -138,6 +162,21 @@ export function reduirePreparation(
       return { ...etat, rolesSpeciaux: action.actif ? ROLES_SPECIAUX : null, cumul: false }
     case 'basculerCumul':
       return etat.rolesSpeciaux ? { ...etat, cumul: !etat.cumul } : etat
+    case 'basculerSeulementMesPaires':
+      return { ...etat, mots: { ...etat.mots, seulementMesPaires: !etat.mots.seulementMesPaires } }
+    case 'basculerCategorie': {
+      const cochees = etat.mots.filtre.categories
+      const coche = cochees.includes(action.categorie)
+      return avecFiltre(etat, {
+        categories: CATEGORIES.filter((c) =>
+          c === action.categorie ? !coche : cochees.includes(c),
+        ),
+      })
+    }
+    case 'toutesCategories':
+      return avecFiltre(etat, { categories: action.cochees ? CATEGORIES : [] })
+    case 'choisirNiveau':
+      return avecFiltre(etat, { niveau: action.niveau })
     case 'basculerRoleSpecial': {
       const choisis = etat.rolesSpeciaux
       if (!choisis) return etat
@@ -155,7 +194,7 @@ export function reduirePreparation(
 
 /**
  * Vrai si la préparation diffère de son état à l'ouverture (liste, ordre, répartition, rôles
- * spéciaux).
+ * spéciaux, choix des mots).
  */
 export function estModifiee(initiale: EtatPreparation, courante: EtatPreparation): boolean {
   const memeJoueurs =
@@ -164,11 +203,24 @@ export function estModifiee(initiale: EtatPreparation, courante: EtatPreparation
   const a = initiale.configuration
   const b = courante.configuration
   const memeConfiguration =
-    a === b || (a !== null && b !== null && a.undercover === b.undercover && a.mrWhite === b.mrWhite)
+    a === b ||
+    (a !== null && b !== null && a.undercover === b.undercover && a.mrWhite === b.mrWhite)
   const x = initiale.rolesSpeciaux
   const y = courante.rolesSpeciaux
   const memesRoles = x === y || (x !== null && y !== null && x.join() === y.join())
-  return !(memeJoueurs && memeConfiguration && memesRoles && initiale.cumul === courante.cumul)
+  const m = initiale.mots
+  const n = courante.mots
+  const memesMots =
+    m.seulementMesPaires === n.seulementMesPaires &&
+    m.filtre.niveau === n.filtre.niveau &&
+    m.filtre.categories.join() === n.filtre.categories.join()
+  return !(
+    memeJoueurs &&
+    memeConfiguration &&
+    memesRoles &&
+    initiale.cumul === courante.cumul &&
+    memesMots
+  )
 }
 
 export function raisonAjoutImpossible(etat: EtatPreparation): 'joueursMaximum' | null {

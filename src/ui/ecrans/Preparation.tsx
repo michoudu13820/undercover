@@ -8,7 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react'
-import type { CleI18n } from '../../i18n/catalogues'
+import type { CleI18n, Langue } from '../../i18n/catalogues'
 import { useI18n } from '../../i18n/useI18n'
 import {
   cleDeComparaison,
@@ -27,12 +27,32 @@ import {
   type ReglagesDePreparation,
   type RoleSpecial,
 } from '../../partie'
+import {
+  candidatesDuTirage,
+  raisonTirageImpossible,
+  toutesJoueesRecemment,
+  type PaireDeMots,
+  type ReglagesDuTirage,
+} from '../../mots'
 import { Bouton } from '../composants/Bouton'
+import { SectionMots, type EtatBanque } from '../composants/SectionMots'
 import { Confirmation } from '../composants/Confirmation'
 import { amenerAuDessusDe } from '../defilement'
 
-/** Aucune paire disponible (F-001 Req-3), ou échec inattendu (ex. banque non chargée). */
-export type LancementRefuse = 'aucunePaire' | 'echec'
+/**
+ * Aucune paire disponible (F-001 Req-3), aucune paire perso avec « Seulement mes paires »
+ * (F-017 Req-3), ou échec inattendu (ex. banque non chargée).
+ */
+export type LancementRefuse = 'aucunePaire' | 'aucunePairePerso' | 'echec'
+
+const BANQUE_VIDE = async (): Promise<readonly PaireDeMots[]> => []
+const AUCUNE: readonly never[] = []
+
+const MESSAGES_REFUS: Record<LancementRefuse, CleI18n> = {
+  aucunePaire: 'preparation.erreur.lancement',
+  aucunePairePerso: 'preparation.erreur.lancementPerso',
+  echec: 'preparation.erreur.lancementEchec',
+}
 
 interface Props {
   /** Liste mémorisée de la dernière partie lancée (vide si absente ou illisible). */
@@ -41,14 +61,21 @@ interface Props {
   reglages?: ReglagesDePreparation | null
   /**
    * Appelé avec la liste, la répartition, les rôles spéciaux retenus (vide : option désactivée) et
-   * le cumul quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1 ; F-012).
+   * le cumul quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1 ; F-012), avec la
+   * source du tirage (F-016, F-017).
    */
   surLancer: (
     joueurs: readonly string[],
     configuration: ConfigurationRoles,
     rolesSpeciaux: readonly RoleSpecial[],
     cumul: boolean,
+    mots: ReglagesDuTirage,
   ) => void
+  /** Paires perso (F-017) et identifiants des paires jouées récemment (F-001 Req-3). */
+  pairesPerso?: readonly PaireDeMots[]
+  idsRecents?: readonly string[]
+  /** Banque de la langue, chargée à l'ouverture pour le compte des paires (F-016 Req-2). */
+  chargerBanque?: (langue: Langue) => Promise<readonly PaireDeMots[]>
   /** Raison du refus du dernier lancement, s'il y en a eu un. */
   lancementRefuse?: LancementRefuse
   /** « Retour » ou « Abandonner » : quitter sans lancer ; la liste mémorisée est inchangée. */
@@ -71,8 +98,11 @@ export function Preparation({
   demandeRetour = 0,
   surBilan,
   bilanInactif = false,
+  pairesPerso = AUCUNE,
+  idsRecents = AUCUNE,
+  chargerBanque = BANQUE_VIDE,
 }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [etat, envoyer] = useReducer(reduirePreparation, null, () =>
     creerPreparation(nomsMemorises, reglages),
   )
@@ -90,9 +120,42 @@ export function Preparation({
     rolesSpeciaux: `${id}-roles-speciaux`,
   }
 
-  const raisonAjout = raisonAjoutImpossible(etat)
-  const raisonLancement = raisonLancementImpossible(etat)
   const { joueurs, configuration, rolesSpeciaux } = etat
+
+  // F-016 Req-2 : banque de la langue chargée dès l'ouverture, rechargée au changement de langue.
+  // Résultat du chargement par langue : celui d'une autre langue vaut « en cours de chargement ».
+  const [chargee, setChargee] = useState<{
+    langue: Langue
+    etat: EtatBanque
+    paires: readonly PaireDeMots[]
+  } | null>(null)
+  useEffect(() => {
+    let actif = true
+    chargerBanque(lang).then(
+      (paires) => actif && setChargee({ langue: lang, etat: 'prete', paires }),
+      () => actif && setChargee({ langue: lang, etat: 'indisponible', paires: [] }),
+    )
+    return () => {
+      actif = false
+    }
+  }, [lang, chargerBanque])
+  const banque = chargee?.langue === lang ? chargee : { etat: 'chargement' as const, paires: [] }
+  // Sans paire perso, l'option mémorisée est affichée décochée et ignorée (F-017 Req-1).
+  const mots: ReglagesDuTirage = {
+    ...etat.mots,
+    seulementMesPaires: etat.mots.seulementMesPaires && pairesPerso.length > 0,
+  }
+  const nbDisponibles =
+    mots.seulementMesPaires || banque.etat === 'indisponible'
+      ? pairesPerso.length
+      : banque.etat === 'chargement'
+        ? null
+        : candidatesDuTirage(banque.paires, pairesPerso, mots).length
+  const raisonMots =
+    banque.etat === 'indisponible' ? null : raisonTirageImpossible(mots, nbDisponibles ?? 1)
+
+  const raisonAjout = raisonAjoutImpossible(etat)
+  const raisonLancement = raisonLancementImpossible(etat) ?? raisonMots
 
   // Audit 2026-12-10, constat 8 : à l'activation des rôles spéciaux, leur liste et la case
   // « Cumuler » (que le refus peut conseiller) s'affichent au-dessus de la barre fixe.
@@ -298,6 +361,18 @@ export function Preparation({
         )}
       </section>
 
+      <SectionMots
+        mots={mots}
+        etatBanque={banque.etat}
+        nbPairesPerso={pairesPerso.length}
+        nbDisponibles={nbDisponibles}
+        persoToutesRecentes={toutesJoueesRecemment(pairesPerso, idsRecents)}
+        surSeulementMesPaires={() => envoyer({ type: 'basculerSeulementMesPaires' })}
+        surCategorie={(categorie) => envoyer({ type: 'basculerCategorie', categorie })}
+        surToutesCategories={(cochees) => envoyer({ type: 'toutesCategories', cochees })}
+        surNiveau={(niveau) => envoyer({ type: 'choisirNiveau', niveau })}
+      />
+
       {/* UX-003 : une seule sortie (« Retour »), actions fixées en bas de l'écran. */}
       <div ref={barre} className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
         {raisonLancement && joueurs.length > 0 && (
@@ -307,11 +382,7 @@ export function Preparation({
         )}
         {lancementRefuse && (
           <p className="champ__erreur" role="alert">
-            {t(
-              lancementRefuse === 'echec'
-                ? 'preparation.erreur.lancementEchec'
-                : 'preparation.erreur.lancement',
-            )}
+            {t(MESSAGES_REFUS[lancementRefuse])}
           </p>
         )}
         <Bouton onClick={retour}>{t('preparation.retour')}</Bouton>
@@ -320,7 +391,8 @@ export function Preparation({
           disabled={raisonLancement !== null}
           aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
           onClick={() =>
-            configuration && surLancer(joueurs, configuration, rolesSpeciaux ?? [], etat.cumul)
+            configuration &&
+            surLancer(joueurs, configuration, rolesSpeciaux ?? [], etat.cumul, mots)
           }
         >
           {t('preparation.lancer')}

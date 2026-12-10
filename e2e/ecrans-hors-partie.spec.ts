@@ -152,7 +152,8 @@ test('sauvegarde exportée puis importée sur un appareil vide : la paire perso 
 
 // req: NF-004.Req-1
 test('en anglais, la partie distribue des mots de la banque EN', async ({ page }) => {
-  const banqueEn: [string, string][] = JSON.parse(
+  // Format ADR 004 : { mots: [a, b], categorie, niveau }.
+  const banqueEn: { mots: [string, string] }[] = JSON.parse(
     readFileSync(new URL('../src/mots/infrastructure/banque-en.json', import.meta.url), 'utf8'),
   )
   await page.goto('/')
@@ -171,5 +172,5 @@ test('en anglais, la partie distribue des mots de la banque EN', async ({ page }
     .click()
 
   const mot = (await page.getByTestId('mot-revele').textContent()) ?? ''
-  expect(banqueEn.flat()).toContain(mot)
+  expect(banqueEn.flatMap(({ mots }) => mots)).toContain(mot)
 })

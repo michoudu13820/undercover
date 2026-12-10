@@ -27,6 +27,9 @@ depends_on: [NF-001, NF-006]
 - Au lancement, la banque tirée est celle de la langue active de l'interface (préférence
   `langue`) ; les paires perso s'y ajoutent quelle que soit la langue (F-002).
 - Chaque banque est un fichier chargé à la demande, pré-caché hors ligne (NF-002).
+- Amendé le 2026-12-11 (F-016, ADR 004) : chaque entrée des banques porte ses deux mots, sa
+  catégorie et son niveau (`{"mots": [a, b], "categorie", "niveau"}`) ; banques enrichies (FR 454
+  paires, EN 436), identifiants des paires existantes inchangés, chaque fichier sous 40 Ko.
 
 ## Tests
 

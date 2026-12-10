@@ -59,6 +59,7 @@ createRoot(document.getElementById('root')!).render(
       stockage={stockage}
       depotJoueursMemorises={depotJoueursMemorises}
       depotPairesPerso={depotPairesPerso}
+      chargerBanque={chargerBanqueIntegree}
       dependancesPartie={dependancesPartie}
       preferencesParDefaut={preferencesParDefaut}
       miseAJour={miseAJour}

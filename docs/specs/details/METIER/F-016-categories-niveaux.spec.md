@@ -4,7 +4,7 @@ title: Catégories et niveau de difficulté des paires, choisis à la préparati
 category: Metier
 priority: Should-Have
 complexity: Complexe
-status: TODO
+status: DONE
 depends_on: [F-001, F-002, NF-004]
 ---
 
@@ -35,12 +35,12 @@ depends_on: [F-001, F-002, NF-004]
 
 ## Objectifs
 
-- ⏳ Chaque paire des banques FR et EN porte une catégorie et un niveau
-- ⏳ À la préparation, restreindre le tirage à certaines catégories et à un niveau, en voyant le
+- ✅ Chaque paire des banques FR et EN porte une catégorie et un niveau
+- ✅ À la préparation, restreindre le tirage à certaines catégories et à un niveau, en voyant le
   nombre de paires disponibles
-- ⏳ Par défaut, aucun filtre : toutes les paires, paires perso comprises
-- ⏳ Empêcher un lancement sans paire disponible, raison affichée
-- ⏳ Retrouver ses filtres à la préparation suivante et avec « Rejouer »
+- ✅ Par défaut, aucun filtre : toutes les paires, paires perso comprises
+- ✅ Empêcher un lancement sans paire disponible, raison affichée
+- ✅ Retrouver ses filtres à la préparation suivante et avec « Rejouer »
 - 🚫 Hors périmètre : étiquetage des paires perso par l'utilisateur ; plusieurs catégories par
   paire ; niveau adaptatif selon les parties jouées ; catégories propres à une langue ;
   filtre par mot ou recherche
@@ -296,18 +296,14 @@ Feature: Catégories et niveaux des paires
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Structure et volumes des banques FR et EN : catégorie et niveau connus, pas de doublon,
-  minimums par catégorie et par niveau, poids (Req-1)
-- [ ] `filtrerPaires` et compte : aucun filtre, catégories, niveau, intersection, 0 paire,
-  paires perso exclues sous filtre (Req-3)
-- [ ] Candidates et tirage filtré, anti-répétition dans le filtre (Req-3)
-- [ ] Garde `ReglagesMemorises` : champs absents, valeurs inconnues ignorées ; « Rejouer » (Req-4)
-- [ ] Préparation : section repliée, résumé, tout cocher / décocher, raisons de « Lancer »,
-  banque indisponible, changement de langue (Req-2, Req-5)
+- [x] Structure et volumes des banques FR et EN : catégorie et niveau connus, pas de doublon, minimums par catégorie et par niveau, poids (Req-1) - `src/mots/infrastructure/banqueIntegree.test.ts::chaque paire a exactement une catégorie parmi les 11 et un niveau parmi les 3`, `src/mots/infrastructure/banqueIntegree.test.ts::au moins 15 paires par catégorie et 60 par niveau`, `src/mots/infrastructure/banqueIntegree.test.ts::le fichier reste sous 40 Ko non compressé`, `src/mots/infrastructure/banqueIntegree.test.ts::contient plus de 200 paires, sans doublon, 2 mots distincts de 1 à 30 caractères`
+- [x] `filtrerPaires` et compte : aucun filtre, catégories, niveau, intersection, 0 paire, paires perso exclues sous filtre (Req-3) - `src/mots/domain/filtreDePaires.test.ts::filtrerPaires`, `src/mots/domain/filtreDePaires.test.ts::raisonTirageImpossible`
+- [x] Candidates et tirage filtré, anti-répétition dans le filtre (Req-3) - `src/mots/domain/filtreDePaires.test.ts::candidatesDuTirage`, `src/mots/application/chargerCandidates.test.ts::filtre actif : banque filtrée, paires perso exclues`, `src/ui/SectionMots.test.tsx::anti-répétition dans le filtre : la paire non jouée récemment est tirée`
+- [x] Garde `ReglagesMemorises` : champs absents, valeurs inconnues ignorées ; « Rejouer » (Req-4) - `src/mots/domain/filtreDePaires.test.ts::lireFiltre (réglages mémorisés)`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::catégorie ou niveau inconnus (version future) : réglages gardés, interprétés par le contexte mots`, `src/ui/SectionMots.test.tsx::filtres mémorisés reproposés ; valeurs inconnues ignorées`, `src/ui/SectionMots.test.tsx::relance avec l’option et les filtres de la partie qui vient de finir`
+- [x] Préparation : section repliée, résumé, tout cocher / décocher, raisons de « Lancer », banque indisponible, changement de langue (Req-2, Req-5) - `src/ui/SectionMots.test.tsx::section « Mots » : catégories et niveau (F-016)`, `src/partie/domain/preparationMots.test.ts::section « Mots » de la préparation (F-016, F-017)`
 
 ### E2E UI (`/e2e`)
-- [ ] Choisir « Facile » et une catégorie, lancer, vérifier que le mot distribué appartient à
-  cette catégorie et ce niveau (banque réelle) (Chromium, WebKit)
+- [x] Choisir « Facile » et une catégorie, lancer, vérifier que le mot distribué appartient à cette catégorie et ce niveau (banque réelle) (Chromium, WebKit) - `e2e/mots.spec.ts::parcours des filtres « Animaux » et « Facile » sur la banque réelle`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -315,6 +311,11 @@ Feature: Catégories et niveaux des paires
 Coverage attendue : 80 % des lignes modifiées.
 
 ## Notes
+
+- Livré le 2026-12-11 : banques FR 454 paires (337 + 117 ajoutées), EN 436 (317 + 119),
+  identifiants des paires existantes inchangés ; étiquetage à relire par l'utilisateur
+  (`docs/audits/2026-12-11-etiquetage-banques.md`). Amendements : F-001 Req-3, F-002 Req-3, NF-004,
+  `docs/ARCHITECTURE.md`.
 
 - Pièges :
   - La banque est aujourd'hui chargée au lancement seulement ; le compte demande de la charger à

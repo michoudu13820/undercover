@@ -255,3 +255,38 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Tests : `src/classement/domain/soiree.test.ts`, `src/classement/domain/faitsMarquants.test.ts`,
   `src/ui/ecrans/Classement.test.tsx`, `src/ui/BilanDeSoiree.test.tsx`, e2e
   `e2e/ecrans-hors-partie.spec.ts::soirée de deux parties` (Chromium, WebKit).
+
+## F-017 - Seulement mes paires (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md` (choix de l'agent à
+  relire : `docs/arbitrages-autonomes.md`) ; ADR 004.
+- Case « Seulement mes paires » dans la section « Mots » de la préparation : compte des paires
+  perso, désactivée avec sa raison sans paire perso (option mémorisée alors affichée décochée et
+  ignorée), information quand toutes les paires perso ont été jouées récemment (le cycle
+  recommence), filtres F-016 désactivés et conservés.
+- Tirage : `chargerCandidates(reglages)` rend les paires perso seules sans charger la banque ;
+  option mémorisée (`ReglagesMemorises.seulementMesPaires?`) et reprise par « Rejouer » ; « Rejouer »
+  sans paire perso refusé avec un message dédié.
+- Tests : `src/mots/domain/filtreDePaires.test.ts`, `src/mots/application/chargerCandidates.test.ts`,
+  `src/partie/domain/preparationMots.test.ts`, `src/ui/SectionMots.test.tsx`, e2e
+  `e2e/mots.spec.ts` (Chromium, WebKit).
+
+## F-016 - Catégories et niveaux des paires (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-016-categories-niveaux.spec.md` ; ADR 004 ; étiquetage à
+  relire : `docs/audits/2026-12-11-etiquetage-banques.md`.
+- Banques au format `{"mots": [a, b], "categorie", "niveau"}` : FR 454 paires (337 + 117), EN 436
+  (317 + 119), identifiants des paires existantes inchangés (paires récentes valides), 11
+  catégories et 3 niveaux, minimums (15 par catégorie, 60 par niveau) et poids (< 40 Ko) vérifiés
+  par test ; chunks pré-cachés (`banque-fr` 33 Ko, `banque-en` 31 Ko).
+- Domaine pur `src/mots/domain/filtreDePaires.ts` : constantes, `filtrerPaires`,
+  `candidatesDuTirage`, `raisonTirageImpossible`, lecture tolérante `lireFiltre` ;
+  `PaireDeMots.categorie?` / `niveau?`.
+- Préparation : section « Mots » repliée (résumé et compte), cases des catégories avec « Tout
+  cocher » / « Tout décocher », niveau en radios, compte `aria-live`, raisons de « Lancer » (aucune
+  catégorie, 0 paire), banque chargée dès l'ouverture (« … », échec journalisé → « Banque de mots
+  indisponible »), rechargée au changement de langue ; filtres mémorisés et repris par « Rejouer ».
+- Textes FR / EN : 40 clés par catalogue (F-016 et F-017).
+- Tests : `src/mots/infrastructure/banqueIntegree.test.ts`, `src/mots/domain/filtreDePaires.test.ts`,
+  `src/historique/infrastructure/depotJoueursMemorises.test.ts`, `src/ui/SectionMots.test.tsx`,
+  e2e `e2e/mots.spec.ts` (Chromium, WebKit).
