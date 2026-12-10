@@ -4,7 +4,7 @@ title: Bilan de soirée (classement et faits marquants des parties du soir)
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: TODO
+status: DONE
 depends_on: [F-003, F-004]
 ---
 
@@ -35,13 +35,13 @@ depends_on: [F-003, F-004]
 
 ## Objectifs
 
-- ⏳ Voir le classement des seules parties de la soirée en cours, même barème et mêmes ex aequo
+- ✅ Voir le classement des seules parties de la soirée en cours, même barème et mêmes ex aequo
   que le classement général
-- ⏳ Voir un podium (rangs 1 à 3, rang écrit en texte) et jusqu'à 3 faits marquants
-- ⏳ Basculer entre « Ce soir » et « Depuis toujours » dans l'écran Classement
-- ⏳ Ouvrir le bilan d'un appui depuis l'écran de fin et depuis la préparation, puis revenir à
+- ✅ Voir un podium (rangs 1 à 3, rang écrit en texte) et jusqu'à 3 faits marquants
+- ✅ Basculer entre « Ce soir » et « Depuis toujours » dans l'écran Classement
+- ✅ Ouvrir le bilan d'un appui depuis l'écran de fin et depuis la préparation, puis revenir à
   l'écran quitté sans rien perdre
-- ⏳ Textes en FR et en EN
+- ✅ Textes en FR et en EN
 - 🚫 Hors périmètre : partage du bilan hors de l'appareil (RG-9) ; soirées nommées, archivées ou
   démarrées à la main ; bilan des soirées passées ; statistiques par joueur sur la durée (F-021) ;
   faits marquants sur les rôles spéciaux ; affichage automatique en fin de partie ; tout nouveau
@@ -407,21 +407,15 @@ Feature: Bilan de soirée
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Découpage en soirées et soirée en cours : pause, minuit, borne 6 h, date future, date
-  illisible, ordre des dates, historique vide et plein (Req-1)
-- [ ] Classement de la soirée = `calculerClassement` sur les parties de la soirée : ex aequo,
-  regroupement des noms, joueur absent (Req-2)
-- [ ] Faits marquants : chaque fait, seuils (≥ 1, série ≥ 2), ex aequo, partie sans le joueur,
-  rôles spéciaux ignorés, aucun fait (Req-4)
-- [ ] Écran Classement : onglet initial, bascule, état vide et lien, podium avec rangs en texte et
-  marches vides, onglets accessibles (Req-3, Req-5)
-- [ ] Raccourci : fin enregistrée ou non, préparation conservée, retour du système, absence sans
-  soirée en cours, inactif pendant un lancement (Req-6)
-- [ ] Clés FR et EN présentes dans les deux catalogues, accords singulier / pluriel (Req-7)
+- [x] Découpage en soirées et soirée en cours : pause, minuit, borne 6 h, date future, date illisible, ordre des dates, historique vide et plein (Req-1) - `src/classement/domain/soiree.test.ts::partiesDeLaSoireeEnCours`
+- [x] Classement de la soirée = `calculerClassement` sur les parties de la soirée : ex aequo, regroupement des noms, joueur absent (Req-2) - `src/classement/domain/soiree.test.ts::bilanDeSoiree`
+- [x] Faits marquants : chaque fait, seuils (≥ 1, série ≥ 2), ex aequo, partie sans le joueur, rôles spéciaux ignorés, aucun fait (Req-4) - `src/classement/domain/faitsMarquants.test.ts::faitsMarquants`
+- [x] Écran Classement : onglet initial, bascule, état vide et lien, podium avec rangs en texte et marches vides, onglets accessibles, faits affichés (Req-3, Req-4, Req-5) - `src/ui/ecrans/Classement.test.tsx::bilan de soirée : onglets « Ce soir » / « Depuis toujours »`
+- [x] Raccourci : fin enregistrée ou non, préparation conservée, retour du système, absence sans soirée en cours, inactif pendant un lancement (Req-6) - `src/ui/BilanDeSoiree.test.tsx::raccourci depuis l’écran de fin`, `src/ui/BilanDeSoiree.test.tsx::raccourci depuis la préparation`, `src/ui/BilanDeSoiree.test.tsx::raccourci absent ailleurs`
+- [x] Clés FR et EN présentes dans les deux catalogues, accords singulier / pluriel (Req-7) - `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`, `src/ui/ecrans/Classement.test.tsx::faits marquants : nombres au pluriel, en FR et en EN`
 
 ### E2E UI (`/e2e`)
-- [ ] Deux parties jouées, « Bilan de la soirée » depuis la fin, « Retour à la partie », puis
-  onglets « Ce soir » / « Depuis toujours » depuis l'accueil (Chromium, WebKit)
+- [x] Deux parties jouées, « Bilan de la soirée » depuis la fin, « Retour à la partie », puis onglets « Ce soir » / « Depuis toujours » depuis l'accueil (Chromium, WebKit) - `e2e/ecrans-hors-partie.spec.ts::soirée de deux parties : bilan depuis la fin puis retour, onglets du classement depuis l’accueil`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -463,3 +457,17 @@ Coverage attendue : 80 % des lignes modifiées.
      « Ce soir », seul « Retour » devient « Retour à la partie » ; retour du système = retour à la
      partie ; aucune confirmation de perte.
   9. **Onglet non mémorisé** entre deux ouvertures du classement.
+- Livraison (2026-12-10), choix d'implémentation tranchés au plus simple :
+  1. **Date illisible** : seule une date commençant par `AAAA-MM-JJTHH:MM` (ISO 8601) est lue par
+     `Date.parse` ; tout autre texte (même accepté par `Date.parse`, ex. « 10/12/2026 ») est
+     ignoré par le bilan.
+  2. **Bilan par raccourci** : rendu par-dessus l'écran de fin ou de préparation, masqué
+     (`hidden`) sans être démonté ; ouvert sur « Ce soir », onglets disponibles.
+  3. **Raccourci de la préparation** : sous le titre « Joueurs », pour ne pas charger la barre
+     fixe « Retour » / « Lancer » ; sur la fin, entre « Rejouer » et « Accueil ».
+  4. **Soirée en cours du raccourci** : évaluée à chaque rendu de la fin enregistrée ou de la
+     préparation (lecture de l'historique), pas en continu.
+  5. **Faits marquants** : une ligne de texte par fait (« Meilleur infiltré : Alice et Chloé,
+     1 victoire ») ; ex aequo énumérés « A, B et C » (EN « A, B and C »).
+  6. **Podium** : libellé de liste « Podium du soir » (EN « Tonight’s podium »), le texte
+     « Podium » seul étant identique dans les deux langues (test de parité des catalogues).

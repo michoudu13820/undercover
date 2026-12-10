@@ -225,7 +225,8 @@ test('classement : aucun défilement horizontal à 360 px', async ({ page }) => 
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByRole('button', { name: 'Accueil' }).click()
   await page.getByRole('button', { name: 'Classement' }).click()
-  await expect(page.getByRole('listitem').filter({ hasText: 'Alice' })).toBeVisible()
+  // Onglet « Ce soir » (F-020) : le podium tient aussi dans la largeur.
+  await expect(page.getByText('Alice', { exact: true })).toBeVisible()
   expect(await largeurDocument(page)).toBeLessThanOrEqual(360)
 })
 

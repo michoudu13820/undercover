@@ -1,0 +1,128 @@
+# Arbitrages autonomes - à relire
+
+Session autonome du 2026-12-10 : l'utilisateur a délégué à l'agent toutes les questions ouvertes
+des fiches F-015 à F-024. Chaque choix ci-dessous a été tranché par la recommandation la plus
+simple et la plus cohérente avec l'existant ; il figure aussi dans la section Notes de sa spec
+(« Choix par défaut de l'agent, à confirmer par l'utilisateur »). Pour en changer un : le dire,
+la spec et ce fichier seront mis à jour avant l'implémentation.
+
+Les décisions déjà prises par l'utilisateur le 2026-12-10 ne sont pas reprises ici (voir le
+Contexte de chaque spec).
+
+## F-020 - Bilan de soirée
+
+(choix validés par l'utilisateur le 2026-12-10, rien à relire)
+
+## Implémentation
+
+Avancement et choix d'implémentation tranchés par l'agent (en plus de ceux des specs). Chaque item
+livré est fusionné dans `main` ; le déploiement en production attend ton approbation.
+
+### F-020 - livré (PR fusionnée dans `main`)
+- Raccourci « Bilan de la soirée » : sur la préparation, sous le titre « Joueurs » (la barre fixe
+  Retour / Lancer reste légère à 320 px) ; sur la fin, entre « Rejouer » et « Accueil ».
+- Le bilan s'ouvre par-dessus l'écran quitté, qui reste monté mais masqué : rien n'est perdu au
+  retour ; la page revient en haut (pas à la position de défilement d'origine).
+- Faits marquants en une ligne chacun, ex. « Meilleur infiltré : Alice et Chloé, 1 victoire ».
+- Liste nommée « Podium du soir » (« Tonight's podium »).
+- Date de partie lue seulement au format ISO (`AAAA-MM-JJTHH:MM…`) ; autre format = ignorée du bilan.
+
+## F-017 - Seulement mes paires
+
+Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md`
+
+- Minimum de paires perso pour l'option ? → 1 ; sans paire perso, case affichée désactivée avec sa raison.
+- Toutes les paires perso jouées récemment ? → le cycle recommence (jamais bloquant), information affichée à la préparation.
+- Option mémorisée ? → oui, comme les autres réglages, et reprise par « Rejouer ».
+- Avec F-016 ? → filtres de catégories et de niveau ignorés, affichés désactivés, valeurs conservées.
+- « Rejouer » alors qu'il n'y a plus de paire perso ? → lancement refusé, message dédié (pas de bascule silencieuse sur la banque).
+- Libellé ? → « Seulement mes paires » (EN « Only my pairs »).
+- Consigné dans l'historique ? → non.
+
+## F-016 - Catégories et niveaux des paires
+
+Spec : `docs/specs/details/METIER/F-016-categories-niveaux.spec.md` - ADR 004
+
+- Catégories ? → 11, communes FR / EN : Animaux, Nourriture et boissons, Objets et maison, Vêtements et accessoires, Transports, Lieux, Métiers et personnages, Imaginaire, Sports jeux et musique, Nature et météo, Divers.
+- Plusieurs catégories par paire ? → non, une seule (à défaut : Divers).
+- Niveaux ? → 3 : Facile, Normal, Subtil (EN Easy, Normal, Tricky), critères écrits dans la spec.
+- Volumes ? → au moins 15 paires par catégorie et 60 par niveau, dans chaque langue (banque enrichie au besoin).
+- Paires perso ? → exclues dès qu'un filtre est actif (non classées) ; candidates sans filtre, comme aujourd'hui.
+- Filtre trop restrictif ? → seul « 0 paire » bloque « Lancer », raison affichée ; pas de repli silencieux.
+- Filtres mémorisés ? → oui, repris par « Rejouer » ; le résumé de la section repliée rappelle le filtre en cours.
+- Interface ? → section « Mots » repliée ; catégories en cases (toutes cochées = aucun filtre), niveau en choix unique « Tous niveaux » par défaut.
+- Consigné dans l'historique ? → non.
+
+## F-024 - Protéger l'historique et installer l'app
+
+Spec : `docs/specs/details/METIER/F-024-proteger-historique-installer.spec.md`
+
+- Où vit le bouton « Installer l'app » ? → accueil, et écran Sauvegarde (ligne « App installée : non ») ; pas à la fin de partie ni dans Réglages.
+- Après un refus de l'invite native ? → le bouton reste et ouvre la consigne du menu, jamais inerte.
+- Autres navigateurs (Firefox desktop, Safari macOS…) ? → consigne générique « si votre navigateur le propose ».
+- Rappel de sauvegarde ? → bandeau sur l'accueil seulement, dès 10 parties sans export ; « Plus tard » reporte de 10 parties ; pas de « Ne plus me rappeler » ni de critère en jours.
+- État de protection ? → 3 lignes factuelles sur l'écran Sauvegarde (dernière sauvegarde, app installée, stockage protégé), sans verdict global.
+- Effacer l'historique ? → la confirmation propose « Exporter d'abord » et reste ouverte.
+- Stockage ? → clé `undercover:protection` (date du dernier export, date du report), hors export.
+
+## F-019 - Revote entre les ex aequo
+
+Spec : `docs/specs/details/METIER/F-019-revote-ex-aequo.spec.md` - ADR 001 amendée, RG-5 réécrite
+
+- Égalité au revote ? → tirage au sort parmi les ex aequo du revote ; un seul revote.
+- Justicier en vie avec l'option ? → il tranche d'emblée, pas de revote.
+- Tour de défense ? → consigne affichée (« chacun se défend à tour de rôle, dans l'ordre de la liste »), pas de tour géré par l'app.
+- Retour arrière pendant le revote ? → « Retour au vote » ramène au vote complet sans élimination.
+- Éliminé au revote ? → compte comme éliminé au vote (premier à parler ensuite, rôles spéciaux).
+- Option consignée dans l'historique ? → non ; « Rejouer » la lit dans les réglages mémorisés.
+- Option modifiable en cours de partie ? → non, fixée au lancement.
+
+## F-015 - Désigner puis révéler
+
+Spec : `docs/specs/details/METIER/F-015-designer-puis-reveler.spec.md` - ADR 001 amendée, RG-5 réécrite
+
+- Remplace ou complète la confirmation « Éliminer <nom> ? » ? → remplace (même nombre d'appuis).
+- Comportement par défaut ou option ? → par défaut, sans option.
+- « Annuler » après un tirage au sort ? → retour au vote complet (comme NON aujourd'hui), nouveau tirage possible.
+- « Annuler » après le choix du Justicier ? → retour au vote complet, le Justicier reste révélé.
+- Cible du Vengeur, lié de Cupidon ? → inchangés : seule l'élimination du vote passe par la désignation.
+- Rechargement pendant la désignation ? → désignation enregistrée, rôle toujours caché.
+- Texte ? → épicène « <nom> est désigné·e » ; mention « Tiré au sort parmi les ex aequo » ou « Choisi par le Justicier ».
+
+## F-023 - Renommer / fusionner un joueur
+
+Spec : `docs/specs/details/METIER/F-023-renommer-fusionner-joueur.spec.md` - ADR 003
+
+- Fusion de deux joueurs d'une même partie ? → refusée, raison et date affichées.
+- Annuler une fusion ? → impossible dans l'app ; « Exporter d'abord » est le filet.
+- Liste des joueurs mémorisés ? → réécrite aussi ; paires perso, réglages, préférences jamais touchés.
+- Nom gardé à la fusion ? → celui de la cible choisie.
+- Renommer vers le nom d'un autre joueur ? → proposition de fusion.
+- Point d'entrée ? → fiche joueur en touchant une carte du classement (partagée avec F-021) ; actions masquées quand le classement est ouvert par le raccourci du bilan (F-020).
+- Import d'une sauvegarde antérieure ? → les parties déjà présentes gardent le nouveau nom ; les autres arrivent avec l'ancien.
+
+## F-021 - Statistiques et titres par joueur
+
+Spec : `docs/specs/details/METIER/F-021-statistiques-titres-joueur.spec.md`
+
+- Historique ancien (avant les rôles spéciaux) ? → tout est compté ; champ absent = aucun rôle spécial, sans mention.
+- Titres ? → 5 : Maître de l'infiltration (≥ 2 victoires en infiltré), Devin (≥ 1 devinette), Pilier des Civils (≥ 3 victoires en Civil), Toujours suspecté (≥ 2 éliminations au 1er tour), Increvable (≥ 3 parties finies en vie).
+- Nombres ou taux ? → nombres (pas de seuil d'éligibilité en parties).
+- Exclusifs ou cumulables ? → exclusifs au meilleur, partagés en cas d'ex aequo, cumulables par joueur.
+- Plafond de 200 parties ? → mention sur chaque fiche, complétée quand il est atteint.
+- Titres sur les rôles spéciaux ? → non (comme les faits marquants de F-020).
+- Où ? → fiche joueur seulement, pas de badge dans la liste du classement ; statistiques depuis toujours.
+
+## F-022 - Écran Réglages
+
+Spec : `docs/specs/details/METIER/F-022-ecran-reglages.spec.md`
+
+- Sons ? → aucun (ni fichier, ni Web Audio) ; vibrations seulement, retour visuel inchangé.
+- Vibrations ? → coupées par défaut ; à la révélation du rôle d'un éliminé et à la fin de partie.
+- Appareil sans vibration (iPhone) ? → interrupteur affiché désactivé avec sa raison.
+- Langue et thème dans la topbar ? → y restent en raccourci (thème : bascule clair / sombre).
+- Thème ? → Clair / Sombre / Système ; « Système » par défaut pour une nouvelle installation, préférences existantes gardées.
+- Taille du texte ? → 3 crans : 100 / 115 / 130 %, en plus du réglage du téléphone.
+- Animations ? → « Comme le système » / « Réduites » ; pas d'animations forcées.
+- Réglages dans la sauvegarde ? → non.
+- Installer l'app et état de protection dans Réglages ? → non, restent à l'accueil et sur l'écran Sauvegarde (F-024).

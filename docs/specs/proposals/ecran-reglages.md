@@ -1,6 +1,6 @@
 # Spec - Écran Réglages (F-022)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-022-ecran-reglages.spec.md` (elle prime sur cette fiche)
 **Priorité** : Faible
 **Dépendances** : Aucune bloquante. Reprend la langue (NF-004) et le thème, aujourd'hui dans la
 topbar. Accueillerait le bouton d'installation et l'état de protection des données (F-024).

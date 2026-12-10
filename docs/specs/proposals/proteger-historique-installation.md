@@ -1,6 +1,6 @@
 # Spec - Protéger l'historique et faciliter l'installation (F-024)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-024-proteger-historique-installer.spec.md` (elle prime sur cette fiche)
 **Priorité** : Moyenne
 **Dépendances** : NF-002 (PWA installable, livré), NF-003 (stockage persistant, livré), NF-005
 (export / import, livré). Le bouton pourrait aussi vivre dans F-022 (Réglages).

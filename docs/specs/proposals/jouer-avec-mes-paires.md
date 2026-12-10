@@ -1,6 +1,6 @@
 # Spec - Jouer uniquement avec mes paires (F-017)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md` (elle prime sur cette fiche)
 **Priorité** : Haute
 **Dépendances** : F-002 (paires perso, livré). À articuler avec F-016 (filtre de la banque à la
 même étape de préparation).

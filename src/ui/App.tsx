@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { partiesDeLaSoireeEnCours } from '../classement'
 import type { DepotHistorique, DepotJoueursMemorises, ResultatDePartie } from '../historique'
 import type { Langue } from '../i18n/catalogues'
 import type { DepotPairesPerso } from '../mots'
@@ -124,11 +125,24 @@ export function App({
   // Écran courant hors rendu : deux appuis rapides partent toujours du dernier état (double tap).
   const ecranCourant = useRef(ecran)
   const lancementEnCours = useRef(false)
-
-  const allerA = useCallback((suivant: Ecran) => {
-    ecranCourant.current = suivant
-    setEcranAffiche(suivant)
+  // Raccourci « Bilan de la soirée » inactif pendant un lancement (F-020 Req-6).
+  const [enLancement, setEnLancement] = useState(false)
+  // Bilan ouvert par le raccourci, par-dessus la fin ou la préparation, sans les démonter.
+  const [bilanOuvert, setBilanOuvert] = useState(false)
+  const bilanOuvertCourant = useRef(false)
+  const basculerBilan = useCallback((ouvert: boolean) => {
+    bilanOuvertCourant.current = ouvert
+    setBilanOuvert(ouvert)
   }, [])
+
+  const allerA = useCallback(
+    (suivant: Ecran) => {
+      ecranCourant.current = suivant
+      setEcranAffiche(suivant)
+      basculerBilan(false)
+    },
+    [basculerBilan],
+  )
 
   /**
    * Lancement depuis la préparation, ou « Rejouer » depuis la fin. Un refus ramène à la
@@ -142,6 +156,7 @@ export function App({
   ) => {
     if (lancementEnCours.current) return
     lancementEnCours.current = true
+    setEnLancement(true)
     const depart = ecranCourant.current
     const refuser = (lancementRefuse: LancementRefuse) =>
       allerA(
@@ -189,6 +204,7 @@ export function App({
       if (ecranCourant.current === depart) refuser('echec')
     } finally {
       lancementEnCours.current = false
+      setEnLancement(false)
     }
   }
 
@@ -281,6 +297,13 @@ export function App({
         return
       }
       entreePoussee.current = false
+      if (bilanOuvertCourant.current) {
+        // Bilan ouvert par le raccourci : comme « Retour à la partie » (F-020 Req-6).
+        history.pushState({ undercover: true }, '')
+        entreePoussee.current = true
+        basculerBilan(false)
+        return
+      }
       const courant = ecranCourant.current
       if (courant.nom === 'accueil') return
       if (courant.nom === 'partie' || courant.nom === 'fin' || courant.nom === 'preparation') {
@@ -295,7 +318,28 @@ export function App({
     }
     window.addEventListener('popstate', surRetourSysteme)
     return () => window.removeEventListener('popstate', surRetourSysteme)
-  }, [allerA])
+  }, [allerA, basculerBilan])
+
+  // F-020 Req-6 : raccourci « Bilan de la soirée » sur la fin (résultat enregistré) et la
+  // préparation, seulement s'il y a une soirée en cours.
+  const raccourciPossible =
+    (ecran.nom === 'fin' && ecran.enregistrement.ok) || ecran.nom === 'preparation'
+  const soireeEnCours =
+    raccourciPossible &&
+    partiesDeLaSoireeEnCours(
+      dependancesPartie.historique.lire(),
+      dependancesPartie.horloge.maintenant(),
+    ).length > 0
+  const raccourciBilan = soireeEnCours
+    ? {
+        // Inactif pendant un lancement : il ne l'interrompt jamais.
+        surBilan: () => {
+          basculerBilan(true)
+          remonterEnHaut()
+        },
+        bilanInactif: enLancement,
+      }
+    : {}
 
   // Constat 28 : l'écran reste allumé pendant la partie (Screen Wake Lock, si le navigateur l'a).
   const enPartie = ecran.nom === 'partie'
@@ -334,65 +378,78 @@ export function App({
             changerPreferences({ theme: preferences.theme === 'sombre' ? 'clair' : 'sombre' })
           }
         />
-        {ecran.nom === 'partie' ? (
-          <EcranDePartie partie={ecran.partie} surAction={agir} surAbandon={quitterLaPartie} />
-        ) : ecran.nom === 'fin' ? (
-          <Fin
-            resultat={ecran.resultat}
-            enregistrement={ecran.enregistrement}
-            surReessayer={reessayerEnregistrement}
-            surContinuerSansEnregistrer={quitterLaPartie}
-            surRejouer={() => {
-              const { noms, configuration, rolesSpeciaux, cumul } = pourRejouer(ecran.resultat)
-              void lancer(noms, configuration, rolesSpeciaux, cumul)
-            }}
-            surAccueil={() => allerA({ nom: 'accueil' })}
-          />
-        ) : ecran.nom === 'preparation' ? (
-          <Preparation
-            nomsMemorises={ecran.nomsMemorises}
-            reglages={ecran.reglages}
-            lancementRefuse={ecran.lancementRefuse}
-            demandeRetour={demandeRetourPreparation}
-            surLancer={lancer}
-            surRetour={() => allerA({ nom: 'accueil' })}
-          />
-        ) : ecran.nom === 'regles' ? (
-          <Regles surRetour={() => allerA({ nom: 'accueil' })} />
-        ) : ecran.nom === 'historique' ? (
-          <Historique
-            historique={dependancesPartie.historique}
-            surRetour={() => allerA({ nom: 'accueil' })}
-          />
-        ) : ecran.nom === 'mesPaires' ? (
-          <MesPaires depot={depotPairesPerso} surRetour={() => allerA({ nom: 'accueil' })} />
-        ) : ecran.nom === 'sauvegarde' ? (
-          <Sauvegarde
-            historique={dependancesPartie.historique}
-            pairesPerso={depotPairesPerso}
-            horloge={dependancesPartie.horloge}
-            telecharger={telecharger}
-            surRetour={() => allerA({ nom: 'accueil' })}
-          />
-        ) : ecran.nom === 'classement' ? (
+        <div className="app-shell__ecran" hidden={bilanOuvert}>
+          {ecran.nom === 'partie' ? (
+            <EcranDePartie partie={ecran.partie} surAction={agir} surAbandon={quitterLaPartie} />
+          ) : ecran.nom === 'fin' ? (
+            <Fin
+              resultat={ecran.resultat}
+              enregistrement={ecran.enregistrement}
+              surReessayer={reessayerEnregistrement}
+              surContinuerSansEnregistrer={quitterLaPartie}
+              surRejouer={() => {
+                const { noms, configuration, rolesSpeciaux, cumul } = pourRejouer(ecran.resultat)
+                void lancer(noms, configuration, rolesSpeciaux, cumul)
+              }}
+              surAccueil={() => allerA({ nom: 'accueil' })}
+              {...raccourciBilan}
+            />
+          ) : ecran.nom === 'preparation' ? (
+            <Preparation
+              nomsMemorises={ecran.nomsMemorises}
+              reglages={ecran.reglages}
+              lancementRefuse={ecran.lancementRefuse}
+              demandeRetour={demandeRetourPreparation}
+              surLancer={lancer}
+              surRetour={() => allerA({ nom: 'accueil' })}
+              {...raccourciBilan}
+            />
+          ) : ecran.nom === 'regles' ? (
+            <Regles surRetour={() => allerA({ nom: 'accueil' })} />
+          ) : ecran.nom === 'historique' ? (
+            <Historique
+              historique={dependancesPartie.historique}
+              surRetour={() => allerA({ nom: 'accueil' })}
+            />
+          ) : ecran.nom === 'mesPaires' ? (
+            <MesPaires depot={depotPairesPerso} surRetour={() => allerA({ nom: 'accueil' })} />
+          ) : ecran.nom === 'sauvegarde' ? (
+            <Sauvegarde
+              historique={dependancesPartie.historique}
+              pairesPerso={depotPairesPerso}
+              horloge={dependancesPartie.horloge}
+              telecharger={telecharger}
+              surRetour={() => allerA({ nom: 'accueil' })}
+            />
+          ) : ecran.nom === 'classement' ? (
+            <Classement
+              historique={dependancesPartie.historique.lire()}
+              horloge={dependancesPartie.horloge}
+              surRetour={() => allerA({ nom: 'accueil' })}
+            />
+          ) : (
+            <Accueil
+              surNouvellePartie={() =>
+                allerA({
+                  nom: 'preparation',
+                  nomsMemorises: depotJoueursMemorises.lire(),
+                  reglages: reglagesMemorises(depotJoueursMemorises),
+                })
+              }
+              surHistorique={() => allerA({ nom: 'historique' })}
+              surClassement={() => allerA({ nom: 'classement' })}
+              surMesPaires={() => allerA({ nom: 'mesPaires' })}
+              surSauvegarde={() => allerA({ nom: 'sauvegarde' })}
+              surRegles={() => allerA({ nom: 'regles' })}
+            />
+          )}
+        </div>
+        {bilanOuvert && (
           <Classement
             historique={dependancesPartie.historique.lire()}
-            surRetour={() => allerA({ nom: 'accueil' })}
-          />
-        ) : (
-          <Accueil
-            surNouvellePartie={() =>
-              allerA({
-                nom: 'preparation',
-                nomsMemorises: depotJoueursMemorises.lire(),
-                reglages: reglagesMemorises(depotJoueursMemorises),
-              })
-            }
-            surHistorique={() => allerA({ nom: 'historique' })}
-            surClassement={() => allerA({ nom: 'classement' })}
-            surMesPaires={() => allerA({ nom: 'mesPaires' })}
-            surSauvegarde={() => allerA({ nom: 'sauvegarde' })}
-            surRegles={() => allerA({ nom: 'regles' })}
+            horloge={dependancesPartie.horloge}
+            depuisLaPartie
+            surRetour={() => basculerBilan(false)}
           />
         )}
       </div>

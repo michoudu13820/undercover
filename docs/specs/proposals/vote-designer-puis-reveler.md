@@ -1,6 +1,6 @@
 # Spec - Désigner puis révéler au vote (F-015)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-015-designer-puis-reveler.spec.md` (elle prime sur cette fiche)
 **Priorité** : Moyenne
 **Dépendances** : Aucune bloquante. Touche l'écran de vote et l'élimination (F-001 Req-6, UX-005),
 le Justicier, le Vengeur et Cupidon (F-007, F-011, F-012) ; à ordonner avec UX-012 (même écran).

@@ -34,7 +34,8 @@ src/
     application/     enregistrerResultat, consulterHistorique, effacerHistorique
     infrastructure/  DepotHistorique (localStorage)
   classement/        Contexte « Classement »
-    domain/          Bareme de points, calcul des points d'un ResultatDePartie, Classement cumulé
+    domain/          Bareme de points, calcul des points d'un ResultatDePartie, Classement cumulé,
+                     bilan de la soirée en cours (F-020 : découpage par pause de 6 h, faits marquants)
     application/     (aucun : le classement est dérivé de l'historique, réinitialisé en
                      effaçant l'historique ; pas de stockage propre)
   sauvegarde/        Contexte « Sauvegarde » (NF-005) : export / import JSON de l'historique et
@@ -59,7 +60,8 @@ F-001). Rôles spéciaux en option (F-007, ADR 002) : `Vote` attend le choix du 
 `(etat, action) → etat` ; toute transition invalide est refusée et journalisée. L'interface affiche
 l'écran correspondant à l'état courant : **pas de routeur, pas d'URL par écran**. Les écrans hors
 partie (Accueil, Joueurs, Historique, Classement, Mes paires) sont une navigation locale simple
-gérée par un état d'interface.
+gérée par un état d'interface. Le bilan de soirée ouvert par raccourci (F-020) se superpose à la
+fin ou à la préparation, masquée sans être démontée : « Retour à la partie » la retrouve intacte.
 
 ## Flux de données
 

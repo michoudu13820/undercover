@@ -1,6 +1,6 @@
 # Spec - Catégories et niveau de difficulté des paires (F-016)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-016-categories-niveaux.spec.md` (elle prime sur cette fiche)
 **Priorité** : Haute
 **Dépendances** : Aucune bloquante. Étiquetage des banques FR (337 paires) et EN (317 paires,
 NF-004). À articuler avec F-017 (même étape de préparation).
