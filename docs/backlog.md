@@ -37,7 +37,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-009 | Premier à parler : tiré au sort au 1er tour, puis voisin de gauche de l'éliminé - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
 | F-011 | Rôle spécial Cupidon : deux joueurs liés par le destin - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
 | F-012 | Option « Cumuler les rôles spéciaux » - livré, détail dans `docs/done.md` | P3 | L | Done (2026-12-07) | post-v1 | utilisateur |
-| F-020 | Bilan de soirée : classement et faits marquants des parties du soir (`docs/specs/details/METIER/F-020-bilan-de-soiree.spec.md`) ✅ spécifié | P1 | M | 🔵 Pending | post-v1 | - |
+| F-020 | Bilan de soirée : classement et faits marquants des parties du soir - livré, détail dans `docs/done.md` | P1 | M | Done (2026-12-10) | post-v1 | - |
 | F-017 | Jouer uniquement avec mes paires, option de préparation (`docs/specs/proposals/jouer-avec-mes-paires.md`) | P1 | S | 🔵 Pending | post-v1 | - |
 | F-016 | Catégories et niveau de difficulté des paires, choisis à la préparation, aucun filtre par défaut (`docs/specs/proposals/categories-difficulte-paires.md`) | P1 | L | 🔵 Pending | post-v1 | - |
 | F-024 | Protéger l'historique et bouton « Installer l'app » pour tous, Android compris (`docs/specs/proposals/proteger-historique-installation.md`) | P2 | M | 🔵 Pending | post-v1 | - |
@@ -49,7 +49,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 
 F-015 à F-024 : améliorations proposées par `product-owner` et tranchées par l'utilisateur le
 2026-12-10 ; une fiche de proposition chacune, questions ouvertes à trancher au `/product-spec`
-de chaque item (seul F-020 a sa spec, le 2026-12-10, choix validés par l'utilisateur). Ordre conseillé : F-020, F-017,
+de chaque item (F-020 spécifié puis livré le 2026-12-10, choix validés par l'utilisateur). Ordre conseillé : F-017,
 F-016 (F-017 et F-016 touchent la même étape de préparation, à spécifier ensemble). F-019 amende
 l'ADR 001 et RG-5 (tirage au sort conservé par défaut) ; F-015 et F-019 touchent l'écran de vote,
 comme UX-012 (livré le 2026-12-10). F-023 demande un arbitrage `/architect` (alias ou

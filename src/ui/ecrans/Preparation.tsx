@@ -55,6 +55,10 @@ interface Props {
   surRetour: () => void
   /** Incrémenté à chaque retour du système (Android) : traité comme « Retour » (constat 9). */
   demandeRetour?: number
+  /** Raccourci « Bilan de la soirée » (F-020 Req-6) ; absent sans soirée en cours. */
+  surBilan?: () => void
+  /** Vrai pendant un lancement : le raccourci est inactif. */
+  bilanInactif?: boolean
 }
 
 /** État `Preparation` (F-001 Req-1, Req-2) : vit dans l'état d'interface, non persisté avant « Lancer ». */
@@ -65,6 +69,8 @@ export function Preparation({
   lancementRefuse,
   surRetour,
   demandeRetour = 0,
+  surBilan,
+  bilanInactif = false,
 }: Props) {
   const { t } = useI18n()
   const [etat, envoyer] = useReducer(reduirePreparation, null, () =>
@@ -125,6 +131,11 @@ export function Preparation({
   return (
     <main className="ecran ecran--preparation">
       <h1 className="ecran__titre">{t('preparation.titre')}</h1>
+      {surBilan && (
+        <Bouton className="preparation__bilan" disabled={bilanInactif} onClick={surBilan}>
+          {t('bilan.ouvrir')}
+        </Bouton>
+      )}
 
       <form className="saisie-joueur" noValidate onSubmit={ajouter}>
         <label className="champ__libelle" htmlFor={ids.champ}>

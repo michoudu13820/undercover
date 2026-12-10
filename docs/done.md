@@ -234,3 +234,24 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Limites : constats 6, 9, 10, 11 et 12 de l'audit non traités ; pas de césure automatique
   (`hyphens`) : un mot seul plus large que la carte se coupe encore au milieu ; aucun essai sur un
   vrai téléphone ni avec une police système agrandie.
+
+## F-020 - Bilan de soirée (livré le 2026-12-10)
+
+- Spec : `docs/specs/details/METIER/F-020-bilan-de-soiree.spec.md` (choix validés par
+  l'utilisateur le 2026-12-10, choix d'implémentation dans ses Notes).
+- Domaine pur (`src/classement/domain/`) : `partiesDeLaSoireeEnCours` (tri par date, pause de 6 h
+  au plus, borne incluse, date future ramenée à l'instant courant, date non ISO ignorée),
+  `faitsMarquants` (meilleur infiltré, plus longue série sur les parties du joueur, Mr. White
+  devin ; seuils 1, 2, 1 ; ex aequo dans l'ordre du classement), `bilanDeSoiree` sur
+  `calculerClassement` ; aucun stockage nouveau, contrat `ResultatDePartie` inchangé.
+- Écran Classement : onglets « Ce soir » / « Depuis toujours » (rôle d'onglet, état sélectionné,
+  trait épais), ouvert sur « Ce soir » s'il y a une soirée en cours ; podium au rang écrit
+  (« 1er », « 2e », « 3e »), suite du classement, faits marquants ; état vide avec lien vers
+  « Depuis toujours ».
+- Raccourci « Bilan de la soirée » sur la fin (résultat enregistré) et la préparation, masqué sans
+  soirée en cours, inactif pendant un lancement ; le bilan se superpose à l'écran quitté sans le
+  démonter : « Retour à la partie » ou le retour du système le retrouvent intact.
+- Textes FR / EN (24 clés par catalogue).
+- Tests : `src/classement/domain/soiree.test.ts`, `src/classement/domain/faitsMarquants.test.ts`,
+  `src/ui/ecrans/Classement.test.tsx`, `src/ui/BilanDeSoiree.test.tsx`, e2e
+  `e2e/ecrans-hors-partie.spec.ts::soirée de deux parties` (Chromium, WebKit).

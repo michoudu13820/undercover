@@ -15,6 +15,10 @@ interface Props {
   surContinuerSansEnregistrer: () => void
   surRejouer: () => void
   surAccueil: () => void
+  /** Raccourci « Bilan de la soirée » (F-020 Req-6) ; absent sans soirée en cours. */
+  surBilan?: () => void
+  /** Vrai pendant un lancement (« Rejouer ») : le raccourci est inactif. */
+  bilanInactif?: boolean
 }
 
 /**
@@ -29,6 +33,8 @@ export function Fin({
   surContinuerSansEnregistrer,
   surRejouer,
   surAccueil,
+  surBilan,
+  bilanInactif = false,
 }: Props) {
   const { t } = useI18n()
   const [confirmer, setConfirmer] = useState(false)
@@ -40,6 +46,11 @@ export function Fin({
           <Bouton variante="primaire" onClick={surRejouer}>
             {t('fin.rejouer')}
           </Bouton>
+          {surBilan && (
+            <Bouton disabled={bilanInactif} onClick={surBilan}>
+              {t('bilan.ouvrir')}
+            </Bouton>
+          )}
           <Bouton onClick={surAccueil}>{t('fin.accueil')}</Bouton>
         </div>
       ) : (

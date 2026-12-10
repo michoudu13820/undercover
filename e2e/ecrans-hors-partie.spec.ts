@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { cestMoi, distribuer } from './distribution-aides'
 
-/** Joue une partie à 3 jusqu'à la victoire des Civils ; rend les mots vus et l'intrus. */
-async function jouerJusquALaVictoire(page: Page, noms: string[]) {
+/**
+ * Joue une partie à 3 jusqu'à la victoire des Civils ; rend les mots vus et l'intrus. `saisir` :
+ * faux quand la préparation est déjà préremplie par la partie précédente.
+ */
+async function jouerJusquALaVictoire(page: Page, noms: string[], saisir = true) {
   await page.getByRole('button', { name: 'Nouvelle partie' }).click()
-  for (const nom of noms) {
+  for (const nom of saisir ? noms : []) {
     await page.getByRole('textbox', { name: 'Nom du joueur' }).fill(nom)
     await page.getByRole('button', { name: 'Ajouter' }).click()
   }
@@ -48,11 +51,44 @@ test('historique et classement après une partie : la partie se revoit, les poin
   await page.getByRole('button', { name: 'Retour' }).click()
 
   await page.getByRole('button', { name: 'Classement' }).click()
+  // Partie jouée à l'instant : le classement s'ouvre sur « Ce soir » (F-020).
+  await page.getByRole('tab', { name: 'Depuis toujours' }).click()
   const lignes = page.getByRole('list', { name: 'Classement des joueurs' }).getByRole('listitem')
   await expect(lignes).toHaveCount(3)
   await expect(lignes.last()).toContainText(intrus)
   await expect(lignes.last()).toContainText('0 pts')
   await expect(lignes.first()).toContainText('2 pts')
+})
+
+// req: F-020.Req-5
+// req: F-020.Req-6
+test('soirée de deux parties : bilan depuis la fin puis retour, onglets du classement depuis l’accueil', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const noms = ['Alice', 'Bruno', 'Chloé']
+  await jouerJusquALaVictoire(page, noms)
+  await page.getByRole('button', { name: 'Accueil' }).click()
+  await jouerJusquALaVictoire(page, noms, false)
+
+  await page.getByRole('button', { name: 'Bilan de la soirée' }).click()
+  await expect(page.getByRole('tab', { name: 'Ce soir' })).toHaveAttribute('aria-selected', 'true')
+  const podium = page.getByRole('list', { name: 'Podium du soir' })
+  await expect(podium.getByTestId('rang-marche').first()).toHaveText('1er')
+  await expect(podium.getByTestId('nom-podium')).not.toHaveCount(0)
+  await page.getByRole('button', { name: 'Retour à la partie' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Victoire des Civils' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' })).toBeVisible()
+  await page.getByRole('button', { name: 'Accueil' }).click()
+
+  await page.getByRole('button', { name: 'Classement' }).click()
+  await expect(page.getByRole('tab', { name: 'Ce soir' })).toHaveAttribute('aria-selected', 'true')
+  await expect(podium).toBeVisible()
+  await page.getByRole('tab', { name: 'Depuis toujours' }).click()
+  const lignes = page.getByRole('list', { name: 'Classement des joueurs' }).getByRole('listitem')
+  await expect(lignes).toHaveCount(3)
+  await expect(lignes.first()).toContainText('2 parties')
 })
 
 // req: F-002.Req-1
