@@ -37,6 +37,9 @@
 | Égalité | Plusieurs joueurs désignés à égalité lors du vote ; départagés par tirage au sort | ex aequo |
 | Points | Score gagné par joueur en fin de partie selon le barème (ADR 001) | |
 | Classement | Total des points par joueur, calculé sur l'historique | scoreboard |
+| Soirée | Suite de parties enchaînées dont les dates de fin sont séparées de 6 heures au plus (minuit ne coupe pas) ; déduite des dates de l'historique, jamais stockée. Soirée en cours : la plus récente, si sa dernière partie date de 6 heures au plus ; sinon aucune (F-020) | session, séance |
+| Bilan de soirée | Classement limité aux parties de la soirée en cours (même barème, mêmes ex aequo que le Classement), avec podium et faits marquants ; onglet « Ce soir » de l'écran Classement, affiché sur demande seulement (F-020) | récap |
+| Fait marquant | Distinction du bilan de soirée : meilleur infiltré, plus longue série de victoires, Mr. White devin ; masqué s'il n'a pas de donnée (F-020) | trophée, badge |
 
 ## Acteurs / rôles
 
@@ -94,6 +97,7 @@ Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans
 | Premier à parler après une élimination ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-009) : 1er tour tiré au sort, jamais Mr. White ; ensuite, voisin de gauche = joueur en vie suivant l'éliminé au vote dans la liste, en bouclant, Mr. White compris ; après une vengeance, compté depuis le Vengeur. RG-4 réécrite |
 | Cupidon : les liés le savent-ils ? Mr. White emporté devine-t-il ? Cumul avec le Vengeur ? Victoire ? Trop peu de joueurs ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-011) : oui, sur leur carte ; oui, il devine ; un seul rôle spécial par joueur (cumul = F-012) ; victoire par camp inchangée ; « Lancer » bloqué si les rôles cochés demandent plus de cartes que de joueurs |
 | Cumul des rôles spéciaux : option, placement, ordre Vengeur / lié ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-012) : case « Cumuler les rôles spéciaux » décochée par défaut, mémorisée ; chaque rôle sur une carte tirée au hasard parmi toutes (Cupidon sur 2 cartes différentes, Vengeur jamais Mr. White) ; vengeance d'abord, puis le lié emporté, puis un seul test de victoire |
+| Bilan de soirée : définition d'une soirée, affichage, faits marquants, affichage automatique ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur, F-020) : soirée = parties sans pause de plus de 6 h, en cours si la dernière date de 6 h au plus ; onglet « Ce soir » / « Depuis toujours » du Classement + raccourci à la fin et à la préparation avec retour sans perte ; meilleur infiltré, plus longue série, Mr. White devin, sans rôles spéciaux ; sur demande uniquement |
 
 ## Hors périmètre (assumé)
 
