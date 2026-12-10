@@ -34,12 +34,24 @@
 | Répartition | Nombre d'Undercover et de Mr. White d'une partie (Civils déduits) | composition |
 | Ordre de parole | Ordre dans lequel les joueurs en vie décrivent leur mot, à partir d'un premier joueur tiré au sort | |
 | Devinette | Tentative de Mr. White éliminé de trouver le mot des Civils | |
-| Égalité | Plusieurs joueurs désignés à égalité lors du vote ; départagés par tirage au sort | ex aequo |
+| Égalité | Plusieurs joueurs désignés à égalité lors du vote ; départagés par tirage au sort (défaut), par le Justicier en vie (F-007) ou, option cochée au lancement, par un revote (F-019) | ex aequo |
 | Points | Score gagné par joueur en fin de partie selon le barème (ADR 001) | |
 | Classement | Total des points par joueur, calculé sur l'historique | scoreboard |
 | Soirée | Suite de parties enchaînées dont les dates de fin sont séparées de 6 heures au plus (minuit ne coupe pas) ; déduite des dates de l'historique, jamais stockée. Soirée en cours : la plus récente, si sa dernière partie date de 6 heures au plus ; sinon aucune (F-020) | session, séance |
 | Bilan de soirée | Classement limité aux parties de la soirée en cours (même barème, mêmes ex aequo que le Classement), avec podium et faits marquants ; onglet « Ce soir » de l'écran Classement, affiché sur demande seulement (F-020) | récap |
 | Fait marquant | Distinction du bilan de soirée : meilleur infiltré, plus longue série de victoires, Mr. White devin ; masqué s'il n'a pas de donnée (F-020) | trophée, badge |
+| Catégorie (de paire) | Thème d'une paire de la banque intégrée, une seule par paire, parmi 11 communes au FR et à l'EN (Animaux, Nourriture et boissons…, Divers) ; les paires perso n'en ont pas (F-016, ADR 004) | thème, famille |
+| Niveau (de paire) | Difficulté d'une paire de la banque : Facile, Normal ou Subtil (F-016, ADR 004) | difficulté, mode |
+| Filtre des mots | Catégories cochées et niveau choisis à la préparation ; aucun filtre par défaut ; actif, il exclut les paires perso (F-016) | |
+| Seulement mes paires | Option de préparation : le tirage se fait parmi les seules paires perso, filtres ignorés (F-017) | mode perso |
+| Revote | Option de préparation « Revote entre les ex aequo » : à l'égalité, les ex aequo se défendent puis le groupe revote entre eux ; nouvelle égalité → tirage au sort (F-019) | second tour |
+| Désignation | Étape du vote où l'éliminé est désigné, rôle caché, avant la révélation de son rôle ; annulable sans effet jusqu'à la révélation (F-015) | confirmation |
+| Fiche joueur | Écran ouvert en touchant un joueur du classement : ses totaux, statistiques et titres, actions Renommer / Fusionner (F-023, F-021) | profil |
+| Renommage | Remplacement d'un nom de joueur dans tout l'historique et la liste mémorisée, irréversible (F-023, ADR 003) | alias |
+| Fusion (de joueurs) | Réunion de deux lignes du classement sous le nom de la cible, par réécriture de l'historique ; refusée si les deux ont joué la même partie (F-023, ADR 003) | |
+| Titre | Distinction de la fiche joueur décernée au meilleur du groupe sur un critère depuis toujours, avec un minimum ; ex aequo partagent, un joueur peut en cumuler (F-021) | badge, trophée |
+| Rappel de sauvegarde | Bandeau de l'accueil invitant à exporter après 10 parties sans export (F-024) | |
+| Réglages | Préférences d'affichage de l'appareil : langue, thème, taille du texte, animations, vibrations ; hors sauvegarde (F-022) | options, paramètres |
 
 ## Acteurs / rôles
 
@@ -58,7 +70,12 @@ Détail : `docs/adr/001-regles-du-jeu.md` et spec `F-001`.
 - **RG-4** : au 1er tour, le premier joueur à parler est tiré au sort parmi les vivants, jamais
   Mr. White ; ensuite, c'est le voisin de gauche de l'éliminé au vote, Mr. White compris (F-009,
   2026-12-07). L'ordre de choix des cartes à la distribution est lui aussi tiré au sort (F-010).
-- **RG-5** : vote collectif ; égalité → tirage au sort parmi les ex aequo ; le rôle de l'éliminé est révélé.
+- **RG-5** (amendée le 2026-12-10, F-019 et F-015) : vote collectif à voix haute ; l'éliminé est
+  désigné dans l'app, rôle caché, puis son rôle est révélé à tous ; la désignation s'annule sans
+  effet avant la révélation (F-015). Égalité → tirage au sort parmi les ex aequo par défaut ;
+  Justicier en vie → il choisit (F-007) ; option « Revote entre les ex aequo » cochée au lancement
+  → les ex aequo se défendent puis revote entre eux, une nouvelle égalité étant tirée au sort
+  (F-019).
 - **RG-6** : Mr. White éliminé qui devine le mot des Civils (sans casse, accents, espaces) gagne seul.
 - **RG-7** : Civils gagnants quand aucun infiltré n'est en vie ; Infiltrés gagnants quand il ne reste qu'1 Civil.
 - **RG-8** : points - Civils gagnants 2 chacun (éliminés compris) ; Infiltrés gagnants : Undercover 10 et Mr. White 6, survivants seulement ; perdants 0.
@@ -98,6 +115,14 @@ Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans
 | Cupidon : les liés le savent-ils ? Mr. White emporté devine-t-il ? Cumul avec le Vengeur ? Victoire ? Trop peu de joueurs ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-011) : oui, sur leur carte ; oui, il devine ; un seul rôle spécial par joueur (cumul = F-012) ; victoire par camp inchangée ; « Lancer » bloqué si les rôles cochés demandent plus de cartes que de joueurs |
 | Cumul des rôles spéciaux : option, placement, ordre Vengeur / lié ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-012) : case « Cumuler les rôles spéciaux » décochée par défaut, mémorisée ; chaque rôle sur une carte tirée au hasard parmi toutes (Cupidon sur 2 cartes différentes, Vengeur jamais Mr. White) ; vengeance d'abord, puis le lié emporté, puis un seul test de victoire |
 | Bilan de soirée : définition d'une soirée, affichage, faits marquants, affichage automatique ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur, F-020) : soirée = parties sans pause de plus de 6 h, en cours si la dernière date de 6 h au plus ; onglet « Ce soir » / « Depuis toujours » du Classement + raccourci à la fin et à la préparation avec retour sans perte ; meilleur infiltré, plus longue série, Mr. White devin, sans rôles spéciaux ; sur demande uniquement |
+| Seulement mes paires : minimum, paires épuisées, mémorisation, articulation avec F-016 ? | 2026-12-10 | Tranchée le 2026-12-10 (agent, délégation de l'utilisateur, à relire : `docs/arbitrages-autonomes.md`, spec F-017) : 1 paire suffit, case désactivée avec raison sans paire ; cycle recommencé avec information ; mémorisée ; filtres F-016 ignorés |
+| Catégories et niveaux : liste, niveaux, étiquetage, paires perso, seuil, mémorisation ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur : préparation, aucun filtre par défaut, étiquetage par l'agent, banque enrichissable ; agent pour le reste, à relire, spec F-016, ADR 004) : 11 catégories communes, 3 niveaux, paires perso exclues sous filtre, 0 paire bloque « Lancer », filtres mémorisés |
+| Installation et protection : emplacement, refus de l'invite, rappel, état, effacement ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur : invite native, consignes iOS / Firefox, masqué en standalone ; agent pour le reste, à relire, spec F-024) : accueil et Sauvegarde ; consigne après refus ; rappel à 10 parties, « Plus tard » +10 ; 3 lignes d'état ; « Exporter d'abord » |
+| Revote : égalité au revote, Justicier, tour de défense, historique ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur : option au lancement, tirage par défaut ; agent pour le reste, à relire, spec F-019, ADR 001 amendée) : tirage après un seul revote ; Justicier d'emblée ; consigne de défense ; rien dans l'historique |
+| Désigner puis révéler : remplace la confirmation ? annulation après tirage, Justicier ? Vengeur, Cupidon ? option ? | 2026-12-10 | Tranchée le 2026-12-10 (agent, délégation, à relire, spec F-015, ADR 001 amendée) : remplace ; annuler ramène au vote ; vote seulement ; comportement par défaut |
+| Renommer / fusionner : alias ou réécriture, même partie, annulation, liste mémorisée, export ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur : réécriture confirmée, export proposé avant, ADR 003 ; agent pour le reste, à relire, spec F-023) : fusion refusée si même partie ; pas d'annulation ; liste mémorisée réécrite |
+| Statistiques et titres : historique ancien, titres et seuils, exclusivité, plafond de 200 ? | 2026-12-10 | Tranchée le 2026-12-10 (agent, délégation, à relire, spec F-021) : tout compté ; 5 titres à minimum ; exclusifs, partagés, cumulables ; mention du plafond |
+| Réglages : topbar, crans de texte, sons et vibrations, animations forcées, sauvegarde ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur : aucune dépendance ni fichier audio ; agent pour le reste, à relire, spec F-022) : topbar gardée ; 100 / 115 / 130 % ; vibrations coupées par défaut, aucun son ; pas d'animations forcées ; hors sauvegarde |
 
 ## Hors périmètre (assumé)
 

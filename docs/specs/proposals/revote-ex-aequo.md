@@ -1,6 +1,6 @@
 # Spec - Revote entre les ex aequo (F-019)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-019-revote-ex-aequo.spec.md` (elle prime sur cette fiche)
 **Priorité** : Moyenne
 **Dépendances** : **Amende l'ADR 001 et RG-5** (`docs/CONTEXT.md`) : « égalité → tirage au sort
 parmi les ex aequo » devient le comportement par défaut, le revote une option. À ordonner avec

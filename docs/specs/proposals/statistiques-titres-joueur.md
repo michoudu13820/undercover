@@ -1,6 +1,6 @@
 # Spec - Statistiques et titres par joueur (F-021)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-021-statistiques-titres-joueur.spec.md` (elle prime sur cette fiche)
 **Priorité** : Faible
 **Dépendances** : F-003 / F-004 (livrés). Bénéficie de F-023 (fusion de noms) pour des stats
 justes ; partage le calcul des faits marquants avec F-020.

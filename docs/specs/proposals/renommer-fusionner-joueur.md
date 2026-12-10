@@ -1,6 +1,6 @@
 # Spec - Renommer / fusionner un joueur dans le classement (F-023)
 
-**Statut** : À implémenter (fiche de proposition ; spec Given/When/Then à écrire par `/product-spec`)
+**Statut** : Spécifiée le 2026-12-10, questions tranchées (décisions de l'utilisateur du 2026-12-10, le reste par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`) - spec `docs/specs/details/METIER/F-023-renommer-fusionner-joueur.spec.md` (elle prime sur cette fiche)
 **Priorité** : Moyenne
 **Dépendances** : F-004 (livré). Décision de stockage à prendre avec `/architect` (alias ou
 réécriture de l'historique, effet sur l'export / import NF-005 et le contrat de l'ADR 002).
