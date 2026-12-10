@@ -513,7 +513,7 @@ Feature: Jouer une partie complète d'Undercover
 
   Scenario: Égalité avec un seul joueur sélectionné
     When je choisis "Égalité" et ne sélectionne qu'Alice
-    Then le tirage est impossible avec la raison "Sélectionne au moins 2 joueurs"
+    Then le tirage est impossible avec la raison "Sélectionnez au moins 2 joueurs"
 
   # --- Mr. White ---
   Scenario: Mr. White devine juste

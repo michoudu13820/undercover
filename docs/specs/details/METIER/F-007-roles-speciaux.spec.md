@@ -153,7 +153,7 @@ bien <nom> » par OUI (F-001 Req-13).
 - Le Justicier tranche à chaque égalité tant qu'il est en vie.
 
 **Cas limites**
-- Égalité avec moins de 2 joueurs sélectionnés : refusée, raison « Sélectionne au moins 2 joueurs »
+- Égalité avec moins de 2 joueurs sélectionnés : refusée, raison « Sélectionnez au moins 2 joueurs »
   (inchangé).
 - L'éliminé désigné par le Justicier est le Vengeur : vengeance (Req-7) ; Mr. White : devinette.
 - Rechargement pendant le choix du Justicier : même écran, mêmes ex aequo, rien n'est tiré.
@@ -463,7 +463,7 @@ Feature: Rôles spéciaux
 
   Scenario: Égalité avec un seul joueur, Justicier en vie
     When je choisis "Égalité" et ne sélectionne qu'Alice
-    Then la validation est impossible avec la raison "Sélectionne au moins 2 joueurs"
+    Then la validation est impossible avec la raison "Sélectionnez au moins 2 joueurs"
 
   # --- Vengeur ---
   Scenario: Le Vengeur élimine un joueur

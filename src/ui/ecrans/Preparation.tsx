@@ -29,6 +29,7 @@ import {
 } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { Confirmation } from '../composants/Confirmation'
+import { amenerAuDessusDe } from '../defilement'
 
 /** Aucune paire disponible (F-001 Req-3), ou échec inattendu (ex. banque non chargée). */
 export type LancementRefuse = 'aucunePaire' | 'echec'
@@ -86,6 +87,17 @@ export function Preparation({
   const raisonAjout = raisonAjoutImpossible(etat)
   const raisonLancement = raisonLancementImpossible(etat)
   const { joueurs, configuration, rolesSpeciaux } = etat
+
+  // Audit 2026-12-10, constat 8 : à l'activation des rôles spéciaux, leur liste et la case
+  // « Cumuler » (que le refus peut conseiller) s'affichent au-dessus de la barre fixe.
+  const caseCumul = useRef<HTMLLabelElement>(null)
+  const barre = useRef<HTMLDivElement>(null)
+  const montrerRoles = useRef(false)
+  useEffect(() => {
+    if (!montrerRoles.current) return
+    montrerRoles.current = false
+    amenerAuDessusDe(caseCumul.current, barre.current)
+  }, [rolesSpeciaux])
 
   const retour = () => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())
   // Retour du système : même effet que « Retour », jamais à l'ouverture de l'écran.
@@ -232,7 +244,10 @@ export function Preparation({
           role="switch"
           className="interrupteur"
           aria-checked={rolesSpeciaux !== null}
-          onClick={() => envoyer({ type: 'activerRolesSpeciaux', actif: rolesSpeciaux === null })}
+          onClick={() => {
+            envoyer({ type: 'activerRolesSpeciaux', actif: rolesSpeciaux === null })
+            montrerRoles.current = rolesSpeciaux === null
+          }}
         >
           <span className="interrupteur__piste" aria-hidden="true" />
           {t('preparation.rolesSpeciaux.activer')}
@@ -259,7 +274,7 @@ export function Preparation({
         )}
         {/* F-012 : cumul des rôles, décoché par défaut. */}
         {rolesSpeciaux !== null && (
-          <label className="role-special role-special--cumul">
+          <label ref={caseCumul} className="role-special role-special--cumul">
             <input
               type="checkbox"
               className="role-special__case"
@@ -273,7 +288,7 @@ export function Preparation({
       </section>
 
       {/* UX-003 : une seule sortie (« Retour »), actions fixées en bas de l'écran. */}
-      <div className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
+      <div ref={barre} className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
         {raisonLancement && joueurs.length > 0 && (
           <p id={ids.raisonLancement} className="raison">
             {t(`preparation.raison.${raisonLancement}`)}

@@ -214,3 +214,23 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Écrans : carte, tuile, vote, élimination et fin à plusieurs rôles ; règles du jeu FR/EN.
 - Tests : `src/partie/domain/cumul.test.ts`, `src/ui/CumulRoles.test.tsx`, e2e
   `e2e/roles-speciaux.spec.ts::partie aux rôles cumulés`.
+
+## UX-012 et finitions de l'audit UX/UI du 2026-12-10 (livré le 2026-12-10)
+
+- Audit : `docs/audits/2026-12-10-ux-ui.md`, constats 1 (UX-012, 🟠), 2, 3, 4, 5, 7 et 8 (🟡).
+- UX-012 : à l'égalité, « Annuler » et « Tirer au sort » / « Le Justicier tranche » dans une barre
+  fixe en bas, la raison du refus au-dessus ; consigne du vote masquée pendant l'égalité et le
+  choix du Justicier (`src/ui/ecrans/Vote.tsx`). Raison au vouvoiement (« Sélectionnez au moins
+  2 joueurs »), comme la consigne voisine ; EN inchangé.
+- Vote : au-delà de 6 joueurs, cartes basses (`.cibles--compactes`, 72 px) : « Égalité » à
+  l'écran jusqu'à 9 joueurs à 360 × 640.
+- Prénoms des tuiles, cartes de vote et de fin coupés aux espaces et traits d'union
+  (`overflow-wrap: break-word`) ; face revue d'une tuile au corps et au poids de la carte de
+  distribution ; « Retirer » de Mes paires d'un seul tenant ; à l'activation des rôles spéciaux,
+  la case « Cumuler » amenée au-dessus de la barre fixe (`amenerAuDessusDe`, `src/ui/defilement.ts`).
+- Tests : `src/ui/ecrans/TourDeVote.test.tsx`, `src/ui/RolesSpeciaux.test.tsx`,
+  `src/ui/defilement.test.ts`, e2e `e2e/ergonomie.spec.ts` (section « audit 2026-12-10 »,
+  Chromium et WebKit, vus rouges avant le correctif).
+- Limites : constats 6, 9, 10, 11 et 12 de l'audit non traités ; pas de césure automatique
+  (`hyphens`) : un mot seul plus large que la carte se coupe encore au milieu ; aucun essai sur un
+  vrai téléphone ni avec une police système agrandie.

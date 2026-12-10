@@ -50,7 +50,7 @@ Then  l'écran de vote s'affiche à nouveau, sans élimination
 [F-001.Req-6 - « NON à la confirmation : aucun changement » ; retour au vote : décision utilisateur du 2026-12-02]
 
 When  je choisis "Égalité" et ne sélectionne qu'Alice
-Then  le tirage est impossible avec la raison "Sélectionne au moins 2 joueurs"
+Then  le tirage est impossible avec la raison "Sélectionnez au moins 2 joueurs"
 [F-001.Req-6 - scénario « Égalité avec un seul joueur sélectionné »]
 
 Given le dernier infiltré en vie est l'Undercover Chloé

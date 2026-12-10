@@ -458,10 +458,14 @@
   font-size: 1rem;
 }
 
-/* Audit 2026-12-07, constat 8 : camp et rôles d'une tuile en petit, poids normal, coupés aux mots. */
+/* Audit 2026-12-07, constat 8 : camp et rôles d'une tuile en petit, poids normal, coupés aux mots.
+   Pas sur la face revue de la tuile, au corps de la carte de distribution (audit 2026-12-10, constat 4). */
 .tuile .carte__aide {
-  font-size: var(--font-size-sm);
   font-weight: 400;
+}
+
+.tuile:not(.carte--retournee) .carte__aide {
+  font-size: var(--font-size-sm);
   overflow-wrap: break-word;
 }
 
@@ -563,6 +567,13 @@
 /* Vote (UX-008) : cartes carrées, pour que « Égalité » tienne à l'écran dès 6 joueurs. */
 .cibles .cible {
   aspect-ratio: 1 / 1;
+}
+
+/* Audit 2026-12-10, constat 2 : au-delà de 6 joueurs, cartes plus basses (3 colonnes, cible tactile
+   ≥ 44 px) : « Égalité » reste à l'écran jusqu'à 9 joueurs. */
+.cibles--compactes .cible {
+  aspect-ratio: auto;
+  min-height: 72px;
 }
 
 .egalite__consigne {
@@ -927,7 +938,15 @@
 }
 
 .paire-perso__mots {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
+}
+
+/* Audit 2026-12-10, constat 7 : « Retirer » garde sa largeur et son libellé d'un seul tenant. */
+.paire-perso .bouton {
+  flex: none;
+  overflow-wrap: normal;
 }
 
 /* Sauvegarde (NF-005) : le champ fichier, invisible mais focalisable, est porté par son libellé
@@ -1085,4 +1104,12 @@
   .interrupteur__piste::after {
     transition: none;
   }
+}
+
+/* Audit 2026-12-10, constat 3 : un prénom se coupe d'abord aux espaces et aux traits d'union ;
+   au milieu d'un mot seulement si ce mot seul dépasse la carte. */
+.tuile__nom,
+.cible,
+.carte-fin__nom {
+  overflow-wrap: break-word;
 }

@@ -212,7 +212,26 @@ describe('vote et élimination', () => {
 
     const tirer = screen.getByRole('button', { name: 'Tirer au sort' })
     expect(tirer).toBeDisabled()
-    expect(tirer).toHaveAccessibleDescription('Sélectionne au moins 2 joueurs')
+    // Audit 2026-12-10, constat 5 : la raison s'adresse au groupe, comme la consigne voisine.
+    expect(tirer).toHaveAccessibleDescription('Sélectionnez au moins 2 joueurs')
+  })
+
+  // req: F-001.Req-6
+  it('égalité : la consigne du vote laisse place à celle de l’égalité, et revient à l’annulation', async () => {
+    const consigneDuVote = 'Votez à voix haute, puis désignez le joueur éliminé.'
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    expect(screen.getByText(consigneDuVote)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
+
+    // UX-012 et audit 2026-12-10, constat 5 : deux consignes empilées repoussaient la validation.
+    expect(screen.queryByText(consigneDuVote)).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Touchez les joueurs à égalité, puis tirez au sort.'),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(screen.getByText(consigneDuVote)).toBeInTheDocument()
   })
 
   // req: F-001.Req-6

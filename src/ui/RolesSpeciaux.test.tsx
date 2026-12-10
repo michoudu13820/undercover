@@ -169,6 +169,10 @@ describe('Justicier', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Le Justicier tranche' }))
 
     expect(screen.getByText('Chloé est le Justicier et choisit l’éliminé.')).toBeInTheDocument()
+    // Audit 2026-12-10, constat 5 : la consigne du vote ne contredit pas le choix du Justicier.
+    expect(
+      screen.queryByText('Votez à voix haute, puis désignez le joueur éliminé.'),
+    ).not.toBeInTheDocument()
     const choix = screen.getByRole('list', { name: 'Choix du Justicier' })
     expect(
       within(choix)

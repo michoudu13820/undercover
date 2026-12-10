@@ -662,3 +662,189 @@ test('finitions de l’audit du 2026-12-07 : cumul séparé, prénom long lisibl
   const camp = page.locator('.tuile--eliminee .carte__aide').first()
   expect(await camp.evaluate((e) => getComputedStyle(e).fontWeight)).toBe('400')
 })
+
+// --- Constats de docs/audits/2026-12-10-ux-ui.md -------------------------------------------
+
+const NEUF = DOUZE.slice(0, 9)
+
+/** Vrai si l'élément est entièrement dans la fenêtre et que rien ne le recouvre en son centre. */
+async function atteignable(page: Page, nom: string | RegExp) {
+  const element = page.getByRole('button', { name: nom })
+  await expect(element).toBeInViewport({ ratio: 1 })
+  const boite = (await element.boundingBox())!
+  return element.evaluate((e, [x, y]) => e.contains(document.elementFromPoint(x, y)), [
+    boite.x + boite.width / 2,
+    boite.y + boite.height / 2,
+  ] as const)
+}
+
+for (const justicier of [false, true]) {
+  // source: UX-012 (audit 2026-12-10, constat 1)
+  test(`égalité à 9 joueurs${justicier ? ', Justicier en vie' : ''} : la validation et sa raison visibles sans défiler`, async ({
+    page,
+  }) => {
+    await stocker(
+      page,
+      'partieEnCours',
+      partieStockee(
+        NEUF,
+        { nom: 'vote', tirage: null },
+        justicier ? { roles: { 0: 'justicier' } } : {},
+      ),
+    )
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Égalité' }).click()
+    await expect(page.getByText('Sélectionnez au moins 2 joueurs')).toBeInViewport({ ratio: 1 })
+
+    const groupe = page.getByRole('group', { name: 'Joueurs ex aequo' })
+    await groupe.getByRole('button', { name: 'Alice' }).click()
+    await groupe.getByRole('button', { name: 'Inès' }).click()
+
+    const valider = justicier ? 'Le Justicier tranche' : 'Tirer au sort'
+    expect(await atteignable(page, valider)).toBe(true)
+    expect(await atteignable(page, 'Annuler')).toBe(true)
+  })
+}
+
+// source: audit 2026-12-10, constat 2
+test('vote à 9 joueurs : « Égalité » visible sans défiler', async ({ page }) => {
+  await stocker(page, 'partieEnCours', partieStockee(NEUF, { nom: 'vote', tirage: null }))
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Égalité' })).toBeInViewport({ ratio: 1 })
+})
+
+/**
+ * Prénoms coupés au milieu d'un mot : un passage à la ligne entre deux lettres, sans espace ni
+ * trait d'union avant. Rend les prénoms fautifs.
+ */
+function coupuresDansUnMot(elements: Element[]): string[] {
+  const fautes: string[] = []
+  for (const element of elements) {
+    const texte = element.textContent ?? ''
+    const noeud = element.firstChild
+    if (!noeud || noeud.nodeType !== Node.TEXT_NODE) continue
+    const plage = document.createRange()
+    let hautPrecedent: number | null = null
+    for (let i = 0; i < texte.length; i++) {
+      if (texte[i] === ' ') continue
+      plage.setStart(noeud, i)
+      plage.setEnd(noeud, i + 1)
+      const haut = plage.getBoundingClientRect().top
+      if (hautPrecedent !== null && haut > hautPrecedent + 1 && !/[\s-]/.test(texte[i - 1])) {
+        fautes.push(`${texte.slice(0, i)} / ${texte.slice(i)}`)
+      }
+      hautPrecedent = haut
+    }
+  }
+  return fautes
+}
+
+const PRENOMS_LONGS = ['Bérénice-Gwendoline', 'Maximilien-Alexandre', 'Anne-Charlotte Dupré', 'Léa']
+
+for (const [ecran, etat, selecteur] of [
+  ['tour de parole', { nom: 'discussion', premier: 0 }, '.tuile__nom'],
+  ['vote', { nom: 'vote', tirage: null }, '.cible'],
+  ['fin', { nom: 'terminee', vainqueur: 'civils' }, '.carte-fin__nom'],
+] as const) {
+  // source: audit 2026-12-10, constat 3
+  test(`${ecran} : prénoms longs coupés aux espaces et traits d’union, jamais dans un mot`, async ({
+    page,
+  }) => {
+    await stocker(page, 'partieEnCours', partieStockee(PRENOMS_LONGS, etat))
+    await page.goto('/')
+    const noms = page.locator(selecteur)
+    await expect(noms).toHaveCount(PRENOMS_LONGS.length)
+
+    expect(await noms.evaluateAll(coupuresDansUnMot)).toEqual([])
+    expect(await largeurDocument(page)).toBeLessThanOrEqual(360)
+    const debordements = await noms.evaluateAll((elements) =>
+      elements.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+    )
+    expect(debordements).toEqual([])
+  })
+}
+
+// source: audit 2026-12-10, constat 4
+test('tuile revue : pouvoirs et rôle spécial au même corps et au même poids qu’à la distribution', async ({
+  page,
+}) => {
+  await stocker(
+    page,
+    'partieEnCours',
+    partieStockee(
+      ['Alice', 'Bruno', 'Chloé', 'David'],
+      { nom: 'discussion', premier: 0 },
+      {
+        roles: { 0: 'justicier' },
+      },
+    ),
+  )
+  await page.goto('/')
+  await page
+    .getByRole('list', { name: 'Ordre de parole' })
+    .getByRole('button', { name: /Alice/ })
+    .click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  const face = page.locator('.tuile.carte--retournee')
+  await expect(face.getByText('Rôle spécial : Justicier')).toBeVisible()
+
+  const [revue, distribution] = await face.evaluate((tuile) => {
+    const temoin = document.createElement('div')
+    temoin.className = 'carte carte--retournee'
+    temoin.innerHTML =
+      '<span class="carte__role-special">x</span><span class="carte__aide">x</span>'
+    document.body.append(temoin)
+    const styles = (racine: Element) =>
+      ['.carte__role-special', '.carte__aide'].map((s) => {
+        const style = getComputedStyle(racine.querySelector(s)!)
+        return `${style.fontSize} ${style.fontWeight}`
+      })
+    const valeurs = [styles(tuile), styles(temoin)]
+    temoin.remove()
+    return valeurs
+  })
+  expect(revue).toEqual(distribution)
+})
+
+// source: audit 2026-12-10, constat 7
+test('mes paires : « Retirer » garde son libellé sur une ligne avec des mots longs', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mes paires' }).click()
+  await page.getByRole('textbox', { name: 'Premier mot' }).fill('Anticonstitutionnellement')
+  await page.getByRole('textbox', { name: 'Second mot' }).fill('Intergouvernementalisation')
+  await page.getByRole('button', { name: 'Ajouter la paire' }).click()
+
+  const retirer = page.getByRole('button', { name: /^Retirer / })
+  await expect(retirer).toBeVisible()
+  const lignes = await retirer.evaluate((bouton) => {
+    const plage = document.createRange()
+    plage.selectNodeContents(bouton)
+    return new Set([...plage.getClientRects()].map((r) => Math.round(r.top))).size
+  })
+  expect(lignes).toBe(1)
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(360)
+})
+
+// source: audit 2026-12-10, constat 8
+test('préparation : la case « Cumuler », proposée par le refus, apparaît au-dessus de la barre fixe', async ({
+  page,
+}) => {
+  await stocker(page, 'joueursMemorises', ['Alice', 'Bruno', 'Chloé'])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click()
+  await page.getByRole('switch', { name: 'Ajouter des rôles spéciaux' }).click()
+  await expect(page.getByText(/coche « Cumuler les rôles spéciaux »/)).toBeVisible()
+
+  const cumul = page.getByRole('checkbox', { name: /^Cumuler les rôles spéciaux/ })
+  await expect
+    .poll(async () => {
+      const boite = (await cumul.boundingBox())!
+      return cumul.evaluate(
+        (e, [x, y]) => e.closest('label')!.contains(document.elementFromPoint(x, y)),
+        [boite.x + boite.width / 2, boite.y + boite.height / 2] as const,
+      )
+    })
+    .toBe(true)
+})

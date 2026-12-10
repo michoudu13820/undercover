@@ -54,7 +54,10 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
   return (
     <main className="ecran ecran--vote">
       <h1 className="ecran__titre">{t('vote.titre')}</h1>
-      <p className="distribution__consigne">{t('vote.consigne')}</p>
+      {/* UX-012, audit 2026-12-10 constat 5 : la consigne du vote seulement en mode vote. */}
+      {!egalite && choixJusticier === null && (
+        <p className="distribution__consigne">{t('vote.consigne')}</p>
+      )}
       {fantome && <p className="vote__fantome">{t('vote.fantome', { nom: fantome.nom })}</p>}
 
       {choixJusticier !== null ? (
@@ -82,7 +85,7 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
           <p className="egalite__consigne">
             {t(justicier ? 'vote.egalite.consigneJusticier' : 'vote.egalite.consigne')}
           </p>
-          <ul className="cibles">
+          <ul className={`cibles${vivants.length > 6 ? ' cibles--compactes' : ''}`}>
             {vivants.map(({ id, nom }) => {
               const choisi = exAequo.includes(id)
               return (
@@ -104,30 +107,15 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
               )
             })}
           </ul>
-          {tirageImpossible && (
-            <p id={idRaison} className="raison">
-              {t('vote.egalite.raison')}
-            </p>
-          )}
-          <div className="ecran__actions">
-            <Bouton
-              variante="primaire"
-              disabled={tirageImpossible}
-              aria-describedby={tirageImpossible ? idRaison : undefined}
-              onClick={() => {
-                surAction({ type: 'tirerEgalite', joueurIds: exAequo })
-                setEgalite(false)
-                setExAequo([])
-              }}
-            >
-              {t(justicier ? 'vote.justicier.trancher' : 'vote.egalite.tirer')}
-            </Bouton>
-            <Bouton onClick={() => setEgalite(false)}>{t('vote.egalite.annuler')}</Bouton>
-          </div>
         </fieldset>
       ) : (
         <>
-          <ul className="cibles" aria-label={t('vote.liste')}>
+          {/* Audit 2026-12-10, constat 2 : au-delà de 6 joueurs, cartes plus basses pour que
+              « Égalité » reste à l'écran. */}
+          <ul
+            className={`cibles${vivants.length > 6 ? ' cibles--compactes' : ''}`}
+            aria-label={t('vote.liste')}
+          >
             {vivants.map(({ id, nom }) => (
               <li key={id}>
                 <button type="button" className="carte cible" onClick={() => setDesigne(id)}>
@@ -160,6 +148,31 @@ export function Vote({ partie, tirage, exAequo: choixJusticier, surAction, surAb
       <div className="ecran__actions">
         <BoutonAbandonner surAbandon={surAbandon} />
       </div>
+
+      {/* UX-012 : à l'égalité, la validation reste dans la zone du pouce quel que soit le nombre de
+          joueurs ; la raison du refus au-dessus des boutons. */}
+      {egalite && (
+        <div className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
+          {tirageImpossible && (
+            <p id={idRaison} className="raison">
+              {t('vote.egalite.raison')}
+            </p>
+          )}
+          <Bouton onClick={() => setEgalite(false)}>{t('vote.egalite.annuler')}</Bouton>
+          <Bouton
+            variante="primaire"
+            disabled={tirageImpossible}
+            aria-describedby={tirageImpossible ? idRaison : undefined}
+            onClick={() => {
+              surAction({ type: 'tirerEgalite', joueurIds: exAequo })
+              setEgalite(false)
+              setExAequo([])
+            }}
+          >
+            {t(justicier ? 'vote.justicier.trancher' : 'vote.egalite.tirer')}
+          </Bouton>
+        </div>
+      )}
 
       {choixJusticier !== null ? (
         choixDuJusticier !== null && (

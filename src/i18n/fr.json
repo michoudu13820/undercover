@@ -80,7 +80,7 @@
   "vote.egalite.consigneJusticier": "Touchez les joueurs à égalité : le Justicier choisira parmi eux.",
   "vote.egalite.tirer": "Tirer au sort",
   "vote.egalite.annuler": "Annuler",
-  "vote.egalite.raison": "Sélectionne au moins 2 joueurs",
+  "vote.egalite.raison": "Sélectionnez au moins 2 joueurs",
   "vote.tirage": "Le sort désigne {nom}",
   "elimination.titre": "Élimination",
   "elimination.annonce": "{nom} quitte la partie.",
