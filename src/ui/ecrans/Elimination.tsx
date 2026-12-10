@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { useI18n } from '../../i18n/useI18n'
-import { roleDe, roleSpecialDe, type ActionPartie, type Partie } from '../../partie'
+import { lieDe, roleDe, rolesSpeciauxDe, type ActionPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
 
@@ -19,7 +19,10 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
   const { t } = useI18n()
   const nom = partie.joueurs.find((joueur) => joueur.id === joueurId)?.nom ?? ''
   const role = roleDe(partie, joueurId)
-  const roleSpecial = roleSpecialDe(partie, joueurId)
+  const rolesSpeciaux = rolesSpeciauxDe(partie, joueurId)
+  // F-011 : emporté par le destin, l'écran dit à qui il était lié.
+  const parDestin = partie.eliminations.some((e) => e.joueurId === joueurId && e.parDestin)
+  const nomDuLie = partie.joueurs.find((joueur) => joueur.id === lieDe(partie, joueurId))?.nom
   const idAnnonce = useId()
   return (
     <main className="ecran ecran--elimination">
@@ -32,9 +35,16 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
         {role && (
           <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
         )}
-        {roleSpecial && (
+        {/* Audit 2026-12-07, constat 2 : le lien en contexte, sous le camp qui décide de la suite. */}
+        {parDestin && nomDuLie && (
+          <p className="elimination__destin">{t('elimination.parDestin', { nom: nomDuLie })}</p>
+        )}
+        {/* F-012, audit 2026-12-07 constat 3 : tous ses rôles spéciaux, sur une seule ligne. */}
+        {rolesSpeciaux.length > 0 && (
           <p className="elimination__role elimination__role--special">
-            {t('elimination.roleSpecial', { role: t(`roleSpecial.${roleSpecial}`) })}
+            {t(rolesSpeciaux.length > 1 ? 'elimination.rolesSpeciaux' : 'elimination.roleSpecial', {
+              role: rolesSpeciaux.map((r) => t(`roleSpecial.${r}`)).join(', '),
+            })}
           </p>
         )}
       </section>

@@ -87,6 +87,7 @@ describe('mise à jour automatique hors partie', () => {
     const { miseAJour, versionPrete, appliquer } = fausseMiseAJour()
     await lancer(miseAJour)
     for (const [i] of TROIS.entries()) {
+      await userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
       await userEvent.click(
         within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
           name: `Carte ${i + 1}`,

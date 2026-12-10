@@ -36,7 +36,8 @@ export function Vengeance({ partie, vengeurId, surAction, surAbandon }: Props) {
           </li>
         ))}
       </ul>
-      <div className="ecran__actions">
+      {/* Audit 2026-12-07, constat 10 : « Ne pas se venger » à portée, même à 10 joueurs et plus. */}
+      <div className="ecran__actions ecran__actions--fixes">
         <Bouton onClick={() => setRenoncer(true)}>{t('vengeance.renoncer')}</Bouton>
         <BoutonAbandonner surAbandon={surAbandon} />
       </div>

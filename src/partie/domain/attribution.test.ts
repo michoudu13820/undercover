@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Aleatoire } from '../../partage/aleatoire'
-import { attribuerMots, creerJoueurs, melangerCartes, motDe } from './attribution'
+import {
+  attribuerMots,
+  creerJoueurs,
+  melangerCartes,
+  motDe,
+  tirerOrdreDistribution,
+} from './attribution'
 
 /** Aléatoire simulé : rejoue une suite de valeurs en boucle. */
 function aleatoireSimule(...valeurs: number[]): Aleatoire {
@@ -9,6 +15,30 @@ function aleatoireSimule(...valeurs: number[]): Aleatoire {
 }
 
 const roles = (cartes: { role: string }[]) => cartes.map((carte) => carte.role)
+
+describe('ordre de choix des cartes (F-010)', () => {
+  // req: F-010
+  it('tire une permutation complète des joueurs, chacun une seule fois', () => {
+    const ordre = tirerOrdreDistribution(5, aleatoireSimule(0.3, 0.7, 0.1, 0.5))
+    expect([...ordre].sort()).toEqual([0, 1, 2, 3, 4])
+  })
+
+  // req: F-010
+  it('n’importe quel joueur peut choisir en premier, selon l’aléatoire', () => {
+    const valeurs = [0, 0.3, 0.6, 0.99]
+    const premiers = valeurs.flatMap((a) =>
+      valeurs.flatMap((b) =>
+        valeurs.map((c) => tirerOrdreDistribution(4, aleatoireSimule(a, b, c))[0]),
+      ),
+    )
+    expect(new Set(premiers)).toEqual(new Set([0, 1, 2, 3]))
+  })
+
+  // req: F-010
+  it('aléatoire 0.99 : ordre de la liste (comme le mélange des cartes)', () => {
+    expect(tirerOrdreDistribution(4, aleatoireSimule(0.99))).toEqual([0, 1, 2, 3])
+  })
+})
 
 describe('cartes, joueurs et mots de la partie', () => {
   // req: F-001.Req-2

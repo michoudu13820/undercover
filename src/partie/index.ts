@@ -11,6 +11,8 @@ export {
   MAX_JOUEURS,
   MIN_JOUEURS,
   nombreDeCivils,
+  peutAjouterInfiltre,
+  repartitionDesequilibree,
   repartitionParDefaut,
   validerConfiguration,
   type ConfigurationRoles,
@@ -39,8 +41,11 @@ export {
 export { ordreDeParole, roleDe, type Camp } from './domain/regles'
 export {
   ROLES_SPECIAUX,
-  roleSpecialDe,
-  roleSpecialRevele,
+  lieDe,
+  aLeRoleSpecial,
+  rolesDeCarte,
+  rolesSpeciauxDe,
+  rolesSpeciauxReveles,
   type RoleSpecial,
 } from './domain/roleSpecial'
 export {

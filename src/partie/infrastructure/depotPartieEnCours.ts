@@ -32,13 +32,16 @@ const estCarte = (valeur: unknown): valeur is Carte =>
   estObjet(valeur) &&
   ROLES.includes(valeur.role as Role) &&
   (valeur.joueurId === null || estTexte(valeur.joueurId)) &&
-  (valeur.roleSpecial === undefined || estRoleSpecial(valeur.roleSpecial))
+  (valeur.roleSpecial === undefined || estRoleSpecial(valeur.roleSpecial)) &&
+  (valeur.autresRolesSpeciaux === undefined ||
+    (Array.isArray(valeur.autresRolesSpeciaux) && valeur.autresRolesSpeciaux.every(estRoleSpecial)))
 
 const estElimination = (valeur: unknown): valeur is Elimination =>
   estObjet(valeur) &&
   estEntier(valeur.tour, 1) &&
   estTexte(valeur.joueurId) &&
-  (valeur.parVengeur === undefined || valeur.parVengeur === true)
+  (valeur.parVengeur === undefined || valeur.parVengeur === true) &&
+  (valeur.parDestin === undefined || valeur.parDestin === true)
 
 /** Une carte par joueur : `nb` borne à la fois le joueur courant et la carte courante. */
 function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
@@ -94,7 +97,20 @@ function estPartie(valeur: unknown): valeur is Partie {
     eliminations.every(estElimination) &&
     (valeur.rolesSpeciaux === undefined ||
       (Array.isArray(valeur.rolesSpeciaux) && valeur.rolesSpeciaux.every(estRoleSpecial))) &&
-    (valeur.justicierRevele === undefined || typeof valeur.justicierRevele === 'boolean')
+    (valeur.justicierRevele === undefined || typeof valeur.justicierRevele === 'boolean') &&
+    (valeur.ordreDistribution === undefined ||
+      estPermutation(valeur.ordreDistribution, joueurs.length)) &&
+    (valeur.cumulRolesSpeciaux === undefined || valeur.cumulRolesSpeciaux === true)
+  )
+}
+
+/** Ordre de distribution (F-010) : chaque indice de joueur, une seule fois. */
+function estPermutation(valeur: unknown, nb: number): boolean {
+  return (
+    Array.isArray(valeur) &&
+    valeur.length === nb &&
+    valeur.every((v) => estEntier(v, 0) && v < nb) &&
+    new Set(valeur).size === nb
   )
 }
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { nombreDeCivils, repartitionParDefaut, validerConfiguration } from './repartition'
+import {
+  nombreDeCivils,
+  peutAjouterInfiltre,
+  repartitionDesequilibree,
+  repartitionParDefaut,
+  validerConfiguration,
+} from './repartition'
 
 describe('répartition des rôles', () => {
   // req: F-001.Req-2
@@ -49,14 +55,40 @@ describe('répartition des rôles', () => {
     expect(validerConfiguration(6, { undercover: 1, mrWhite: 0 })).toBeNull()
   })
 
-  // req: F-001.Req-2
-  it('refuse 3 joueurs avec 1 Undercover et 1 Mr. White : 1 Civil n’est pas > 2 infiltrés', () => {
-    expect(validerConfiguration(3, { undercover: 1, mrWhite: 1 })).toBe('tropDInfiltres')
+  // req: F-008
+  it('refuse moins de 2 Civils : 3 joueurs avec 1 Undercover et 1 Mr. White (1 Civil)', () => {
+    expect(validerConfiguration(3, { undercover: 1, mrWhite: 1 })).toBe('auMoinsDeuxCivils')
+    expect(validerConfiguration(5, { undercover: 3, mrWhite: 1 })).toBe('auMoinsDeuxCivils')
   })
 
-  // req: F-001.Req-2
-  it('à 20 joueurs : 9 infiltrés valide (11 Civils), 10 infiltrés refusé (10 Civils, pas > 10)', () => {
-    expect(validerConfiguration(20, { undercover: 5, mrWhite: 4 })).toBeNull()
-    expect(validerConfiguration(20, { undercover: 6, mrWhite: 4 })).toBe('tropDInfiltres')
+  // req: F-008
+  it('accepte autant ou plus d’infiltrés que de Civils, dès 2 Civils', () => {
+    expect(validerConfiguration(6, { undercover: 2, mrWhite: 1 })).toBeNull()
+    expect(validerConfiguration(5, { undercover: 2, mrWhite: 1 })).toBeNull()
+    expect(validerConfiguration(20, { undercover: 14, mrWhite: 4 })).toBeNull()
+  })
+})
+
+describe('repartitionDesequilibree (F-008 : conseil, non bloquant)', () => {
+  // req: F-008
+  it('vraie quand les Civils ne sont pas strictement plus nombreux que les infiltrés', () => {
+    expect(repartitionDesequilibree(6, { undercover: 2, mrWhite: 1 })).toBe(true)
+    expect(repartitionDesequilibree(5, { undercover: 2, mrWhite: 1 })).toBe(true)
+    expect(repartitionDesequilibree(20, { undercover: 6, mrWhite: 4 })).toBe(true)
+  })
+
+  // req: F-008
+  it('fausse quand les Civils sont plus nombreux', () => {
+    expect(repartitionDesequilibree(4, { undercover: 1, mrWhite: 0 })).toBe(false)
+    expect(repartitionDesequilibree(20, { undercover: 5, mrWhite: 4 })).toBe(false)
+  })
+})
+
+describe('peutAjouterInfiltre (F-008 : « + » plafonné à 2 Civils)', () => {
+  // req: F-008
+  it('vrai tant qu’un infiltré de plus laisse au moins 2 Civils', () => {
+    expect(peutAjouterInfiltre(5, { undercover: 1, mrWhite: 1 })).toBe(true)
+    expect(peutAjouterInfiltre(5, { undercover: 2, mrWhite: 1 })).toBe(false)
+    expect(peutAjouterInfiltre(3, { undercover: 1, mrWhite: 0 })).toBe(false)
   })
 })

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-008",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-008",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/repartition.test.ts",
+          "nom": "repartitionDesequilibree (F-008 : conseil, non bloquant)"
+        },
+        {
+          "fichier": "src/partie/domain/repartition.test.ts",
+          "nom": "peutAjouterInfiltre (F-008 : « + » plafonné à 2 Civils)"
+        },
+        {
+          "fichier": "src/ui/ecrans/Preparation.test.tsx",
+          "nom": "conseille plus de Civils que d’infiltrés sans bloquer « Lancer »"
+        },
+        {
+          "fichier": "e2e/distribution.spec.ts",
+          "nom": "répartition déséquilibrée : un conseil s’affiche, la partie se lance quand même"
+        }
+      ],
+      "note": "Lot du 2026-12-07 : F-008, UX-011, F-009, F-010."
+    },
+    {
+      "id": "UX-011",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/ui/ecrans/Distribution.test.tsx",
+          "nom": "pop-up « C’est ton tour » avant le choix de la carte (UX-011)"
+        },
+        {
+          "fichier": "e2e/distribution.spec.ts",
+          "nom": "pop-up « C’est ton tour » en thème"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-009",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/partieVote.test.ts",
+          "nom": "premier à parler après une élimination : voisin de gauche (F-009)"
+        },
+        {
+          "fichier": "src/partie/domain/regles.test.ts",
+          "nom": "voisin de gauche : premier joueur en vie après l’éliminé, en bouclant, Mr. White compris"
+        },
+        {
+          "fichier": "src/ui/ecrans/Regles.test.tsx",
+          "nom": "règles du jeu"
+        },
+        {
+          "fichier": "e2e/distribution.spec.ts",
+          "nom": "tour 2 ouvert par le voisin de l’éliminé"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-010",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/attribution.test.ts",
+          "nom": "ordre de choix des cartes (F-010)"
+        },
+        {
+          "fichier": "src/partie/domain/partie.test.ts",
+          "nom": "suit l’ordre de distribution tiré"
+        },
+        {
+          "fichier": "src/partie/application/creerPartie.test.ts",
+          "nom": "tire l’ordre de choix des cartes en dernier"
+        },
+        {
+          "fichier": "src/partie/infrastructure/depotPartieEnCours.test.ts",
+          "nom": "ordre de distribution (F-010)"
+        },
+        {
+          "fichier": "e2e/distribution.spec.ts",
+          "nom": "l’ordre de choix des cartes est tiré au sort"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

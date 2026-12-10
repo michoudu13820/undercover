@@ -15,7 +15,9 @@ import {
   creerPreparation,
   estModifiee,
   nombreDeCivils,
+  peutAjouterInfiltre,
   raisonAjoutImpossible,
+  repartitionDesequilibree,
   raisonLancementImpossible,
   reduirePreparation,
   ROLES_SPECIAUX,
@@ -27,6 +29,7 @@ import {
 } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { Confirmation } from '../composants/Confirmation'
+import { amenerAuDessusDe } from '../defilement'
 
 /** Aucune paire disponible (F-001 Req-3), ou échec inattendu (ex. banque non chargée). */
 export type LancementRefuse = 'aucunePaire' | 'echec'
@@ -37,13 +40,14 @@ interface Props {
   /** Répartition et rôles spéciaux de la dernière partie lancée, reproposés s'ils restent valides. */
   reglages?: ReglagesDePreparation | null
   /**
-   * Appelé avec la liste, la répartition et les rôles spéciaux retenus (vide : option désactivée)
-   * quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1).
+   * Appelé avec la liste, la répartition, les rôles spéciaux retenus (vide : option désactivée) et
+   * le cumul quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1 ; F-012).
    */
   surLancer: (
     joueurs: readonly string[],
     configuration: ConfigurationRoles,
     rolesSpeciaux: readonly RoleSpecial[],
+    cumul: boolean,
   ) => void
   /** Raison du refus du dernier lancement, s'il y en a eu un. */
   lancementRefuse?: LancementRefuse
@@ -83,6 +87,17 @@ export function Preparation({
   const raisonAjout = raisonAjoutImpossible(etat)
   const raisonLancement = raisonLancementImpossible(etat)
   const { joueurs, configuration, rolesSpeciaux } = etat
+
+  // Audit 2026-12-10, constat 8 : à l'activation des rôles spéciaux, leur liste et la case
+  // « Cumuler » (que le refus peut conseiller) s'affichent au-dessus de la barre fixe.
+  const caseCumul = useRef<HTMLLabelElement>(null)
+  const barre = useRef<HTMLDivElement>(null)
+  const montrerRoles = useRef(false)
+  useEffect(() => {
+    if (!montrerRoles.current) return
+    montrerRoles.current = false
+    amenerAuDessusDe(caseCumul.current, barre.current)
+  }, [rolesSpeciaux])
 
   const retour = () => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())
   // Retour du système : même effet que « Retour », jamais à l'ouverture de l'écran.
@@ -201,6 +216,7 @@ export function Preparation({
             role="undercover"
             libelle="preparation.role.undercover"
             configuration={configuration}
+            plusPossible={peutAjouterInfiltre(joueurs.length, configuration)}
             surReglage={(valeur) => envoyer({ type: 'reglerUndercover', valeur })}
           />
           <Reglage
@@ -208,8 +224,13 @@ export function Preparation({
             role="mrWhite"
             libelle="preparation.role.mrWhite"
             configuration={configuration}
+            plusPossible={peutAjouterInfiltre(joueurs.length, configuration)}
             surReglage={(valeur) => envoyer({ type: 'reglerMrWhite', valeur })}
           />
+          {/* F-008 : conseil seulement, « Lancer » reste actif. */}
+          {repartitionDesequilibree(joueurs.length, configuration) && (
+            <p className="repartition__conseil">{t('preparation.conseil.desequilibre')}</p>
+          )}
         </section>
       )}
 
@@ -223,7 +244,10 @@ export function Preparation({
           role="switch"
           className="interrupteur"
           aria-checked={rolesSpeciaux !== null}
-          onClick={() => envoyer({ type: 'activerRolesSpeciaux', actif: rolesSpeciaux === null })}
+          onClick={() => {
+            envoyer({ type: 'activerRolesSpeciaux', actif: rolesSpeciaux === null })
+            montrerRoles.current = rolesSpeciaux === null
+          }}
         >
           <span className="interrupteur__piste" aria-hidden="true" />
           {t('preparation.rolesSpeciaux.activer')}
@@ -248,10 +272,23 @@ export function Preparation({
             ))}
           </ul>
         )}
+        {/* F-012 : cumul des rôles, décoché par défaut. */}
+        {rolesSpeciaux !== null && (
+          <label ref={caseCumul} className="role-special role-special--cumul">
+            <input
+              type="checkbox"
+              className="role-special__case"
+              checked={etat.cumul}
+              onChange={() => envoyer({ type: 'basculerCumul' })}
+            />
+            <span className="role-special__nom">{t('preparation.rolesSpeciaux.cumul')}</span>
+            <span className="role-special__aide">{t('preparation.rolesSpeciaux.cumul.aide')}</span>
+          </label>
+        )}
       </section>
 
       {/* UX-003 : une seule sortie (« Retour »), actions fixées en bas de l'écran. */}
-      <div className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
+      <div ref={barre} className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
         {raisonLancement && joueurs.length > 0 && (
           <p id={ids.raisonLancement} className="raison">
             {t(`preparation.raison.${raisonLancement}`)}
@@ -271,7 +308,9 @@ export function Preparation({
           variante="primaire"
           disabled={raisonLancement !== null}
           aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
-          onClick={() => configuration && surLancer(joueurs, configuration, rolesSpeciaux ?? [])}
+          onClick={() =>
+            configuration && surLancer(joueurs, configuration, rolesSpeciaux ?? [], etat.cumul)
+          }
         >
           {t('preparation.lancer')}
         </Bouton>
@@ -304,11 +343,13 @@ interface PropsReglage {
   role: keyof ConfigurationRoles
   libelle: CleI18n
   configuration: ConfigurationRoles
+  /** Faux quand un infiltré de plus laisserait moins de 2 Civils (F-008). */
+  plusPossible: boolean
   surReglage: (valeur: number) => void
 }
 
-/** Compteur −/+ d'un rôle ; jamais sous 0 (F-001 Req-2), validation affichée sur « Lancer ». */
-function Reglage({ id, role, libelle, configuration, surReglage }: PropsReglage) {
+/** Compteur −/+ d'un rôle ; jamais sous 0 (F-001 Req-2), ni sous 2 Civils (F-008). */
+function Reglage({ id, role, libelle, configuration, plusPossible, surReglage }: PropsReglage) {
   const { t } = useI18n()
   const nom = t(libelle)
   const valeur = configuration[role]
@@ -328,6 +369,7 @@ function Reglage({ id, role, libelle, configuration, surReglage }: PropsReglage)
       <Bouton
         className="bouton--icone"
         aria-label={t('preparation.repartition.plus', { role: nom })}
+        disabled={!plusPossible}
         onClick={() => surReglage(valeur + 1)}
       >
         <Plus aria-hidden="true" size={20} />

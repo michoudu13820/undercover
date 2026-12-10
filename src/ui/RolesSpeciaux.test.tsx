@@ -19,16 +19,25 @@ const carte = (numero: number) =>
   within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
     name: `Carte ${numero}`,
   })
-const recacher = () => userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+/** Recache la carte puis ferme la pop-up du joueur suivant, s'il y en a un (UX-011). */
+async function recacher() {
+  await userEvent.click(screen.getByText('Touche la carte pour la recacher'))
+  if (screen.queryByRole('dialog')) await cestMoi()
+}
+const cestMoi = () => userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
 const passerAuVote = () => userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
 const continuer = () => userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 const cibles = () => screen.getByRole('list', { name: 'Désigner l’éliminé' })
 
+/** Rôles spéciaux activés : Fantôme, Vengeur, Justicier ; Cupidon décoché (testé dans Cupidon.test). */
 async function preparer(noms: string[], rolesSpeciaux = true) {
   dependancesDeTest().depotJoueursMemorises.memoriser(noms)
   const app = demarrerApp()
   await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
-  if (rolesSpeciaux) await userEvent.click(interrupteur())
+  if (rolesSpeciaux) {
+    await userEvent.click(interrupteur())
+    await userEvent.click(caseRole('Cupidon'))
+  }
   return app
 }
 
@@ -36,6 +45,7 @@ async function preparer(noms: string[], rolesSpeciaux = true) {
 async function distribuer(noms: string[]) {
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
+  await cestMoi()
   for (const [i] of noms.entries()) {
     await userEvent.click(carte(i + 1))
     await recacher()
@@ -56,7 +66,8 @@ async function eliminer(nom: string) {
 
 describe('rôles spéciaux à la préparation', () => {
   // req: F-007.Req-1
-  it('désactivés par défaut ; activés, les trois rôles sont cochés, avec leur explication', async () => {
+  // req: F-011
+  it('désactivés par défaut ; activés, les quatre rôles sont cochés, avec leur explication', async () => {
     await preparer(CINQ, false)
 
     expect(interrupteur()).not.toBeChecked()
@@ -65,8 +76,13 @@ describe('rôles spéciaux à la préparation', () => {
     await userEvent.click(interrupteur())
 
     expect(interrupteur()).toBeChecked()
-    for (const nom of ['Fantôme', 'Vengeur', 'Justicier']) expect(caseRole(nom)).toBeChecked()
+    for (const nom of ['Fantôme', 'Vengeur', 'Justicier', 'Cupidon']) {
+      expect(caseRole(nom)).toBeChecked()
+    }
     expect(screen.getByText('Il tranche les égalités.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Lie deux joueurs : si l’un est éliminé, l’autre aussi.'),
+    ).toBeInTheDocument()
   })
 
   // req: F-007.Req-1
@@ -86,6 +102,7 @@ describe('découverte du rôle spécial', () => {
     await preparer(CINQ)
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
+    await cestMoi()
 
     await userEvent.click(carte(1))
     expect(screen.getByText('Aucun rôle spécial')).toBeInTheDocument()
@@ -110,6 +127,7 @@ describe('découverte du rôle spécial', () => {
     await preparer(TROIS, false)
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
+    await cestMoi()
 
     await userEvent.click(carte(1))
 
@@ -151,6 +169,10 @@ describe('Justicier', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Le Justicier tranche' }))
 
     expect(screen.getByText('Chloé est le Justicier et choisit l’éliminé.')).toBeInTheDocument()
+    // Audit 2026-12-10, constat 5 : la consigne du vote ne contredit pas le choix du Justicier.
+    expect(
+      screen.queryByText('Votez à voix haute, puis désignez le joueur éliminé.'),
+    ).not.toBeInTheDocument()
     const choix = screen.getByRole('list', { name: 'Choix du Justicier' })
     expect(
       within(choix)
@@ -221,6 +243,10 @@ describe('élimination, Fantôme et Vengeur', () => {
 
     expect(screen.getByRole('heading', { name: 'Vengeance' })).toBeInTheDocument()
     expect(screen.getByText('David, le Vengeur, peut éliminer un joueur.')).toBeInTheDocument()
+    // Audit 2026-12-07, constat 10 : « Ne pas se venger » reste à portée, barre fixée en bas.
+    expect(screen.getByRole('button', { name: 'Ne pas se venger' }).parentElement).toHaveClass(
+      'ecran__actions--fixes',
+    )
     const choix = screen.getByRole('list', { name: 'Joueur à éliminer' })
     expect(
       within(choix)
@@ -296,6 +322,7 @@ describe('fin de partie avec rôles spéciaux', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
+    await cestMoi()
     await userEvent.click(carte(4))
 
     expect(screen.getByText('Rôle spécial : Vengeur')).toBeInTheDocument()

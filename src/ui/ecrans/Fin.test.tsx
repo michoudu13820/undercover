@@ -30,6 +30,7 @@ async function jouer(noms: string[], elimines: string[], options: OptionsDemarra
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
   for (const [i] of noms.entries()) {
+    await userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
     await userEvent.click(
       within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
         name: `Carte ${i + 1}`,
@@ -295,6 +296,7 @@ describe('actions de fin de partie', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
     for (const [i] of CINQ.entries()) {
+      await userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
       await userEvent.click(
         within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
           name: `Carte ${i + 1}`,
@@ -350,6 +352,7 @@ describe('actions de fin de partie', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
     await screen.findByRole('heading', { name: 'Distribution des mots' })
     for (const [i] of TROIS.entries()) {
+      await userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
       await userEvent.click(
         within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
           name: `Carte ${i + 1}`,

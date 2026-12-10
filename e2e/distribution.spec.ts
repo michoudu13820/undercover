@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { carte, cestMoi, distribuer, recacher } from './distribution-aides'
 
+/** Prépare la liste puis lance : la pop-up du premier joueur tiré s'affiche (UX-011). */
 async function lancerAvec(page: Page, noms: string[]) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Nouvelle partie' }).click()
@@ -11,16 +13,6 @@ async function lancerAvec(page: Page, noms: string[]) {
   await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
 }
 
-/**
- * Recache la carte retournée au clavier (Entrée : detail = 0). Un clic juste après le
- * retournement, au même endroit, compte comme 2e appui d'un double tap et est ignoré (Req-4).
- */
-const recacher = (page: Page) =>
-  page.getByRole('button', { name: /Touche la carte pour la recacher/ }).press('Enter')
-
-const carte = (page: Page, nom: string) =>
-  page.getByRole('list', { name: 'Cartes' }).getByRole('button', { name: nom, exact: true })
-
 // req: F-001.Req-4
 // req: F-001.Req-11
 // source: TM-01 (docs/audits/2026-12-02-threat-model.md) - Chromium et WebKit
@@ -28,6 +20,7 @@ test('rechargement pendant qu’une carte est retournée : elle revient cachée,
   page,
 }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+  await cestMoi(page)
 
   await carte(page, 'Carte 2').click()
   const mot = page.getByTestId('mot-revele')
@@ -37,6 +30,7 @@ test('rechargement pendant qu’une carte est retournée : elle revient cachée,
 
   await page.reload()
 
+  await cestMoi(page)
   await expect(carte(page, 'Carte 2')).toBeEnabled()
   await expect(carte(page, 'Carte 1')).toBeDisabled()
   await expect(page.getByTestId('mot-revele')).toHaveCount(0)
@@ -56,6 +50,7 @@ test('sur un téléphone (360×640), les cartes sont grandes : 3 par rangée, fa
   page,
 }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'])
+  await cestMoi(page)
 
   const boites = await Promise.all(
     [1, 2, 3, 4].map((numero) => carte(page, `Carte ${numero}`).boundingBox()),
@@ -75,7 +70,67 @@ test('sur un téléphone (360×640), les cartes sont grandes : 3 par rangée, fa
 
   // Au joueur suivant, la consigne « Au tour de … » reste visible en haut de l'écran.
   await recacher(page)
-  await expect(page.getByText('Au tour de Bruno : choisis une carte.')).toBeInViewport()
+  const suivant = await cestMoi(page)
+  await expect(
+    page.getByText(new RegExp(`Au tour (de |d’)${suivant} : choisis une carte\\.`)),
+  ).toBeInViewport()
+})
+
+// source: UX-011 (docs/specs/stories/UX-011-distribution-prenom-en-grand.story.md)
+for (const theme of ['light', 'dark'] as const) {
+  test(`pop-up « C’est ton tour » en thème ${theme === 'light' ? 'clair' : 'sombre'} : prénom de 20 caractères en grand, sans débordement`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
+    // Trois prénoms de 20 caractères : le premier joueur tiré en a un, quel que soit le tirage.
+    await lancerAvec(page, ['Maximilienneeeeeeeee', 'Bartholomeweeeeeeeee', 'Christophineeeeeeeee'])
+    const annonce = page.getByRole('dialog')
+    await expect(annonce).toBeVisible()
+    const nom = annonce.getByTestId('annonce-nom')
+
+    const mesure = await nom.evaluate((element) => {
+      const rgb = (couleur: string) => (couleur.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+      const luminance = ([r, g, b]: number[]) => {
+        const canal = (c: number) => {
+          const v = c / 255
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        }
+        return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+      }
+      const fond = getComputedStyle(element.closest('[role="dialog"]')!).backgroundColor
+      const [l1, l2] = [luminance(rgb(getComputedStyle(element).color)), luminance(rgb(fond))]
+      return {
+        taille: parseFloat(getComputedStyle(element).fontSize),
+        contraste: (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05),
+      }
+    })
+    expect(mesure.taille).toBeGreaterThanOrEqual(40)
+    expect(mesure.contraste).toBeGreaterThanOrEqual(4.5)
+    await expect(nom).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    await expect(annonce.getByRole('button', { name: 'C’est moi' })).toBeFocused()
+    // Les cartes derrière attendent « C'est moi ».
+    await expect(carte(page, 'Carte 1')).toBeDisabled()
+  })
+}
+
+// source: F-010 (docs/specs/stories/F-010-ordre-distribution-aleatoire.story.md)
+test('l’ordre de choix des cartes est tiré au sort : chacun passe une fois, l’ordre de parole suit la liste', async ({
+  page,
+}) => {
+  const noms = ['Alice', 'Bruno', 'Chloé', 'David']
+  await lancerAvec(page, noms)
+
+  const tirages = await distribuer(page, noms.length)
+
+  expect(tirages.map(({ nom }) => nom).sort()).toEqual([...noms].sort())
+  const libelles = await page
+    .getByRole('list', { name: 'Ordre de parole' })
+    .getByRole('button')
+    .evaluateAll((tuiles) => tuiles.map((tuile) => tuile.getAttribute('aria-label') ?? ''))
+  const ordre = libelles.map((libelle) => libelle.replace(/^\d+\. /, ''))
+  const premier = noms.indexOf(ordre[0])
+  expect(ordre).toEqual(noms.map((_, k) => noms[(premier + k) % noms.length]))
 })
 
 // req: F-001.Req-6
@@ -85,10 +140,7 @@ test('au vote, sur un téléphone : une carte par joueur, 3 par rangée, et « �
 }) => {
   const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid']
   await lancerAvec(page, noms)
-  for (const numero of noms.keys()) {
-    await carte(page, `Carte ${numero + 1}`).click()
-    await recacher(page)
-  }
+  await distribuer(page, noms.length)
   await page.getByRole('button', { name: 'Passer au vote' }).click()
 
   const cibles = page.getByRole('list', { name: 'Désigner l’éliminé' })
@@ -132,6 +184,7 @@ test('icône d’espion : icône de l’app (onglet, écran d’accueil) et fili
   request,
 }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+  await cestMoi(page)
 
   for (const rel of ['icon', 'apple-touch-icon']) {
     const href = await page.locator(`link[rel="${rel}"]`).getAttribute('href')
@@ -161,6 +214,7 @@ test('la carte retournée et la tuile revue s’affichent par-dessus, sans déca
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid']
   await lancerAvec(page, noms)
+  await cestMoi(page)
   const positions = async (libelles: string[]) =>
     Promise.all(libelles.map((nom) => carte(page, nom).boundingBox()))
 
@@ -174,6 +228,7 @@ test('la carte retournée et la tuile revue s’affichent par-dessus, sans déca
   await recacher(page)
 
   for (const numero of [2, 3, 4, 5, 6]) {
+    await cestMoi(page)
     await carte(page, `Carte ${numero}`).click()
     await recacher(page)
   }
@@ -204,10 +259,7 @@ test('chaque nouvel écran repart en haut : le titre du vote est visible après 
 }) => {
   const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid', 'Gabin', 'Hugo', 'Inès']
   await lancerAvec(page, noms)
-  for (const numero of noms.keys()) {
-    await carte(page, `Carte ${numero + 1}`).click()
-    await recacher(page)
-  }
+  await distribuer(page, noms.length)
   await expect(page.getByRole('heading', { name: 'Tour de parole' })).toBeInViewport()
   // Cartes du tour de parole : 3 par rangée, numéro en grand au-dessus du prénom.
   const parole = page.getByRole('list', { name: 'Ordre de parole' })
@@ -238,36 +290,38 @@ test('reprise d’une partie après fermeture : même joueur, cartes prises gris
   page,
 }) => {
   await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+  const premier = await cestMoi(page)
   await carte(page, 'Carte 1').click()
   await recacher(page)
-  await expect(page.getByText('Au tour de Bruno : choisis une carte.')).toBeVisible()
+  const suivant = await cestMoi(page)
+  const consigne = new RegExp(`Au tour (de |d’)${suivant} : choisis une carte\\.`)
+  await expect(page.getByText(consigne)).toBeVisible()
 
   await page.goto('about:blank')
   await page.goto('/')
 
-  await expect(page.getByText('Au tour de Bruno : choisis une carte.')).toBeVisible()
-  await expect(carte(page, 'Carte 1, prise par Alice')).toBeDisabled()
+  // UX-011 : à la réouverture, la pop-up du même joueur s'affiche à nouveau.
+  expect(await cestMoi(page)).toBe(suivant)
+  await expect(page.getByText(consigne)).toBeVisible()
+  await expect(carte(page, `Carte 1, prise par ${premier}`)).toBeDisabled()
   await expect(carte(page, 'Carte 2')).toBeEnabled()
   await expect(page.getByTestId('mot-revele')).toHaveCount(0)
 })
 
 // req: F-001.Req-11
+// req: F-009
 // source: story F-001-6 (reprise à un état avancé, Chromium et WebKit)
-test('reprise après fermeture au vote du tour 2 : l’éliminé du tour 1 n’est plus désignable', async ({
+test('tour 2 ouvert par le voisin de l’éliminé ; après fermeture au vote, l’éliminé n’est plus désignable', async ({
   page,
 }) => {
   const noms = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
   await lancerAvec(page, noms)
-  const mots: string[] = []
-  for (const numero of [1, 2, 3, 4, 5]) {
-    await carte(page, `Carte ${numero}`).click()
-    mots.push((await page.getByTestId('mot-revele').textContent()) ?? '')
-    await recacher(page)
-  }
+  const tirages = await distribuer(page, noms.length)
   // 5 joueurs : 3 Civils (même mot), 1 Undercover, 1 Mr. White. Éliminer un Civil laisse 2 Civils
   // et 2 infiltrés en vie : la partie continue au tour 2.
+  const mots = tirages.map(({ mot }) => mot)
   const motCivils = mots.find((mot) => mots.filter((m) => m === mot).length === 3)
-  const civil = noms[mots.indexOf(motCivils!)]
+  const civil = tirages[mots.indexOf(motCivils!)].nom
   await page.getByRole('button', { name: 'Passer au vote' }).click()
   await page
     .getByRole('list', { name: 'Désigner l’éliminé' })
@@ -276,6 +330,11 @@ test('reprise après fermeture au vote du tour 2 : l’éliminé du tour 1 n’e
   await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByText('Tour 2')).toBeVisible()
+  // F-009 : le voisin de gauche de l'éliminé (suivant dans la liste) parle en premier.
+  const voisin = noms[(noms.indexOf(civil) + 1) % noms.length]
+  await expect(
+    page.getByRole('list', { name: 'Ordre de parole' }).getByRole('button').first(),
+  ).toHaveAccessibleName(`1. ${voisin}`)
   await page.getByRole('button', { name: 'Passer au vote' }).click()
 
   await page.goto('about:blank')
@@ -298,14 +357,10 @@ test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot
 }) => {
   const noms = ['Alice', 'Bruno', 'Chloé']
   await lancerAvec(page, noms)
-  const mots: string[] = []
-  for (const numero of [1, 2, 3]) {
-    await carte(page, `Carte ${numero}`).click()
-    mots.push((await page.getByTestId('mot-revele').textContent()) ?? '')
-    await recacher(page)
-  }
+  const tirages = await distribuer(page, noms.length)
   // 3 joueurs : 2 Civils (même mot) et 1 Undercover (l'autre mot).
-  const intrus = noms[mots.findIndex((mot) => mots.filter((m) => m === mot).length === 1)]
+  const mots = tirages.map(({ mot }) => mot)
+  const intrus = tirages[mots.findIndex((mot) => mots.filter((m) => m === mot).length === 1)].nom
 
   await expect(page.getByRole('heading', { name: 'Tour de parole' })).toBeVisible()
   await page.getByRole('button', { name: 'Passer au vote' }).click()
@@ -331,5 +386,22 @@ test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot
   expect(stockage.partieEnCours).toBeNull()
   await page.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }).click()
   await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
-  await expect(page.getByText('Au tour d’Alice : choisis une carte.')).toBeVisible()
+  expect(noms).toContain(await cestMoi(page))
+})
+
+// source: F-008 (docs/specs/stories/F-008-repartition-recommandee.story.md)
+test('répartition déséquilibrée : un conseil s’affiche, la partie se lance quand même', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click()
+  for (const nom of ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid']) {
+    await page.getByRole('textbox', { name: 'Nom du joueur' }).fill(nom)
+    await page.getByRole('button', { name: 'Ajouter' }).click()
+  }
+  await page.getByRole('button', { name: 'Undercover : un de plus' }).click()
+
+  await expect(page.getByText('Conseillé : plus de Civils que d’infiltrés')).toBeVisible()
+  await page.getByRole('button', { name: 'Lancer' }).click()
+  await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
 })

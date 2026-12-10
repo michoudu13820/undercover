@@ -31,6 +31,39 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-007-1 | Rôles spéciaux : option au lancement, attribution secrète à la carte, Fantôme (`docs/specs/stories/F-007-1-option-attribution-fantome.story.md`) | P2 | M | Done (2026-12-04) | post-v1 | utilisateur |
 | F-007-2 | Rôles spéciaux : le Justicier tranche les égalités (`docs/specs/stories/F-007-2-justicier.story.md`) | P2 | S | Done (2026-12-04) | post-v1 | utilisateur |
 | F-007-3 | Rôles spéciaux : le Vengeur élimine un joueur à son élimination (`docs/specs/stories/F-007-3-vengeur.story.md`) | P2 | M | Done (2026-12-04) | post-v1 | utilisateur |
+| F-008 | Répartition libre : Civils > infiltrés conseillé, plus imposé ; 2 Civils minimum - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
+| UX-011 | Distribution : pop-up « C'est ton tour », prénom en grand - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
+| F-010 | Ordre de choix des cartes tiré au sort à chaque partie - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-07) | post-v1 | utilisateur |
+| F-009 | Premier à parler : tiré au sort au 1er tour, puis voisin de gauche de l'éliminé - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
+| F-011 | Rôle spécial Cupidon : deux joueurs liés par le destin - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-07) | post-v1 | utilisateur |
+| F-012 | Option « Cumuler les rôles spéciaux » - livré, détail dans `docs/done.md` | P3 | L | Done (2026-12-07) | post-v1 | utilisateur |
+| F-020 | Bilan de soirée : classement et faits marquants des parties du soir (`docs/specs/details/METIER/F-020-bilan-de-soiree.spec.md`) ✅ spécifié | P1 | M | 🔵 Pending | post-v1 | - |
+| F-017 | Jouer uniquement avec mes paires, option de préparation (`docs/specs/proposals/jouer-avec-mes-paires.md`) | P1 | S | 🔵 Pending | post-v1 | - |
+| F-016 | Catégories et niveau de difficulté des paires, choisis à la préparation, aucun filtre par défaut (`docs/specs/proposals/categories-difficulte-paires.md`) | P1 | L | 🔵 Pending | post-v1 | - |
+| F-024 | Protéger l'historique et bouton « Installer l'app » pour tous, Android compris (`docs/specs/proposals/proteger-historique-installation.md`) | P2 | M | 🔵 Pending | post-v1 | - |
+| F-019 | Revote entre les ex aequo, option au lancement, tirage au sort par défaut - amende ADR 001 / RG-5 (`docs/specs/proposals/revote-ex-aequo.md`) | P2 | S | 🔵 Pending | post-v1 | - |
+| F-015 | Vote : désigner puis révéler, annulation possible avant la révélation du rôle (`docs/specs/proposals/vote-designer-puis-reveler.md`) | P2 | S | 🔵 Pending | post-v1 | - |
+| F-023 | Renommer / fusionner un joueur dans le classement (`docs/specs/proposals/renommer-fusionner-joueur.md`) | P2 | M | 🔵 Pending | post-v1 | - |
+| F-021 | Statistiques et titres par joueur (`docs/specs/proposals/statistiques-titres-joueur.md`) | P3 | M | 🔵 Pending | post-v1 | - |
+| F-022 | Écran Réglages : langue, thème, taille du texte, animations, sons et vibrations (`docs/specs/proposals/ecran-reglages.md`) | P3 | M | 🔵 Pending | post-v1 | - |
+
+F-015 à F-024 : améliorations proposées par `product-owner` et tranchées par l'utilisateur le
+2026-12-10 ; une fiche de proposition chacune, questions ouvertes à trancher au `/product-spec`
+de chaque item (seul F-020 a sa spec, le 2026-12-10, choix validés par l'utilisateur). Ordre conseillé : F-020, F-017,
+F-016 (F-017 et F-016 touchent la même étape de préparation, à spécifier ensemble). F-019 amende
+l'ADR 001 et RG-5 (tirage au sort conservé par défaut) ; F-015 et F-019 touchent l'écran de vote,
+comme UX-012 (livré le 2026-12-10). F-023 demande un arbitrage `/architect` (alias ou
+réécriture de l'historique) ; F-021 en profite. **Proposés et écartés le 2026-12-10** (ne pas
+reproposer) : F-013 minuteur du tour de parole, F-014 plan de table, F-018 partage de paires par lien.
+
+F-011, F-012 : demandes utilisateur du 2026-12-07, livrées le même jour. Cupidon livré d'abord
+avec un seul rôle spécial par joueur (Q-3 de F-007), puis le cumul (F-012) : option « Cumuler les
+rôles spéciaux », carte à plusieurs rôles, effets enchaînés (vengeance puis lien du destin).
+Corrections de l'audit UX/UI du 2026-12-07 livrées dans la foulée.
+
+F-008, UX-011, F-009, F-010 : demandes utilisateur du 2026-12-07, livrées le même jour. F-008
+assouplit RG-1 et F-009 change RG-4 (`docs/CONTEXT.md`, arbitrages consignés) ; spec F-001 et
+ADR 001 amendées.
 
 F-007 : spec `docs/specs/details/METIER/F-007-roles-speciaux.spec.md` (demande utilisateur du
 2026-12-04) ; les 16 questions tranchées par l'utilisateur (recommandations retenues), stockage et
@@ -45,7 +78,8 @@ l'accueil seulement (`docs/ARCHITECTURE.md`, spec NF-002 Req-3).
 
 F-006 : fiche `docs/specs/proposals/icone-espion.md` ; icône originale dessinée en SVG
 (`public/icone-espion.svg`, `public/apple-touch-icon-espion.png`) plutôt que l'aperçu sous trame
-de `source-image/spy-icon.png` ; icônes 192/512 du manifest à faire avec NF-002.
+de `source-image/spy-icon.png` ; icônes 192/512 du manifest faites avec NF-002
+(`public/pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, constaté le 2026-12-10).
 
 Points ouverts à la clôture de F-001 (2026-12-03), à trier : `source-image/` (aperçu sous trame,
 non committé) à supprimer ou ignorer ; focus clavier perdu quand « Monter » amène un joueur en tête
@@ -68,6 +102,7 @@ la stack absentes de `.claude/settings.json`.
 |----|-------|----------|--------|--------|-------|----------|
 | SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` - livré, détail dans `docs/done.md` | P1 | S | Done (2026-12-03) | v1 | - |
 | NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | Done (2026-12-04) - dépôt `michoudu13820/undercover`, CI verte et déploiement de production depuis `main` | v1 | utilisateur |
+| UX-012 | Égalité au vote : validation dans la barre fixe, consigne du vote masquée - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-10) | post-v1 | - |
 
 Tout item livré est retiré d'ici et consigné dans `docs/done.md` — jamais laissé barré en
 attente d'un futur passage.

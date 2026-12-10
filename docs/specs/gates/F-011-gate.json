@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-011",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-011",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/cupidon.test.ts",
+          "nom": "Cupidon : élimination par le destin (F-011)"
+        },
+        {
+          "fichier": "src/partie/domain/cupidon.test.ts",
+          "nom": "Cupidon : placement (F-011)"
+        },
+        {
+          "fichier": "src/partie/domain/preparationRolesSpeciaux.test.ts",
+          "nom": "plus de cartes à rôle spécial que de joueurs : lancement refusé, raison affichée"
+        },
+        {
+          "fichier": "src/ui/Cupidon.test.tsx",
+          "nom": "l’élimination d’un lié emporte l’autre, annoncé ; la fin le montre"
+        },
+        {
+          "fichier": "src/historique/domain/resultatDePartie.test.ts",
+          "nom": "reconnaît un résultat avec Cupidon et un lié emporté par le destin"
+        },
+        {
+          "fichier": "e2e/roles-speciaux.spec.ts",
+          "nom": "partie avec Cupidon : l’élimination d’un lié emporte l’autre, jusqu’à la fin"
+        }
+      ],
+      "note": "Un seul rôle spécial par joueur ; cumul = F-012."
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

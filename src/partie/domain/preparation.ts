@@ -7,7 +7,7 @@ import {
   type ConfigurationRoles,
   type ErreurRepartition,
 } from './repartition'
-import { ROLES_SPECIAUX, type RoleSpecial } from './roleSpecial'
+import { cartesARoleSpecial, ROLES_SPECIAUX, type RoleSpecial } from './roleSpecial'
 
 /**
  * État `Preparation` (F-001 Req-1, Req-2) : liste ordonnée (ordre de parole) et répartition.
@@ -18,6 +18,8 @@ export interface EtatPreparation {
   configuration: ConfigurationRoles | null
   /** Rôles spéciaux cochés (F-007 Req-1) ; null : option désactivée (défaut). */
   rolesSpeciaux: readonly RoleSpecial[] | null
+  /** Cumul des rôles spéciaux (F-012) : faux par défaut, toujours faux sans rôles spéciaux. */
+  cumul: boolean
 }
 
 export type ActionPreparation =
@@ -29,21 +31,24 @@ export type ActionPreparation =
   | { type: 'reglerMrWhite'; valeur: number }
   | { type: 'activerRolesSpeciaux'; actif: boolean }
   | { type: 'basculerRoleSpecial'; role: RoleSpecial }
+  | { type: 'basculerCumul' }
 
 export type RaisonLancementImpossible =
   | 'joueursMinimum'
   | 'joueursMaximum'
   | 'rolesSpeciauxAucun'
+  | 'rolesSpeciauxTropNombreux'
   | ErreurRepartition
 
 /** Changer le nombre de joueurs remet la proposition par défaut (F-001 Req-2). Liste ≤ 20. */
-/** Le choix des rôles spéciaux, lui, est gardé (F-007 Req-1). */
+/** Le choix des rôles spéciaux et du cumul, lui, est gardé (F-007 Req-1, F-012). */
 function avecJoueurs(
   joueurs: readonly string[],
   rolesSpeciaux: readonly RoleSpecial[] | null = null,
+  cumul = false,
 ): EtatPreparation {
   const configuration = joueurs.length >= MIN_JOUEURS ? repartitionParDefaut(joueurs.length) : null
-  return { joueurs, configuration, rolesSpeciaux }
+  return { joueurs, configuration, rolesSpeciaux, cumul: rolesSpeciaux !== null && cumul }
 }
 
 /** Réglages de la dernière partie lancée (audit UX du 2026-12-04, constat 29). */
@@ -51,6 +56,8 @@ export interface ReglagesDePreparation {
   configuration: ConfigurationRoles
   /** null : option désactivée. */
   rolesSpeciaux: readonly RoleSpecial[] | null
+  /** Cumul des rôles spéciaux (F-012) ; absent : non. */
+  cumul?: boolean
 }
 
 /**
@@ -70,7 +77,7 @@ export function creerPreparation(
   }
   const roles = reglages?.rolesSpeciaux
   const rolesSpeciaux = roles?.length ? ROLES_SPECIAUX.filter((r) => roles.includes(r)) : null
-  const etat = avecJoueurs(joueurs, rolesSpeciaux)
+  const etat = avecJoueurs(joueurs, rolesSpeciaux, reglages?.cumul === true)
   if (
     !etat.configuration ||
     !reglages ||
@@ -106,13 +113,16 @@ export function reduirePreparation(
     case 'ajouter': {
       if (raisonAjoutImpossible(etat)) return etat
       const resultat = validerNom(action.nom, joueurs)
-      return resultat.ok ? avecJoueurs([...joueurs, resultat.nom], etat.rolesSpeciaux) : etat
+      return resultat.ok
+        ? avecJoueurs([...joueurs, resultat.nom], etat.rolesSpeciaux, etat.cumul)
+        : etat
     }
     case 'retirer':
       if (!(action.index in joueurs)) return etat
       return avecJoueurs(
         joueurs.filter((_, i) => i !== action.index),
         etat.rolesSpeciaux,
+        etat.cumul,
       )
     case 'monter':
       if (action.index < 1 || action.index >= joueurs.length) return etat
@@ -125,7 +135,9 @@ export function reduirePreparation(
     case 'reglerMrWhite':
       return regler(etat, 'mrWhite', action.valeur)
     case 'activerRolesSpeciaux':
-      return { ...etat, rolesSpeciaux: action.actif ? ROLES_SPECIAUX : null }
+      return { ...etat, rolesSpeciaux: action.actif ? ROLES_SPECIAUX : null, cumul: false }
+    case 'basculerCumul':
+      return etat.rolesSpeciaux ? { ...etat, cumul: !etat.cumul } : etat
     case 'basculerRoleSpecial': {
       const choisis = etat.rolesSpeciaux
       if (!choisis) return etat
@@ -156,7 +168,7 @@ export function estModifiee(initiale: EtatPreparation, courante: EtatPreparation
   const x = initiale.rolesSpeciaux
   const y = courante.rolesSpeciaux
   const memesRoles = x === y || (x !== null && y !== null && x.join() === y.join())
-  return !(memeJoueurs && memeConfiguration && memesRoles)
+  return !(memeJoueurs && memeConfiguration && memesRoles && initiale.cumul === courante.cumul)
 }
 
 export function raisonAjoutImpossible(etat: EtatPreparation): 'joueursMaximum' | null {
@@ -168,5 +180,9 @@ export function raisonLancementImpossible(etat: EtatPreparation): RaisonLancemen
   if (etat.joueurs.length < MIN_JOUEURS) return 'joueursMinimum'
   if (etat.joueurs.length > MAX_JOUEURS || !etat.configuration) return 'joueursMaximum'
   if (etat.rolesSpeciaux?.length === 0) return 'rolesSpeciauxAucun'
+  // Sans cumul, un seul rôle spécial par carte (F-011, F-012) : Cupidon en prend deux.
+  if (!etat.cumul && cartesARoleSpecial(etat.rolesSpeciaux ?? []) > etat.joueurs.length) {
+    return 'rolesSpeciauxTropNombreux'
+  }
   return validerConfiguration(etat.joueurs.length, etat.configuration)
 }

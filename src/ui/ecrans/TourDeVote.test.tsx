@@ -20,6 +20,7 @@ async function jusquAuTourDeParole(noms: string[]) {
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
   for (const [i] of noms.entries()) {
+    await userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
     await userEvent.click(
       within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
         name: `Carte ${i + 1}`,
@@ -151,7 +152,8 @@ describe('vote et élimination', () => {
   // req: F-001.Req-6
   // req: F-001.Req-8
   // req: F-001.Req-13
-  it('la partie continue : tour 2, l’éliminé ne parle plus, n’est plus désignable, sa tuile montre son rôle', async () => {
+  // req: F-009
+  it('la partie continue : tour 2 ouvert par le voisin de l’éliminée, qui ne parle plus ni n’est désignable', async () => {
     await jusquAuTourDeParole(CINQ)
     await passerAuVote()
     await eliminer('Alice')
@@ -159,7 +161,7 @@ describe('vote et élimination', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 
     expect(screen.getByText('Tour 2')).toBeInTheDocument()
-    expect(ordre()).toEqual(['1. David', '2. Emma', '3. Bruno', '4. Chloé'])
+    expect(ordre()).toEqual(['1. Bruno', '2. Chloé', '3. David', '4. Emma'])
     // L'éliminée vient en dernier, sans numéro, avec son rôle.
     const tuileAlice = within(paquetParole()).getAllByRole('button').at(-1)!
     expect(tuileAlice).toHaveTextContent(/^Alice/)
@@ -210,7 +212,26 @@ describe('vote et élimination', () => {
 
     const tirer = screen.getByRole('button', { name: 'Tirer au sort' })
     expect(tirer).toBeDisabled()
-    expect(tirer).toHaveAccessibleDescription('Sélectionne au moins 2 joueurs')
+    // Audit 2026-12-10, constat 5 : la raison s'adresse au groupe, comme la consigne voisine.
+    expect(tirer).toHaveAccessibleDescription('Sélectionnez au moins 2 joueurs')
+  })
+
+  // req: F-001.Req-6
+  it('égalité : la consigne du vote laisse place à celle de l’égalité, et revient à l’annulation', async () => {
+    const consigneDuVote = 'Votez à voix haute, puis désignez le joueur éliminé.'
+    await jusquAuTourDeParole(TROIS)
+    await passerAuVote()
+    expect(screen.getByText(consigneDuVote)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
+
+    // UX-012 et audit 2026-12-10, constat 5 : deux consignes empilées repoussaient la validation.
+    expect(screen.queryByText(consigneDuVote)).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Touchez les joueurs à égalité, puis tirez au sort.'),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(screen.getByText(consigneDuVote)).toBeInTheDocument()
   })
 
   // req: F-001.Req-6

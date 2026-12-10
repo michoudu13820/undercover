@@ -13,11 +13,14 @@ une règle unique pour spécifier et tester la machine à états de la partie.
 ## Décision
 
 - 3 à 20 joueurs. Répartition proposée : 3-4 → 1 Undercover ; 5-6 → 1 + 1 Mr. White ; 7-10 → 2 + 1 ;
-  11-15 → 3 + 1 ; 16-20 → 4 + 2. Réglable avant le lancement : au moins 1 infiltré, strictement
-  plus de Civils que d'infiltrés.
+  11-15 → 3 + 1 ; 16-20 → 4 + 2. Réglable avant le lancement : au moins 1 infiltré et au moins
+  2 Civils ; plus de Civils que d'infiltrés n'est qu'un conseil (amendé le 2026-12-07, F-008 ;
+  d'abord « strictement plus de Civils que d'infiltrés », bloquant).
 - Révélation du mot après la confirmation « Je confirme, je suis bien <nom> » (OUI / NON).
-- À chaque tour, l'app tire au sort le premier joueur à parler (jamais Mr. White), puis l'ordre de
-  la liste.
+- Au 1er tour, l'app tire au sort le premier joueur à parler (jamais Mr. White) ; aux tours
+  suivants, c'est le voisin de gauche de l'éliminé au vote (joueur en vie suivant dans la liste,
+  Mr. White compris) ; puis l'ordre de la liste (amendé le 2026-12-07, F-009 ; d'abord un tirage à
+  chaque tour).
 - Vote **collectif à voix haute** ; l'éliminé est désigné dans l'app avec confirmation. Égalité :
   tirage au sort parmi les ex aequo sélectionnés.
 - Mr. White éliminé saisit le mot des Civils ; comparaison sans casse, accents ni espaces autour ;

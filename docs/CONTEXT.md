@@ -12,10 +12,12 @@
 | Joueur | Personne participant à la partie, identifiée par un nom unique dans la partie | utilisateur, compte |
 | Liste de joueurs | Joueurs inscrits avant le lancement ; mémorisée localement pour la partie suivante | lobby |
 | Rôle | Camp secret d'un joueur : Civil, Undercover ou Mr. White | équipe, statut |
-| Rôle spécial | Pouvoir optionnel qui s'ajoute au rôle d'un joueur sans le remplacer : Fantôme, Vengeur ou Justicier ; porté par la carte, découvert avec le mot, secret jusqu'à sa révélation (F-007) | pouvoir, statut, 4e rôle |
+| Rôle spécial | Pouvoir optionnel qui s'ajoute au rôle d'un joueur sans le remplacer : Fantôme, Vengeur, Justicier ou Cupidon ; porté par la carte, découvert avec le mot, secret jusqu'à sa révélation (F-007) | pouvoir, statut, 4e rôle |
 | Fantôme | Rôle spécial : une fois éliminé, continue de voter (F-007) | revenant |
 | Vengeur | Rôle spécial : une fois éliminé, et si ce n'est pas Mr. White, peut éliminer un joueur (F-007 ; jamais posé sur une carte Mr. White, ADR 002) | chasseur |
 | Justicier | Rôle spécial : en cas d'égalité, choisit l'éliminé parmi les ex aequo au lieu du tirage au sort (F-007) | juge, arbitre |
+| Cupidon | Rôle spécial porté par 2 cartes : les deux joueurs qui les tirent sont liés par le destin, quel que soit leur camp ; si l'un est éliminé, l'autre l'est aussi (F-011) | amoureux |
+| Élimination par le destin | Élimination du lié encore en vie d'un joueur Cupidon éliminé, juste après la sienne, avant le test de victoire (F-011) | |
 | Vengeance | Élimination faite par le Vengeur juste après la sienne, avant le test de victoire (F-007) | |
 | Révélation | Moment où un rôle spécial devient connu de tous : le Justicier qui tranche, l'élimination de son porteur, l'écran de fin (F-007) | |
 | Civil | Rôle majoritaire ; reçoit le mot des civils | citoyen |
@@ -35,6 +37,9 @@
 | Égalité | Plusieurs joueurs désignés à égalité lors du vote ; départagés par tirage au sort | ex aequo |
 | Points | Score gagné par joueur en fin de partie selon le barème (ADR 001) | |
 | Classement | Total des points par joueur, calculé sur l'historique | scoreboard |
+| Soirée | Suite de parties enchaînées dont les dates de fin sont séparées de 6 heures au plus (minuit ne coupe pas) ; déduite des dates de l'historique, jamais stockée. Soirée en cours : la plus récente, si sa dernière partie date de 6 heures au plus ; sinon aucune (F-020) | session, séance |
+| Bilan de soirée | Classement limité aux parties de la soirée en cours (même barème, mêmes ex aequo que le Classement), avec podium et faits marquants ; onglet « Ce soir » de l'écran Classement, affiché sur demande seulement (F-020) | récap |
+| Fait marquant | Distinction du bilan de soirée : meilleur infiltré, plus longue série de victoires, Mr. White devin ; masqué s'il n'a pas de donnée (F-020) | trophée, badge |
 
 ## Acteurs / rôles
 
@@ -46,10 +51,13 @@
 
 Détail : `docs/adr/001-regles-du-jeu.md` et spec `F-001`.
 
-- **RG-1** : 3 à 20 joueurs ; au moins 1 infiltré et strictement plus de Civils que d'infiltrés.
+- **RG-1** : 3 à 20 joueurs ; au moins 1 infiltré et au moins 2 Civils ; plus de Civils que
+  d'infiltrés est conseillé, sans bloquer le lancement (F-008, 2026-12-07).
 - **RG-2** : les Civils partagent un mot, les Undercover reçoivent l'autre mot de la paire, Mr. White aucun.
 - **RG-3** : un joueur ne voit son mot qu'après avoir confirmé son identité (OUI / NON).
-- **RG-4** : chaque tour, le premier joueur à parler est tiré au sort parmi les vivants, jamais Mr. White.
+- **RG-4** : au 1er tour, le premier joueur à parler est tiré au sort parmi les vivants, jamais
+  Mr. White ; ensuite, c'est le voisin de gauche de l'éliminé au vote, Mr. White compris (F-009,
+  2026-12-07). L'ordre de choix des cartes à la distribution est lui aussi tiré au sort (F-010).
 - **RG-5** : vote collectif ; égalité → tirage au sort parmi les ex aequo ; le rôle de l'éliminé est révélé.
 - **RG-6** : Mr. White éliminé qui devine le mot des Civils (sans casse, accents, espaces) gagne seul.
 - **RG-7** : Civils gagnants quand aucun infiltré n'est en vie ; Infiltrés gagnants quand il ne reste qu'1 Civil.
@@ -58,7 +66,9 @@ Détail : `docs/adr/001-regles-du-jeu.md` et spec `F-001`.
 - **RG-10** (F-007, demande du 2026-12-04) : rôles spéciaux en option au lancement ; chacun s'ajoute
   au rôle d'un joueur, est attribué avec la carte qu'il tire et reste secret jusqu'à ce qu'il doive
   se révéler. Fantôme : vote après son élimination ; Vengeur (sauf Mr. White) : élimine un joueur
-  après son élimination ; Justicier : tranche les égalités. Détail des règles : ADR 002.
+  après son élimination ; Justicier : tranche les égalités ; Cupidon (F-011) : lie deux joueurs,
+  l'élimination de l'un emporte l'autre. Un seul rôle spécial par joueur, sauf option de cumul
+  (F-012). Détail : ADR 002.
 
 ## Arbitrages ouverts
 
@@ -83,6 +93,11 @@ Une question ouverte hors du périmètre de la tâche va au rapport, jamais dans
 | Vengeur : cible, caractère facultatif, test de victoire avant ou après ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : tout joueur en vie (Mr. White ciblé devine), facultative, vengeance puis un seul test de victoire |
 | Justicier éliminé, concerné par l'égalité, révélé ensuite ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : éliminé → tirage ; concerné → tranche quand même ; reste révélé |
 | Révélation à l'élimination, Fantôme (vote, parole), points, historique, noms EN ? | 2026-12-04 | Tranchée le 2026-12-04 (ADR 002) : révélé avec le camp ; vote à voix haute sans parler ; barème inchangé ; rôle et « éliminé par le Vengeur » gardés ; Ghost, Avenger, Judge |
+| Répartition : Civils > infiltrés bloquant ou conseillé ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-008) : conseillé seulement ; restent bloquants au moins 1 infiltré et au moins 2 Civils. RG-1 réécrite |
+| Premier à parler après une élimination ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-009) : 1er tour tiré au sort, jamais Mr. White ; ensuite, voisin de gauche = joueur en vie suivant l'éliminé au vote dans la liste, en bouclant, Mr. White compris ; après une vengeance, compté depuis le Vengeur. RG-4 réécrite |
+| Cupidon : les liés le savent-ils ? Mr. White emporté devine-t-il ? Cumul avec le Vengeur ? Victoire ? Trop peu de joueurs ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-011) : oui, sur leur carte ; oui, il devine ; un seul rôle spécial par joueur (cumul = F-012) ; victoire par camp inchangée ; « Lancer » bloqué si les rôles cochés demandent plus de cartes que de joueurs |
+| Cumul des rôles spéciaux : option, placement, ordre Vengeur / lié ? | 2026-12-07 | Tranchée le 2026-12-07 (utilisateur, F-012) : case « Cumuler les rôles spéciaux » décochée par défaut, mémorisée ; chaque rôle sur une carte tirée au hasard parmi toutes (Cupidon sur 2 cartes différentes, Vengeur jamais Mr. White) ; vengeance d'abord, puis le lié emporté, puis un seul test de victoire |
+| Bilan de soirée : définition d'une soirée, affichage, faits marquants, affichage automatique ? | 2026-12-10 | Tranchée le 2026-12-10 (utilisateur, F-020) : soirée = parties sans pause de plus de 6 h, en cours si la dernière date de 6 h au plus ; onglet « Ce soir » / « Depuis toujours » du Classement + raccourci à la fin et à la préparation avec retour sans perte ; meilleur infiltré, plus longue série, Mr. White devin, sans rôles spéciaux ; sur demande uniquement |
 
 ## Hors périmètre (assumé)
 

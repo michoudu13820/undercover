@@ -72,8 +72,11 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
 - Proposition par défaut : 3-4 joueurs → 1 Undercover, 0 Mr. White ; 5-6 → 1 et 1 ; 7-10 → 2 et
   1 ; 11-15 → 3 et 1 ; 16-20 → 4 et 2. Civils = le reste.
 - Réglage : nombre d'Undercover ≥ 0, nombre de Mr. White ≥ 0, au moins 1 infiltré (Undercover ou
-  Mr. White), et strictement plus de Civils que d'infiltrés ; un réglage invalide empêche le
-  lancement avec la raison affichée.
+  Mr. White) et au moins 2 Civils ; un réglage invalide empêche le lancement avec la raison
+  affichée. « + » est désactivé dès qu'un infiltré de plus laisserait moins de 2 Civils (F-008,
+  décision utilisateur du 2026-12-07).
+- Autant d'infiltrés que de Civils, ou plus : conseil seulement, « Conseillé : plus de Civils que
+  d'infiltrés », sans bloquer « Lancer » (F-008).
 - Changer le nombre de joueurs remet la proposition par défaut correspondante.
 - À l'ouverture de la préparation, la répartition et les rôles spéciaux (F-007) de la dernière
   partie lancée sont reproposés s'ils restent valides pour la liste préremplie ; sinon la
@@ -84,9 +87,10 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
   joueur est celui de la carte qu'il choisit (Req-4) - décision utilisateur du 2026-12-03.
 
 **Cas limites**
-- 3 joueurs avec 1 Undercover et 1 Mr. White : invalide (1 Civil n'est pas > 2 infiltrés).
+- 3 joueurs avec 1 Undercover et 1 Mr. White : invalide (1 seul Civil).
 - 0 Undercover et 0 Mr. White : invalide.
-- 20 joueurs : 9 infiltrés valide (11 Civils) ; 10 infiltrés invalide (10 Civils, pas > 10).
+- 6 joueurs, 2 Undercover et 1 Mr. White (3 Civils, 3 infiltrés) : valide, avec le conseil.
+- 20 joueurs : 18 infiltrés valide (2 Civils, conseil) ; 19 infiltrés invalide (1 Civil).
 
 ### Req-3 — Tirage de la paire de mots
 
@@ -108,18 +112,27 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
 
 ### Req-4 — Distribution confidentielle des mots (choix d'une carte)
 
-Chaque joueur, dans l'ordre de la liste, prend le téléphone, choisit une carte face cachée et
-découvre son mot (décision utilisateur du 2026-12-03 : le joueur choisit sa carte, l'app ne lui
-attribue pas de rôle ; pas de confirmation d'identité à la distribution).
+Chaque joueur, dans un ordre tiré au sort au lancement (F-010, décision utilisateur du
+2026-12-07), prend le téléphone, choisit une carte face cachée et découvre son mot (décision
+utilisateur du 2026-12-03 : le joueur choisit sa carte, l'app ne lui attribue pas de rôle ; pas
+de confirmation d'identité à la distribution).
 
 **Critères d'acceptation**
+- L'ordre de choix des cartes est une permutation des joueurs tirée au sort au lancement (port
+  `Aleatoire`), enregistrée avec la partie ; il est sans effet sur l'ordre de parole (Req-5). Une
+  partie enregistrée avant F-010, sans cet ordre, se distribue dans l'ordre de la liste.
+- À chaque nouveau joueur, et à l'ouverture de l'écran (rechargement compris), une pop-up modale
+  affiche son prénom en grand, « C'est ton tour » et le bouton « C'est moi » ; les cartes restent
+  inactives tant qu'elle est ouverte, et seul « C'est moi » la ferme (ni Échap ni le retour du
+  système) - UX-011, décision utilisateur du 2026-12-07.
 - L'écran annonce « Au tour de <nom> : choisis une carte » et dispose autant de cartes face cachée
   que de joueurs, sans nom ni indice de rôle ; les cartes déjà prises sont grisées, inactives et
   portent les 3 premières lettres du prénom suivies d'un point (« Clément » → « Clé. ») ; un
   prénom de 3 lettres ou moins reste entier (décisions utilisateur du 2026-12-03).
 - Toucher une carte libre la retourne : elle affiche le mot de son rôle (Civil, Undercover) ou
   « Tu es Mr. White » (sans mot) ; cette carte devient celle du joueur dont c'est le tour.
-- Toucher la carte retournée la recache : elle devient grisée et c'est au tour du joueur suivant.
+- Toucher la carte retournée la recache : elle devient grisée et c'est au tour du joueur suivant
+  dans l'ordre tiré.
 - Pendant qu'une carte est retournée, aucune autre carte n'est active.
 - Le mot n'est présent à l'écran (et dans le DOM) que tant que la carte est retournée.
 - Si la page passe en arrière-plan pendant qu'une carte est retournée, la carte se recache ; au
@@ -151,8 +164,11 @@ Une fois les mots distribués, chaque joueur peut revoir son mot (décision util
 ### Req-5 — Tour de parole
 
 **Critères d'acceptation**
-- À chaque tour, l'app tire au sort le premier joueur à parler parmi les joueurs en vie, jamais
-  un Mr. White, puis affiche l'ordre de parole : les joueurs en vie à partir de lui, dans
+- Au 1er tour, l'app tire au sort le premier joueur à parler parmi les joueurs en vie, jamais
+  un Mr. White. Aux tours suivants, le premier à parler est le voisin de gauche du joueur éliminé
+  au vote : le joueur en vie qui le suit dans la liste, en bouclant, Mr. White compris ; après une
+  vengeance (F-007), compté depuis le Vengeur (F-009, décision utilisateur du 2026-12-07).
+- L'app affiche l'ordre de parole : les joueurs en vie à partir du premier, dans
   l'ordre de la liste, en bouclant - une carte par joueur, numéro d'ordre en grand (1, 2, 3…) et
   prénom dessous ; les éliminés suivent, sans numéro, avec leur rôle (décision utilisateur du
   2026-12-03). Ces cartes sont celles qui permettent de revoir son mot (Req-13).
@@ -161,6 +177,8 @@ Une fois les mots distribués, chaque joueur peut revoir son mot (décision util
 
 **Cas limites**
 - Seuls des Civils et des Undercover en vie : tirage parmi eux tous.
+- Voisin de l'éliminé déjà éliminé (Fantôme compris) : sauté. Éliminé en fin de liste : le premier
+  de la liste. Mr. White qui rate sa devinette : son voisin commence.
 
 ### Req-6 — Vote collectif et élimination
 
@@ -408,10 +426,15 @@ Feature: Jouer une partie complète d'Undercover
       | 16 | 4 | 2 |
       | 20 | 4 | 2 |
 
-  Scenario: Réglage invalide de la répartition
-    Given 3 joueurs
-    When je règle 1 Undercover et 1 Mr. White
-    Then le lancement est refusé avec la raison "Il faut plus de Civils que d'infiltrés"   # [règle : Civils > infiltrés]
+  Scenario: Moins de 2 Civils impossible
+    Given 3 joueurs (1 Undercover, 2 Civils)
+    Then "Undercover : un de plus" et "Mr. White : un de plus" sont désactivés   # [règle : au moins 2 Civils, F-008]
+
+  Scenario: Répartition déséquilibrée conseillée, non bloquante
+    Given 6 joueurs
+    When je règle 2 Undercover et 1 Mr. White
+    Then "Conseillé : plus de Civils que d'infiltrés" s'affiche
+    And "Lancer" reste actif                                          # [règle : conseil seulement, F-008]
 
   Scenario: Aucun infiltré
     Given 6 joueurs
@@ -419,6 +442,12 @@ Feature: Jouer une partie complète d'Undercover
     Then le lancement est refusé avec la raison "Au moins 1 infiltré"
 
   # --- Distribution ---
+  Scenario: Pop-up du joueur avant le choix de sa carte
+    Given la distribution commence et l'ordre tiré désigne Chloé en premier
+    Then une pop-up affiche "Chloé" en grand et "C'est ton tour", les cartes sont inactives
+    When Chloé touche "C'est moi"
+    Then la pop-up se ferme et Chloé choisit sa carte                # [règle : UX-011, F-010]
+
   Scenario: Choisir une carte et découvrir son mot
     Given la distribution a commencé avec 5 cartes face cachée et c'est le tour d'Alice
     When Alice touche la carte 3, qui porte le rôle Civil, mot des Civils "chat"
@@ -434,7 +463,7 @@ Feature: Jouer une partie complète d'Undercover
     Given la carte d'Alice est retournée
     When Alice touche la carte
     Then la carte est grisée, porte "Ali." et aucun mot n'est présent à l'écran ni dans le DOM
-    And c'est le tour du joueur suivant dans la liste, qui ne peut choisir qu'une carte libre
+    And c'est le tour du joueur suivant dans l'ordre tiré, qui ne peut choisir qu'une carte libre
 
   Scenario: Masquage automatique en arrière-plan
     Given la carte d'Alice est retournée
@@ -454,11 +483,16 @@ Feature: Jouer une partie complète d'Undercover
     Then la tuile est cachée et "chat" n'est plus dans le DOM
 
   # --- Tour de parole ---
-  Scenario: Premier joueur à parler
-    Given un tour commence avec Alice (Civile), Bruno (Mr. White), Chloé (Undercover) en vie
+  Scenario: Premier joueur à parler au 1er tour
+    Given le 1er tour commence avec Alice (Civile), Bruno (Mr. White), Chloé (Undercover) en vie
     When l'aléatoire désigne Chloé
     Then l'ordre de parole affiché est "Chloé, Alice, Bruno"
-    And Bruno n'est jamais désigné premier                          # [règle : Mr. White ne commence jamais]
+    And Bruno n'est jamais désigné premier au 1er tour              # [règle : Mr. White ne commence pas le 1er tour]
+
+  Scenario: Premier joueur à parler après une élimination
+    Given Alice, Bruno, Chloé, David, Emma dans cet ordre, Emma Mr. White
+    When David est éliminé au vote et la partie continue
+    Then au tour suivant, Emma parle en premier                     # [règle : voisin de gauche, Mr. White compris, F-009]
 
   # --- Vote ---
   Scenario: Éliminer un joueur
@@ -479,7 +513,7 @@ Feature: Jouer une partie complète d'Undercover
 
   Scenario: Égalité avec un seul joueur sélectionné
     When je choisis "Égalité" et ne sélectionne qu'Alice
-    Then le tirage est impossible avec la raison "Sélectionne au moins 2 joueurs"
+    Then le tirage est impossible avec la raison "Sélectionnez au moins 2 joueurs"
 
   # --- Mr. White ---
   Scenario: Mr. White devine juste
@@ -580,7 +614,11 @@ Feature: Jouer une partie complète d'Undercover
 - [x] Attribution des rôles et des mots, aléatoire injecté (Req-2, Req-3) : `src/partie/domain/attribution.test.ts::cartes, joueurs et mots de la partie`, `src/partie/application/creerPartie.test.ts::créer une partie (lancement)`
 - [x] Tirage sans répétition récente (Req-3) : `src/mots/domain/banqueDeMots.test.ts::choisirPaire`, `src/mots/application/tirerPaire.test.ts::tirerPaire`, `src/mots/infrastructure/depotPairesRecentes.test.ts::dépôt des paires jouées récemment (undercover:pairesRecentes)`
 - [x] Machine à états : transitions valides, refus des invalides (Req-4 à Req-8, Req-12) : `src/partie/domain/partie.test.ts::machine à états de la partie`, `src/partie/domain/partieVote.test.ts::tour de parole, vote, élimination et victoire`, `src/partie/application/actionsPartie.test.ts::actions sur la partie en cours`
-- [x] Ordre de parole, Mr. White jamais premier (Req-5) : `src/partie/domain/regles.test.ts::règles du tour de parole et de la victoire`, `src/ui/ecrans/TourDeVote.test.tsx::tour de parole`
+- [x] Ordre de parole, Mr. White jamais premier au 1er tour (Req-5) : `src/partie/domain/regles.test.ts::règles du tour de parole et de la victoire`, `src/ui/ecrans/TourDeVote.test.tsx::tour de parole`
+- [x] Tours suivants ouverts par le voisin de gauche de l'éliminé (Req-5, F-009) : `src/partie/domain/partieVote.test.ts::premier à parler après une élimination : voisin de gauche (F-009)`, `src/ui/ecrans/TourDeVote.test.tsx::la partie continue : tour 2 ouvert par le voisin de l’éliminée, qui ne parle plus ni n’est désignable`
+- [x] Répartition : au moins 2 Civils, déséquilibre conseillé (Req-2, F-008) : `src/partie/domain/repartition.test.ts::repartitionDesequilibree (F-008 : conseil, non bloquant)`, `src/ui/ecrans/Preparation.test.tsx::conseille plus de Civils que d’infiltrés sans bloquer « Lancer »`
+- [x] Ordre de distribution tiré au sort, enregistré (Req-4, F-010) : `src/partie/domain/attribution.test.ts::ordre de choix des cartes (F-010)`, `src/partie/infrastructure/depotPartieEnCours.test.ts::ordre de distribution (F-010)`
+- [x] Pop-up « C'est ton tour » (Req-4, UX-011) : `src/ui/ecrans/Distribution.test.tsx::pop-up « C’est ton tour » avant le choix de la carte (UX-011)`
 - [x] Égalité tirée au sort (Req-6) : `src/partie/domain/partieVote.test.ts::tour de parole, vote, élimination et victoire`, `src/ui/ecrans/TourDeVote.test.tsx::vote et élimination`
 - [x] Comparaison de la devinette (Req-7) : `src/partie/domain/devinette.test.ts::devinette de Mr. White`, `src/ui/ecrans/Devinette.test.tsx::devinette de Mr. White`
 - [x] Conditions de victoire, dans l'ordre (Req-8) : `src/partie/domain/regles.test.ts::règles du tour de parole et de la victoire`, `src/ui/ecrans/TourDeVote.test.tsx::fin de partie`
@@ -595,7 +633,10 @@ Feature: Jouer une partie complète d'Undercover
 ### E2E UI (`/e2e`)
 - [x] Partie complète jusqu'à la victoire des Civils (Chromium, WebKit) : `e2e/distribution.spec.ts::partie jusqu’à la victoire des Civils` (points affichés, « Rejouer »)
 - [x] Rechargement pendant qu'une carte est retournée : carte cachée (TM-01) : `e2e/distribution.spec.ts::rechargement pendant qu’une carte est retournée`
-- [x] Reprise d'une partie après fermeture (Chromium, WebKit) : `e2e/distribution.spec.ts::reprise d’une partie après fermeture`, `e2e/distribution.spec.ts::reprise après fermeture au vote du tour 2`
+- [x] Reprise d'une partie après fermeture (Chromium, WebKit) : `e2e/distribution.spec.ts::reprise d’une partie après fermeture`, `e2e/distribution.spec.ts::tour 2 ouvert par le voisin de l’éliminé ; après fermeture au vote, l’éliminé n’est plus désignable`
+- [x] Pop-up du joueur, prénom de 20 caractères à 360 px, deux thèmes (UX-011) : `e2e/distribution.spec.ts::pop-up « C’est ton tour »`
+- [x] Ordre de distribution tiré au sort (F-010) : `e2e/distribution.spec.ts::l’ordre de choix des cartes est tiré au sort`
+- [x] Répartition déséquilibrée lancée avec le conseil (F-008) : `e2e/distribution.spec.ts::répartition déséquilibrée : un conseil s’affiche, la partie se lance quand même`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.

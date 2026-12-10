@@ -160,3 +160,77 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `e2e/roles-speciaux.spec.ts` (Chromium, WebKit).
 - Limites : le vote du Fantôme reste une règle orale (l'app ne compte pas les voix) ; e2e écrit
   après le code (jamais vu rouge) ; aucun essai sur un vrai téléphone.
+
+## F-008, UX-011, F-009, F-010 - Répartition conseillée, pop-up du joueur, premier à parler, ordre de distribution (livrés le 2026-12-07)
+
+- Stories : `docs/specs/stories/F-008-repartition-recommandee.story.md`,
+  `UX-011-distribution-prenom-en-grand.story.md`, `F-009-premier-a-parler.story.md`,
+  `F-010-ordre-distribution-aleatoire.story.md` ; spec F-001 Req-2, Req-4, Req-5 amendées ; RG-1 et
+  RG-4 (`docs/CONTEXT.md`) et ADR 001 réécrites.
+- F-008 : plus de Civils que d'infiltrés devient un conseil (`repartitionDesequilibree`) ; restent
+  bloquants au moins 1 infiltré et au moins 2 Civils (`auMoinsDeuxCivils`, « + » plafonné par
+  `peutAjouterInfiltre`).
+- UX-011 : pop-up modale `AnnonceJoueur` (prénom en grand, « C'est moi »), à chaque joueur et à
+  l'ouverture de l'écran ; cartes inactives tant qu'elle est ouverte ; état d'interface, non
+  enregistré.
+- F-009 : `voisinDeGauche` ouvre chaque tour après le 1er (joueur en vie suivant l'éliminé au vote,
+  Mr. White compris, compté depuis le Vengeur après une vengeance) ; `tirerPremier` ne sert plus
+  qu'au 1er tour ; règles du jeu de l'app mises à jour (FR, EN).
+- F-010 : `tirerOrdreDistribution` (Fisher-Yates, tiré en dernier au lancement), enregistré dans
+  `Partie.ordreDistribution`, validé par le dépôt ; partie d'avant F-010 distribuée dans l'ordre de
+  la liste.
+- Tests : unitaires du domaine et des écrans, e2e `e2e/distribution.spec.ts` (Chromium, WebKit) ;
+  aides e2e partagées `e2e/distribution-aides.ts`.
+- Limites : aucun essai sur un vrai téléphone ; la consigne sous la pop-up garde le prénom
+  (« Au tour de <prénom> : choisis une carte ») plutôt que « Choisis une carte » seul.
+
+## F-011 - Rôle spécial Cupidon (livré le 2026-12-07)
+
+- Story : `docs/specs/stories/F-011-cupidon.story.md` ; spec F-007 Req-12 ; ADR 002 amendé ;
+  arbitrages dans `docs/CONTEXT.md`. Gate : `docs/specs/gates/F-011-gate.md`.
+- Domaine : `'cupidon'` posé sur 2 cartes (`placerRolesSpeciaux`), lié = joueur de l'autre carte
+  (`lieDe`), `cartesARoleSpecial` ; `suiteDeLElimination` enchaîne lié emporté (`parDestin`),
+  vengeance, test de victoire (`src/partie/domain/partie.ts`) ; raison
+  `rolesSpeciauxTropNombreux` à la préparation.
+- Stockage et contrat : `parDestin` et `'cupidon'` acceptés par les gardes de la partie en cours,
+  de l'historique (import compris) et des réglages mémorisés ; lecture tolérante, sans migration.
+- Écrans : carte et tuile (lié connu ou inconnu), élimination par le destin, fin et historique,
+  règles du jeu FR/EN.
+- Tests : `src/partie/domain/cupidon.test.ts`, `src/ui/Cupidon.test.tsx`, e2e
+  `e2e/roles-speciaux.spec.ts::partie avec Cupidon`.
+- Limites : un seul rôle spécial par joueur (cumul = F-012) ; activer les rôles spéciaux coche
+  aussi Cupidon, donc à 3 ou 4 joueurs « Lancer » reste bloqué tant qu'on n'a pas décoché un rôle.
+
+## F-012 - Option « Cumuler les rôles spéciaux » (livré le 2026-12-07)
+
+- Story : `docs/specs/stories/F-012-cumul-roles-speciaux.story.md` ; spec F-007 Req-13 ; ADR 002
+  amendé ; arbitrages dans `docs/CONTEXT.md`. Gate : `docs/specs/gates/F-012-gate.md`.
+- Domaine : `placerRolesSpeciaux(..., cumul)`, `Carte.autresRolesSpeciaux`, accesseurs
+  `rolesDeCarte`, `rolesSpeciauxDe`, `aLeRoleSpecial`, `rolesSpeciauxReveles` (remplacent
+  `roleSpecialDe` / `roleSpecialRevele`) ; suite d'élimination : vengeance, puis liés du tour
+  (`emporterLiesOuTester`), puis victoire.
+- Préparation : case « Cumuler les rôles spéciaux » (`basculerCumul`), mémorisée, reprise par
+  « Rejouer » (`cumulRolesSpeciaux` dans la partie, le résultat et les réglages).
+- Écrans : carte, tuile, vote, élimination et fin à plusieurs rôles ; règles du jeu FR/EN.
+- Tests : `src/partie/domain/cumul.test.ts`, `src/ui/CumulRoles.test.tsx`, e2e
+  `e2e/roles-speciaux.spec.ts::partie aux rôles cumulés`.
+
+## UX-012 et finitions de l'audit UX/UI du 2026-12-10 (livré le 2026-12-10)
+
+- Audit : `docs/audits/2026-12-10-ux-ui.md`, constats 1 (UX-012, 🟠), 2, 3, 4, 5, 7 et 8 (🟡).
+- UX-012 : à l'égalité, « Annuler » et « Tirer au sort » / « Le Justicier tranche » dans une barre
+  fixe en bas, la raison du refus au-dessus ; consigne du vote masquée pendant l'égalité et le
+  choix du Justicier (`src/ui/ecrans/Vote.tsx`). Raison au vouvoiement (« Sélectionnez au moins
+  2 joueurs »), comme la consigne voisine ; EN inchangé.
+- Vote : au-delà de 6 joueurs, cartes basses (`.cibles--compactes`, 72 px) : « Égalité » à
+  l'écran jusqu'à 9 joueurs à 360 × 640.
+- Prénoms des tuiles, cartes de vote et de fin coupés aux espaces et traits d'union
+  (`overflow-wrap: break-word`) ; face revue d'une tuile au corps et au poids de la carte de
+  distribution ; « Retirer » de Mes paires d'un seul tenant ; à l'activation des rôles spéciaux,
+  la case « Cumuler » amenée au-dessus de la barre fixe (`amenerAuDessusDe`, `src/ui/defilement.ts`).
+- Tests : `src/ui/ecrans/TourDeVote.test.tsx`, `src/ui/RolesSpeciaux.test.tsx`,
+  `src/ui/defilement.test.ts`, e2e `e2e/ergonomie.spec.ts` (section « audit 2026-12-10 »,
+  Chromium et WebKit, vus rouges avant le correctif).
+- Limites : constats 6, 9, 10, 11 et 12 de l'audit non traités ; pas de césure automatique
+  (`hyphens`) : un mot seul plus large que la carte se coupe encore au milieu ; aucun essai sur un
+  vrai téléphone ni avec une police système agrandie.

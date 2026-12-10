@@ -156,6 +156,29 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
   })
 })
 
+describe('ordre de distribution (F-010)', () => {
+  // req: F-010
+  it('restitue l’ordre de distribution tiré', () => {
+    const { depot } = creer()
+    const partie: Partie = { ...PARTIE, ordreDistribution: [2, 0, 1] }
+    depot.enregistrer(partie)
+    expect(depot.lire()).toEqual(partie)
+  })
+
+  // req: F-010
+  it.each([
+    ['avec un doublon', [0, 0, 1]],
+    ['trop court', [0, 1]],
+    ['hors liste', [0, 1, 3]],
+    ['non entier', [0, 1, 1.5]],
+    ['qui n’est pas une liste', '012'],
+  ])('met de côté un ordre de distribution %s', (_cas, ordreDistribution) => {
+    const { depot } = creer()
+    stocker({ ...PARTIE, ordreDistribution })
+    expect(depot.lire()).toBeNull()
+  })
+})
+
 describe('partie en cours avec rôles spéciaux (F-007)', () => {
   const AVEC_ROLES: Partie = {
     ...PARTIE,
@@ -179,6 +202,47 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
   ] as const)('restitue à l’identique une partie au %s', (_cas, etat) => {
     const { depot } = creer()
     const partie: Partie = { ...AVEC_ROLES, etat }
+
+    depot.enregistrer(partie)
+
+    expect(depot.lire()).toEqual(partie)
+  })
+
+  // req: F-011
+  it('restitue à l’identique une partie avec Cupidon, à l’élimination d’un lié emporté', () => {
+    const { depot } = creer()
+    const partie: Partie = {
+      ...AVEC_ROLES,
+      cartes: [
+        { role: 'civil', joueurId: 'j1', roleSpecial: 'cupidon' },
+        { role: 'mrWhite', joueurId: 'j2', roleSpecial: 'cupidon' },
+        { role: 'undercover', joueurId: 'j3' },
+      ],
+      rolesSpeciaux: ['cupidon'],
+      eliminations: [
+        { tour: 1, joueurId: 'j1' },
+        { tour: 1, joueurId: 'j2', parDestin: true },
+      ],
+      etat: { nom: 'elimination', joueurId: 'j2' },
+    }
+
+    depot.enregistrer(partie)
+
+    expect(depot.lire()).toEqual(partie)
+  })
+
+  // req: F-012
+  it('restitue à l’identique une partie aux rôles cumulés', () => {
+    const { depot } = creer()
+    const partie: Partie = {
+      ...AVEC_ROLES,
+      cartes: [
+        { role: 'civil', joueurId: 'j1', roleSpecial: 'vengeur', autresRolesSpeciaux: ['cupidon'] },
+        { role: 'mrWhite', joueurId: 'j2', roleSpecial: 'cupidon' },
+        { role: 'undercover', joueurId: 'j3' },
+      ],
+      cumulRolesSpeciaux: true,
+    }
 
     depot.enregistrer(partie)
 
@@ -210,6 +274,21 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
     [
       'marque du Vengeur invalide',
       { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parVengeur: 1 }] },
+    ],
+    [
+      'rôle cumulé inconnu',
+      {
+        ...AVEC_ROLES,
+        cartes: [
+          { role: 'civil', joueurId: 'j1', autresRolesSpeciaux: ['sorcier'] },
+          ...AVEC_ROLES.cartes.slice(1),
+        ],
+      },
+    ],
+    ['option de cumul invalide', { ...AVEC_ROLES, cumulRolesSpeciaux: false }],
+    [
+      'marque du destin invalide',
+      { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parDestin: 'oui' }] },
     ],
     ['ex aequo invalides', { ...AVEC_ROLES, etat: { nom: 'vote', tirage: null, exAequo: 'j1' } }],
     ['vengeance sans Vengeur', { ...AVEC_ROLES, etat: { nom: 'vengeance' } }],

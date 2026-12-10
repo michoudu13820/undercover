@@ -17,6 +17,8 @@ export interface Carte {
   role: Role
   joueurId: string | null
   roleSpecial?: RoleSpecial
+  /** Rôles suivants du même joueur, avec l'option de cumul seulement (F-012). */
+  autresRolesSpeciaux?: readonly RoleSpecial[]
 }
 
 /** Entier dans [0, borne) tiré par l'aléatoire injecté. */
@@ -43,11 +45,24 @@ export function melangerCartes(
     ...Array<Role>(configuration.undercover).fill('undercover'),
     ...Array<Role>(configuration.mrWhite).fill('mrWhite'),
   ]
-  for (let i = roles.length - 1; i > 0; i--) {
+  return melanger(roles, aleatoire).map((role) => ({ role, joueurId: null }))
+}
+
+/** Mélange de Fisher-Yates ; un aléatoire à 0.99 garde l'ordre d'origine. */
+function melanger<T>(elements: T[], aleatoire: Aleatoire): T[] {
+  for (let i = elements.length - 1; i > 0; i--) {
     const j = indiceAuHasard(aleatoire, i + 1)
-    ;[roles[i], roles[j]] = [roles[j], roles[i]]
+    ;[elements[i], elements[j]] = [elements[j], elements[i]]
   }
-  return roles.map((role) => ({ role, joueurId: null }))
+  return elements
+}
+
+/** Ordre de choix des cartes (F-010) : indices des joueurs, tirés au sort, chacun une fois. */
+export function tirerOrdreDistribution(nbJoueurs: number, aleatoire: Aleatoire): number[] {
+  return melanger(
+    Array.from({ length: nbJoueurs }, (_, i) => i),
+    aleatoire,
+  )
 }
 
 /** L'un des deux mots, tiré au hasard, devient celui des Civils ; l'autre celui des Undercover. */

@@ -41,3 +41,46 @@ Forme des données (lecture tolérante, sans montée de `schemaVersion`) :
 - Les specs F-001 (Req-6, Req-8) renvoient à F-007 quand l'option est active.
 - Aucune migration : un champ absent vaut « aucun rôle spécial ».
 - Le vote du Fantôme reste une règle orale (ADR 001 : l'app ne décompte pas les voix).
+
+## Amendement du 2026-12-07 : Cupidon (F-011)
+
+Demande et arbitrages de l'utilisateur du 2026-12-07 (story
+`docs/specs/stories/F-011-cupidon.story.md`) :
+- Quatrième rôle spécial, **Cupidon**, posé sur **2 cartes** tirées au hasard, tout camp : les deux
+  joueurs qui les tirent sont liés par le destin. Chacun le découvre sur sa carte, avec le nom de
+  l'autre (ou, si l'autre n'a pas encore choisi sa carte, l'invitation à revoir sa carte au tour de
+  parole).
+- Un lié éliminé (vote, Vengeur) emporte l'autre, au même tour, « par le destin » ; un Mr. White
+  emporté fait sa devinette. Ordre : élimination → devinette éventuelle → élimination du lié →
+  devinette éventuelle → vengeance éventuelle → un seul test de victoire.
+- Toujours un seul rôle spécial par joueur (Q-3) : un lié n'est jamais Vengeur, Fantôme ni
+  Justicier. Le cumul est une demande à part (F-012, backlog).
+- Les rôles cochés ne doivent pas demander plus de cartes que de joueurs (Cupidon compte pour
+  deux) : sinon « Lancer » est refusé, raison affichée. Cela remplace « aucun minimum en plus de
+  RG-1 » quand Cupidon est coché.
+- Victoire par camp inchangée ; le premier à parler reste le voisin de l'éliminé au vote (F-009),
+  l'élimination par le destin ne compte pas.
+
+Forme des données (lecture tolérante, sans montée de `schemaVersion`) : `RoleSpecial` gagne
+`'cupidon'` ; `Elimination.parDestin?` et `ResultatDePartie.eliminations[].parDestin?`,
+facultatifs, refusés par les gardes s'ils valent autre chose que `true`.
+
+## Amendement du 2026-12-07 : cumul des rôles spéciaux (F-012)
+
+Arbitrages de l'utilisateur du 2026-12-07 (story
+`docs/specs/stories/F-012-cumul-roles-speciaux.story.md`) ; Q-3 devient une option :
+- Case « Cumuler les rôles spéciaux », décochée par défaut, affichée quand les rôles spéciaux sont
+  activés ; mémorisée et reprise par « Rejouer ». Cochée, la limite « pas plus de cartes à rôle
+  spécial que de joueurs » (F-011) ne s'applique plus.
+- Placement avec cumul : chaque rôle sur une carte tirée au hasard parmi toutes celles qui ne
+  l'ont pas déjà ; Cupidon sur 2 cartes différentes ; Vengeur jamais sur une carte Mr. White.
+- Révélation : tous les rôles d'un joueur à son élimination et à la fin ; le Justicier qui tranche
+  ne révèle que le Justicier.
+- Ordre : élimination → devinette éventuelle → vengeance si l'éliminé est le Vengeur → liés encore
+  en vie des éliminés du tour, dans l'ordre des éliminations (chacun avec sa devinette et, s'il est
+  le Vengeur, sa vengeance) → un seul test de victoire.
+
+Forme des données (lecture tolérante, sans montée de `schemaVersion`) : `Carte.roleSpecial?` garde
+le premier rôle, `Carte.autresRolesSpeciaux?` les suivants ; même forme pour
+`ResultatDePartie.joueurs[]` ; `Partie.cumulRolesSpeciaux?: true`,
+`ResultatDePartie.cumulRolesSpeciaux?: true`, `ReglagesMemorises.cumulRolesSpeciaux?: boolean`.

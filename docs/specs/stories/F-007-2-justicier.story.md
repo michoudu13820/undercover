@@ -45,7 +45,7 @@ Then  l'écran de vote s'affiche, personne n'est éliminé, Alice reste révél�
 [F-007.Req-6, Req-4]
 
 When  je choisis "Égalité" et ne sélectionne qu'Alice
-Then  la validation est impossible avec la raison "Sélectionne au moins 2 joueurs"
+Then  la validation est impossible avec la raison "Sélectionnez au moins 2 joueurs"
 [F-007.Req-6 - cas limite, inchangé]
 
 Given l'éliminé choisi par le Justicier est Mr. White

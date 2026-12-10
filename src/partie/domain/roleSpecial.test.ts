@@ -3,7 +3,7 @@ import type { Aleatoire } from '../../partage/aleatoire'
 import type { Carte } from './attribution'
 import type { Role } from './joueur'
 import type { Partie } from './partie'
-import { placerRolesSpeciaux, roleSpecialDe, roleSpecialRevele } from './roleSpecial'
+import { placerRolesSpeciaux, rolesSpeciauxDe, rolesSpeciauxReveles } from './roleSpecial'
 
 const fixe = (valeur: number): Aleatoire => ({ suivant: () => valeur })
 const cartesDe = (roles: Role[]): Carte[] => roles.map((role) => ({ role, joueurId: null }))
@@ -80,14 +80,14 @@ function partie(changements: Partial<Partie> = {}): Partie {
 describe('rôle spécial d’un joueur et révélation', () => {
   // req: F-007.Req-3
   it('le rôle spécial d’un joueur est celui de sa carte, null sans rôle spécial', () => {
-    expect(roleSpecialDe(partie(), 'j2')).toBe('fantome')
-    expect(roleSpecialDe(partie(), 'j3')).toBeNull()
+    expect(rolesSpeciauxDe(partie(), 'j2')).toEqual(['fantome'])
+    expect(rolesSpeciauxDe(partie(), 'j3')).toEqual([])
   })
 
   // req: F-007.Req-4
   it('un rôle spécial reste secret tant que le joueur est en vie et non révélé', () => {
-    expect(roleSpecialRevele(partie(), 'j1')).toBeNull()
-    expect(roleSpecialRevele(partie(), 'j2')).toBeNull()
+    expect(rolesSpeciauxReveles(partie(), 'j1')).toEqual([])
+    expect(rolesSpeciauxReveles(partie(), 'j2')).toEqual([])
   })
 
   // req: F-007.Req-4
@@ -95,11 +95,11 @@ describe('rôle spécial d’un joueur et révélation', () => {
     const p = partie({
       joueurs: partie().joueurs.map((j) => (j.id === 'j2' ? { ...j, elimine: true } : j)),
     })
-    expect(roleSpecialRevele(p, 'j2')).toBe('fantome')
+    expect(rolesSpeciauxReveles(p, 'j2')).toEqual(['fantome'])
   })
 
   // req: F-007.Req-4
   it('le Justicier qui a tranché reste révélé', () => {
-    expect(roleSpecialRevele(partie({ justicierRevele: true }), 'j1')).toBe('justicier')
+    expect(rolesSpeciauxReveles(partie({ justicierRevele: true }), 'j1')).toEqual(['justicier'])
   })
 })

@@ -12,7 +12,7 @@ const appliquer = (etat: EtatPreparation, ...actions: ActionPreparation[]) =>
   actions.reduce(reduirePreparation, etat)
 const activer: ActionPreparation = { type: 'activerRolesSpeciaux', actif: true }
 const desactiver: ActionPreparation = { type: 'activerRolesSpeciaux', actif: false }
-const basculer = (role: 'fantome' | 'vengeur' | 'justicier'): ActionPreparation => ({
+const basculer = (role: 'fantome' | 'vengeur' | 'justicier' | 'cupidon'): ActionPreparation => ({
   type: 'basculerRoleSpecial',
   role,
 })
@@ -25,15 +25,17 @@ describe('rôles spéciaux à la préparation', () => {
   })
 
   // req: F-007.Req-1
-  it('activés, les trois rôles sont cochés ; chacun se décoche et se recoche', () => {
+  // req: F-011
+  it('activés, les quatre rôles sont cochés ; chacun se décoche et se recoche', () => {
     const active = appliquer(creerPreparation(CINQ), activer)
-    expect(active.rolesSpeciaux).toEqual(['fantome', 'vengeur', 'justicier'])
+    expect(active.rolesSpeciaux).toEqual(['fantome', 'vengeur', 'justicier', 'cupidon'])
     const sansVengeur = appliquer(active, basculer('vengeur'))
-    expect(sansVengeur.rolesSpeciaux).toEqual(['fantome', 'justicier'])
+    expect(sansVengeur.rolesSpeciaux).toEqual(['fantome', 'justicier', 'cupidon'])
     expect(appliquer(sansVengeur, basculer('vengeur')).rolesSpeciaux).toEqual([
       'fantome',
       'vengeur',
       'justicier',
+      'cupidon',
     ])
     expect(appliquer(active, desactiver).rolesSpeciaux).toBeNull()
   })
@@ -51,13 +53,75 @@ describe('rôles spéciaux à la préparation', () => {
       basculer('fantome'),
       basculer('vengeur'),
       basculer('justicier'),
+      basculer('cupidon'),
     )
     expect(raisonLancementImpossible(aucun)).toBe('rolesSpeciauxAucun')
   })
 
   // req: F-007.Req-1
   it('3 joueurs et 3 rôles : lancement accepté', () => {
-    const trois = appliquer(creerPreparation(['Alice', 'Bruno', 'Chloé']), activer)
+    const trois = appliquer(
+      creerPreparation(['Alice', 'Bruno', 'Chloé']),
+      activer,
+      basculer('cupidon'),
+    )
+    expect(raisonLancementImpossible(trois)).toBeNull()
+  })
+
+  // req: F-011
+  it('plus de cartes à rôle spécial que de joueurs : lancement refusé, raison affichée', () => {
+    // 4 joueurs, 4 rôles : 5 cartes nécessaires (Cupidon en prend deux).
+    const quatre = appliquer(creerPreparation(CINQ.slice(0, 4)), activer)
+    expect(raisonLancementImpossible(quatre)).toBe('rolesSpeciauxTropNombreux')
+    expect(raisonLancementImpossible(appliquer(quatre, basculer('fantome')))).toBeNull()
+    expect(raisonLancementImpossible(appliquer(creerPreparation(CINQ), activer))).toBeNull()
+  })
+
+  // req: F-012
+  it('cumul : décoché par défaut ; coché, la limite de cartes ne s’applique plus', () => {
+    const quatre = appliquer(creerPreparation(CINQ.slice(0, 4)), activer)
+    expect(quatre.cumul).toBe(false)
+    const cumul = appliquer(quatre, { type: 'basculerCumul' })
+    expect(cumul.cumul).toBe(true)
+    expect(raisonLancementImpossible(cumul)).toBeNull()
+    expect(estModifiee(quatre, cumul)).toBe(true)
+    // Désactiver les rôles spéciaux retire aussi le cumul.
+    expect(appliquer(cumul, desactiver).cumul).toBe(false)
+    // Sans rôles spéciaux, la case n'a pas d'effet.
+    expect(appliquer(creerPreparation(CINQ), { type: 'basculerCumul' }).cumul).toBe(false)
+  })
+
+  // req: F-012
+  it('le cumul est gardé quand la liste change, et repris des réglages mémorisés', () => {
+    const cumul = appliquer(
+      creerPreparation(CINQ),
+      activer,
+      { type: 'basculerCumul' },
+      {
+        type: 'retirer',
+        index: 0,
+      },
+    )
+    expect(cumul.cumul).toBe(true)
+    const reprise = creerPreparation(CINQ, {
+      configuration: { undercover: 1, mrWhite: 0 },
+      rolesSpeciaux: ['vengeur'],
+      cumul: true,
+    })
+    expect(reprise.cumul).toBe(true)
+    expect(creerPreparation(CINQ).cumul).toBe(false)
+  })
+
+  // req: F-011
+  it('3 joueurs, Cupidon seul : lancement accepté', () => {
+    const trois = appliquer(
+      creerPreparation(['Alice', 'Bruno', 'Chloé']),
+      activer,
+      basculer('fantome'),
+      basculer('vengeur'),
+      basculer('justicier'),
+    )
+    expect(trois.rolesSpeciaux).toEqual(['cupidon'])
     expect(raisonLancementImpossible(trois)).toBeNull()
   })
 
@@ -67,7 +131,7 @@ describe('rôles spéciaux à la préparation', () => {
       type: 'retirer',
       index: 0,
     })
-    expect(etat.rolesSpeciaux).toEqual(['vengeur', 'justicier'])
+    expect(etat.rolesSpeciaux).toEqual(['vengeur', 'justicier', 'cupidon'])
   })
 
   // req: F-007.Req-1
@@ -93,10 +157,13 @@ describe('réglages de la dernière partie lancée (audit 2026-12-04, constat 29
   })
 
   it('répartition invalide pour la liste (ou moins de 3 joueurs) : proposition par défaut', () => {
-    const tropDInfiltres = { configuration: { undercover: 3, mrWhite: 2 }, rolesSpeciaux: null }
-    expect(creerPreparation(CINQ, tropDInfiltres).configuration).toEqual(
+    const unSeulCivil = { configuration: { undercover: 3, mrWhite: 1 }, rolesSpeciaux: null }
+    expect(creerPreparation(CINQ, unSeulCivil).configuration).toEqual(
       creerPreparation(CINQ).configuration,
     )
+    // F-008 : autant d'infiltrés que de Civils reste valide, donc reproposé.
+    const equilibre = { configuration: { undercover: 2, mrWhite: 1 }, rolesSpeciaux: null }
+    expect(creerPreparation(CINQ, equilibre).configuration).toEqual({ undercover: 2, mrWhite: 1 })
     expect(creerPreparation(['Alice'], reglages).configuration).toBeNull()
   })
 

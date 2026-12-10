@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import type { Aleatoire } from '../../partage/aleatoire'
 import type { Carte } from './attribution'
 import type { Joueur, Role } from './joueur'
-import { ordreDeParole, roleDe, tirerParmi, tirerPremier, vainqueur, type Table } from './regles'
+import {
+  ordreDeParole,
+  roleDe,
+  tirerParmi,
+  tirerPremier,
+  vainqueur,
+  voisinDeGauche,
+  type Table,
+} from './regles'
 
 /** Table : un joueur par rôle donné, carte i au joueur i ; `elimines` = indices éliminés. */
 function table(roles: Role[], elimines: number[] = []): Table {
@@ -51,6 +59,19 @@ describe('règles du tour de parole et de la victoire', () => {
     const t = table(['civil', 'civil', 'undercover', 'civil'], [0])
 
     expect([0, 0.34, 0.67, 0.99].map((v) => tirerPremier(t, fixe(v)))).toEqual([1, 2, 3, 3])
+  })
+
+  // req: F-009
+  it('voisin de gauche : premier joueur en vie après l’éliminé, en bouclant, Mr. White compris', () => {
+    const t = table(['civil', 'mrWhite', 'undercover', 'civil'], [2, 3])
+    expect(voisinDeGauche(t, 'j1')).toBe(1)
+    expect(voisinDeGauche(t, 'j3')).toBe(0)
+    expect(voisinDeGauche(t, 'j4')).toBe(0)
+  })
+
+  // req: F-009
+  it('voisin de gauche : aucun joueur en vie, aucun voisin', () => {
+    expect(voisinDeGauche(table(['civil', 'undercover'], [0, 1]), 'j1')).toBeNull()
   })
 
   // req: F-001.Req-6

@@ -22,13 +22,17 @@ const motsDansLeDom = () =>
     document.body.innerHTML.includes(mot),
   )
 
-/** Ouvre l'app avec une liste mémorisée et lance la partie. */
-async function lancer(noms = NOMS, options: OptionsDemarrage = {}) {
+/** UX-011 : le joueur annoncé ferme la pop-up « C'est ton tour » avant de choisir sa carte. */
+const cestMoi = () => userEvent.click(screen.getByRole('button', { name: 'C’est moi' }))
+
+/** Ouvre l'app avec une liste mémorisée, lance la partie et ferme la pop-up du 1er joueur. */
+async function lancer(noms = NOMS, options: OptionsDemarrage = {}, fermerAnnonce = true) {
   dependancesDeTest().depotJoueursMemorises.memoriser(noms)
   const app = demarrerApp(options)
   await userEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }))
   await userEvent.click(screen.getByRole('button', { name: 'Lancer' }))
   await screen.findByRole('heading', { name: 'Distribution des mots' })
+  if (fermerAnnonce) await cestMoi()
   return app
 }
 
@@ -39,14 +43,18 @@ const cartePrise = (numero: number, nom: string) =>
   within(paquet()).getByRole('button', { name: `Carte ${numero}, prise par ${nom}` })
 const oui = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' })
 const non = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' })
-const recacher = () => userEvent.click(screen.getByText(RECACHER))
+/** Recache la carte ; s'il reste un joueur, sa pop-up s'ouvre (UX-011) et `fermer` la ferme. */
+async function recacher(fermer = false) {
+  await userEvent.click(screen.getByText(RECACHER))
+  if (fermer && screen.queryByRole('dialog')) await cestMoi()
+}
 
 /** Chaque joueur, dans l'ordre, prend la carte de même rang (Alice la 1, Bruno la 2…). */
 async function distribuer(noms = NOMS, jusqua?: string) {
   for (const [i, nom] of noms.entries()) {
     if (nom === jusqua) return
     await userEvent.click(carte(i + 1))
-    await recacher()
+    await recacher(noms[i + 1] !== jusqua)
   }
 }
 
@@ -60,6 +68,71 @@ function passerEnArrierePlanPuisRevenir() {
   changer('hidden')
   changer('visible')
 }
+
+describe('pop-up « C’est ton tour » avant le choix de la carte (UX-011)', () => {
+  const annonce = () => screen.getByRole('dialog')
+
+  // source: UX-011 (docs/specs/stories/UX-011-distribution-prenom-en-grand.story.md)
+  it('annonce le joueur en grand, dans une fenêtre modale ; les cartes attendent « C’est moi »', async () => {
+    await lancer(NOMS, {}, false)
+
+    expect(annonce()).toHaveAccessibleName('Alice')
+    expect(annonce()).toHaveAttribute('aria-modal', 'true')
+    expect(within(annonce()).getByText('Alice')).toHaveClass('annonce-joueur__nom')
+    expect(within(annonce()).getByText('C’est ton tour')).toBeInTheDocument()
+    expect(within(annonce()).getByRole('button', { name: 'C’est moi' })).toHaveFocus()
+    for (const bouton of boutonsDuPaquet()) expect(bouton).toBeDisabled()
+    expect(motsDansLeDom()).toEqual([])
+  })
+
+  // source: UX-011
+  it('Échap ne la ferme pas : seul « C’est moi » la ferme, puis le joueur choisit sa carte', async () => {
+    await lancer(NOMS, {}, false)
+
+    await userEvent.keyboard('{Escape}')
+    expect(annonce()).toBeInTheDocument()
+
+    await cestMoi()
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    for (const bouton of boutonsDuPaquet()) expect(bouton).toBeEnabled()
+    expect(carte(1)).toHaveFocus()
+  })
+
+  // source: UX-011
+  it('s’ouvre à nouveau pour le joueur suivant, avec son prénom', async () => {
+    await lancer()
+    await userEvent.click(carte(1))
+
+    await recacher()
+
+    expect(annonce()).toHaveAccessibleName('Bruno')
+    for (const bouton of boutonsDuPaquet()) expect(bouton).toBeDisabled()
+  })
+
+  // source: UX-011
+  it('au rechargement, s’ouvre à nouveau pour le joueur courant, même après « C’est moi »', async () => {
+    const app = await lancer()
+
+    app.unmount()
+    demarrerApp()
+
+    expect(annonce()).toHaveAccessibleName('Alice')
+    expect(motsDansLeDom()).toEqual([])
+  })
+
+  // source: UX-011
+  it('en anglais : « Your turn » et « It’s me »', async () => {
+    dependancesDeTest().depotJoueursMemorises.memoriser(NOMS)
+    demarrerApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'New game' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+
+    expect(await screen.findByText('Your turn')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'It’s me' })).toBeInTheDocument()
+  })
+})
 
 describe('lancement et distribution des mots', () => {
   // req: F-001.Req-2
@@ -176,7 +249,7 @@ describe('lancement et distribution des mots', () => {
 
     await userEvent.click(carte(4))
     expect(screen.getByText(MOT_UNDERCOVER)).toBeInTheDocument()
-    await recacher()
+    await recacher(true)
 
     await userEvent.click(carte(5))
     expect(screen.getByText('Tu es Mr. White')).toBeInTheDocument()
@@ -188,7 +261,7 @@ describe('lancement et distribution des mots', () => {
     await lancer()
     await userEvent.click(carte(3))
 
-    await recacher()
+    await recacher(true)
 
     expect(motsDansLeDom()).toEqual([])
     expect(cartePrise(3, 'Alice')).toBeDisabled()
@@ -232,6 +305,7 @@ describe('lancement et distribution des mots', () => {
 
     expect(screen.getByRole('heading', { name: 'Distribution des mots' })).toBeInTheDocument()
     expect(motsDansLeDom()).toEqual([])
+    await cestMoi()
     expect(carte(3)).toBeEnabled()
     expect(carte(1)).toBeDisabled()
     expect(partieStockee().etat).toEqual({
@@ -276,6 +350,8 @@ describe('lancement et distribution des mots', () => {
     app.unmount()
     demarrerApp()
 
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('Chloé')
+    await cestMoi()
     expect(screen.getByText('Au tour de Chloé : choisis une carte.')).toBeInTheDocument()
     expect(cartePrise(1, 'Alice')).toHaveTextContent(/^Ali\.$/)
     expect(cartePrise(2, 'Bruno')).toHaveTextContent(/^Bru\.$/)

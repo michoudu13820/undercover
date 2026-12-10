@@ -1,0 +1,4 @@
+#!/bin/sh
+# Hook git versionné (core.hooksPath = .githooks, posé par `npm install` via le script « prepare »).
+# Refuse le push si un contrôle de la CI échoue en local. Urgence : git push --no-verify.
+exec sh scripts/verifier_avant_push.sh

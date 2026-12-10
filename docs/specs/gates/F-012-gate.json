@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "skill": "qa-gate",
+  "perimetre": "F-012",
+  "verdict": "CONCERNS",
+  "criteres": [
+    {
+      "id": "F-012",
+      "statut": "COUVERT",
+      "execution": "VERT",
+      "tests": [
+        {
+          "fichier": "src/partie/domain/cumul.test.ts",
+          "nom": "placement avec cumul (F-012)"
+        },
+        {
+          "fichier": "src/partie/domain/cumul.test.ts",
+          "nom": "enchaînement Vengeur et Cupidon (F-012)"
+        },
+        {
+          "fichier": "src/partie/domain/preparationRolesSpeciaux.test.ts",
+          "nom": "cumul : décoché par défaut ; coché, la limite de cartes ne s’applique plus"
+        },
+        {
+          "fichier": "src/ui/CumulRoles.test.tsx",
+          "nom": "une carte à plusieurs rôles ; vengeance, puis le lié emporté ; « Rejouer » garde le cumul"
+        },
+        {
+          "fichier": "src/partie/domain/resultat.test.ts",
+          "nom": "cumul : publie tous les rôles d’un joueur et l’option ; « Rejouer » les reprend"
+        },
+        {
+          "fichier": "e2e/roles-speciaux.spec.ts",
+          "nom": "partie aux rôles cumulés : 3 joueurs, quatre rôles, vengeance puis le lié emporté"
+        }
+      ],
+      "note": "Ordre choisi par l'utilisateur : vengeance, puis le lié emporté."
+    }
+  ],
+  "orphelins": [],
+  "justification_waiver": ""
+}

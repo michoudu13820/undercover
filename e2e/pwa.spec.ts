@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { cestMoi } from './distribution-aides'
 
 /** En-têtes Netlify de `netlify.toml` (SEC-001) : bloc `[[headers]]` du chemin donné. */
 function enTetesNetlify(chemin: string): Record<string, string> {
@@ -55,6 +56,7 @@ test.describe('avec la CSP de production', () => {
       await page.getByRole('button', { name: 'Ajouter' }).click()
     }
     await page.getByRole('button', { name: 'Lancer' }).click()
+    await cestMoi(page)
     await page.getByRole('button', { name: 'Carte 1', exact: true }).click()
 
     await expect(page.getByTestId('mot-revele')).toBeVisible()

@@ -1,10 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
+import { cestMoi, distribuer } from './distribution-aides'
 
-const recacher = (page: Page) =>
-  page.getByRole('button', { name: /Touche la carte pour la recacher/ }).press('Enter')
-
-/** Joue une partie à 3 jusqu'à la victoire des Civils ; rend les mots vus, dans l'ordre des joueurs. */
+/** Joue une partie à 3 jusqu'à la victoire des Civils ; rend les mots vus et l'intrus. */
 async function jouerJusquALaVictoire(page: Page, noms: string[]) {
   await page.getByRole('button', { name: 'Nouvelle partie' }).click()
   for (const nom of noms) {
@@ -12,16 +10,10 @@ async function jouerJusquALaVictoire(page: Page, noms: string[]) {
     await page.getByRole('button', { name: 'Ajouter' }).click()
   }
   await page.getByRole('button', { name: 'Lancer' }).click()
-  const mots: string[] = []
-  for (const numero of [1, 2, 3]) {
-    await page
-      .getByRole('list', { name: 'Cartes' })
-      .getByRole('button', { name: `Carte ${numero}`, exact: true })
-      .click()
-    mots.push((await page.getByTestId('mot-revele').textContent()) ?? '')
-    await recacher(page)
-  }
-  const intrus = noms[mots.findIndex((mot) => mots.filter((m) => m === mot).length === 1)]
+  // L'ordre de choix des cartes est tiré au sort (F-010) : chaque mot est rattaché à son joueur.
+  const tirages = await distribuer(page, noms.length)
+  const mots = tirages.map(({ mot }) => mot)
+  const intrus = tirages[mots.findIndex((mot) => mots.filter((m) => m === mot).length === 1)].nom
   await page.getByRole('button', { name: 'Passer au vote' }).click()
   await page
     .getByRole('list', { name: 'Désigner l’éliminé' })
@@ -136,6 +128,7 @@ test('en anglais, la partie distribue des mots de la banque EN', async ({ page }
   }
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page.getByRole('heading', { name: 'Word reveal' })).toBeVisible()
+  await cestMoi(page, 'It’s me')
   await page
     .getByRole('list', { name: 'Cards' })
     .getByRole('button', { name: 'Card 1', exact: true })
