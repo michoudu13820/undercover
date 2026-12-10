@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "verifier": "sh scripts/verifier_avant_push.sh"
   },
   "dependencies": {
     "lucide-react": "^1.86.0",
