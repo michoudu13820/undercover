@@ -614,10 +614,10 @@ test('finitions de l’audit du 2026-12-07 : cumul séparé, prénom long lisibl
 
   // Constat 11 : les champs de Mes paires occupent toute la largeur du formulaire.
   await page.getByRole('button', { name: 'Mes paires' }).click()
-  const champ = page.locator('.paires__formulaire .champ__saisie').first()
+  const champ = page.getByRole('textbox', { name: 'Premier mot' })
   const largeurs = await champ.evaluate((e) => ({
     champ: e.getBoundingClientRect().width,
-    formulaire: (e.closest('.paires__formulaire') as HTMLElement).getBoundingClientRect().width,
+    formulaire: (e.closest('form') as HTMLElement).getBoundingClientRect().width,
   }))
   expect(largeurs.champ).toBeGreaterThan(largeurs.formulaire * 0.9)
   await page.getByRole('button', { name: 'Retour' }).click()
@@ -629,8 +629,10 @@ test('finitions de l’audit du 2026-12-07 : cumul séparé, prénom long lisibl
     await page.getByRole('button', { name: 'Ajouter' }).click()
   }
   await page.getByRole('switch', { name: 'Ajouter des rôles spéciaux' }).click()
-  const cumul = page.locator('.role-special--cumul')
-  expect(await cumul.evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('solid')
+  const cumul = page.getByRole('checkbox', { name: /^Cumuler les rôles spéciaux/ })
+  expect(
+    await cumul.evaluate((e) => getComputedStyle(e.closest('label') as HTMLElement).borderTopStyle),
+  ).toBe('solid')
   await page.getByRole('switch', { name: 'Ajouter des rôles spéciaux' }).click()
   await page.getByRole('button', { name: 'Lancer' }).click()
 
@@ -659,7 +661,10 @@ test('finitions de l’audit du 2026-12-07 : cumul séparé, prénom long lisibl
   await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByText('Tour 2')).toBeVisible()
-  const camp = page.locator('.tuile--eliminee .carte__aide').first()
+  const camp = page
+    .getByRole('list', { name: 'Ordre de parole' })
+    .getByRole('button', { name: /Bruno/ })
+    .getByText('Civil', { exact: true })
   expect(await camp.evaluate((e) => getComputedStyle(e).fontWeight)).toBe('400')
 })
 
@@ -785,7 +790,9 @@ test('tuile revue : pouvoirs et rôle spécial au même corps et au même poids 
     .getByRole('button', { name: /Alice/ })
     .click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
-  const face = page.locator('.tuile.carte--retournee')
+  const face = page
+    .getByRole('list', { name: 'Ordre de parole' })
+    .getByRole('button', { name: /Alice/ })
   await expect(face.getByText('Rôle spécial : Justicier')).toBeVisible()
 
   const [revue, distribution] = await face.evaluate((tuile) => {
