@@ -46,6 +46,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-021 | Statistiques et titres par joueur (fiche joueur ouverte depuis le classement) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
 | F-023 | Renommer / fusionner un joueur depuis sa fiche (réécriture de l'historique, ADR 003) - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-11) | post-v1 | - |
 | F-022 | Écran Réglages : langue, thème, taille du texte, animations, vibrations (aucun son) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
+| F-026 | Polices « enquête » auto-hébergées : Black Ops One (titres, mot secret, rôle révélé), Stardos Stencil (tampons) (`docs/specs/details/METIER/F-026-polices-enquete.spec.md`) | P2 | S | 🔵 Pending | post-v1 | - |
 
 F-015 à F-024 : améliorations proposées par `product-owner` et retenues par l'utilisateur le
 2026-12-10, une fiche de proposition chacune ; questions ouvertes tranchées au `/product-spec` de
