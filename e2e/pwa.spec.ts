@@ -115,3 +115,30 @@ test('après une première visite, l’app s’ouvre et une partie se lance sans
   await page.getByRole('button', { name: 'Lancer' }).click()
   await expect(page.getByRole('heading', { name: 'Distribution des mots' })).toBeVisible()
 })
+
+// req: F-026.Req-3
+test('après une première visite, les polices « enquête » se chargent hors ligne depuis le cache', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Nouvelle partie' })).toBeVisible()
+
+  // Chargées à la demande : demandées explicitement, sans réseau.
+  const chargees = await page.evaluate(async () => {
+    const faces = await Promise.all([
+      document.fonts.load("1em 'Black Ops One'", 'Undercover'),
+      document.fonts.load("bold 1em 'Stardos Stencil'", 'GAGNANT'),
+    ])
+    return faces.flat().map((f) => `${f.family.replace(/["']/g, '')} ${f.status}`)
+  })
+  expect(chargees).toEqual(['Black Ops One loaded', 'Stardos Stencil loaded'])
+})

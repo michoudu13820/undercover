@@ -293,6 +293,25 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `src/historique/infrastructure/depotJoueursMemorises.test.ts`, `src/ui/SectionMots.test.tsx`,
   e2e `e2e/mots.spec.ts` (Chromium, WebKit).
 
+## F-026 - Polices « enquête » (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-026-polices-enquete.spec.md` (choix de l'agent en Notes).
+- Polices auto-hébergées, sous-ensemble latin de Google Fonts, SIL OFL 1.1 (licence à côté) :
+  `src/assets/fonts/black-ops-one/` (400, 31 Ko) et `src/assets/fonts/stardos-stencil/` (700,
+  14 Ko), 45 Ko au total ; aucune dépendance npm, CSP `font-src 'self'` inchangée.
+- `src/styles/tokens.css` : deux `@font-face` (`swap`, `unicode-range`), jetons `--font-titre` et
+  `--font-tampon` (repli `--font-sans`). `src/styles/app.css` : Black Ops One sur les titres
+  d'écran, le mot secret et le rôle révélé (`font-synthesis: none`, gras gardé pour le repli) ;
+  tampons Stardos Stencil (capitales CSS, bordure `currentColor`, statiques) pour « Gagnant »,
+  « Éliminé… », l'origine de la désignation et les badges de rôle spécial ; « Gagnant » et
+  « Éliminé… » inclinés de −2° ; `.carte-fin__speciaux` passe de `xs` à `sm`.
+- Mot de plus de 12 caractères : classe `carte__mot--long` posée par `FaceCarte`
+  (`--font-size-lg`, coupé dans le mot). `vite.config.ts` : `woff2` pré-caché.
+- Crédits dans `README.md`.
+- Tests : `src/styles/polices.test.ts`, `src/ui/PolicesEnquete.test.tsx`, e2e
+  `e2e/polices.spec.ts` (Chromium, WebKit) et `e2e/pwa.spec.ts` (hors ligne).
+- Limites : rendu des polices non vérifié sur appareils réels (Safari iOS, Chrome Android).
+
 ## F-024 - Protéger l'historique et installer l'app (livré le 2026-12-11)
 
 - Spec : `docs/specs/details/METIER/F-024-proteger-historique-installer.spec.md` (choix de l'agent

@@ -11,6 +11,9 @@ l'app, sur l'accueil et dans Réglages → À propos.
 
 - Numéro de version de l'app affiché en bas de l'accueil et dans Réglages → À propos, avec un lien
   vers ce journal des versions (F-025)
+- Ambiance « enquête » : titres, mot secret et rôle révélé en police pochoir Black Ops One,
+  mentions « Gagnant », « Éliminé » et rôles spéciaux façon tampon (Stardos Stencil) ; polices
+  intégrées à l'app, disponibles hors ligne (F-026)
 
 ## [1.6.0] - 2026-12-11
 

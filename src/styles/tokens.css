@@ -1,5 +1,30 @@
 /* Tokens du design system (baseline de la ferme, design-system-baseline.md).
    Toute couleur, rayon ou ombre d'un composant vient d'ici - jamais de valeur en dur. */
+/* Polices « enquête » (F-026) : auto-hébergées (aucune requête tierce, CSP `font-src 'self'`),
+   sous-ensemble latin de Google Fonts, SIL OFL 1.1 (licence à côté de chaque fichier).
+   `swap` : texte aussitôt affiché en police système, remplacé dès que la police est prête. */
+@font-face {
+  font-family: 'Black Ops One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/black-ops-one/black-ops-one-latin-400.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Stardos Stencil';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/stardos-stencil/stardos-stencil-latin-700.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
   --color-bg: #f5f5f7;
@@ -64,6 +89,9 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial,
     sans-serif;
+  /* F-026 : titres, mot secret, rôle révélé ; tampons. Repli : la police système. */
+  --font-titre: 'Black Ops One', var(--font-sans);
+  --font-tampon: 'Stardos Stencil', var(--font-sans);
 }
 
 @media (prefers-color-scheme: dark) {

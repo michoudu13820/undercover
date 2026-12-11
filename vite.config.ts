@@ -46,8 +46,8 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        // App shell, banque de mots (chunk chargé à la demande) et icônes : tout hors ligne.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // App shell, banque de mots (chunk à la demande), icônes, polices (F-026) : tout hors ligne.
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         cleanupOutdatedCaches: true,
       },
     }),
@@ -56,8 +56,8 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test/setup.ts'],
-    // A11Y-013 : la feuille de style est lue telle quelle (`?raw`) par un test des couleurs forcées.
-    css: { include: [/styles\/app\.css\?raw$/] },
+    // A11Y-013, F-026 : les feuilles de style sont lues telles quelles (`?raw`) par des tests.
+    css: { include: [/styles\/(app|tokens)\.css\?raw$/] },
     coverage: {
       provider: 'v8',
       // Tous les fichiers de src sont mesurés, même sans test (équivalent de coverage.all).

@@ -72,7 +72,19 @@ pas en `npm run dev`. L'invite d'installation native exige HTTPS ou `localhost`.
 - **PWA** (`vite-plugin-pwa`, Workbox) : manifeste, icônes, service worker qui pré-cache l'app et
   les banques de mots ; une nouvelle version s'applique depuis l'accueil.
 - **i18n** : catalogues `src/i18n/fr.json` et `en.json` (mêmes clés, vérifiées par un test).
+- **Polices** (F-026) : servies par l'app elle-même (`src/assets/fonts/`), pré-cachées, aucune
+  requête vers Google ; texte courant en police système, repli système si une police manque.
 - Détails : `docs/ARCHITECTURE.md`.
+
+## Crédits
+
+- **Black Ops One** (titres, mot secret, rôle révélé) : Copyright 2022 The Black-Ops Project
+  Authors (dessin de James Grieshaber et Eben Sorkin), SIL Open Font License 1.1 -
+  `src/assets/fonts/black-ops-one/OFL.txt`.
+- **Stardos Stencil** (tampons) : Copyright (c) 2011 Vernon Adams, SIL Open Font License 1.1 -
+  `src/assets/fonts/stardos-stencil/OFL.txt`.
+- Fichiers WOFF2 sous-ensemble latin de [Google Fonts](https://fonts.google.com), redistribués
+  sans modification avec leur licence.
 
 ## Développer
 

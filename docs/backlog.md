@@ -47,12 +47,13 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-023 | Renommer / fusionner un joueur depuis sa fiche (réécriture de l'historique, ADR 003) - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-11) | post-v1 | - |
 | F-022 | Écran Réglages : langue, thème, taille du texte, animations, vibrations (aucun son) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
 | F-025 | Version de l'application (Réglages « À propos » et accueil) et journal des versions `CHANGELOG.md` - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
+| F-026 | Polices « enquête » auto-hébergées : Black Ops One (titres, mot secret, rôle révélé), Stardos Stencil (tampons) - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
 
 F-015 à F-024 : améliorations proposées par `product-owner` et retenues par l'utilisateur le
 2026-12-10, une fiche de proposition chacune ; questions ouvertes tranchées au `/product-spec` de
 chaque item (F-020 par l'utilisateur ; les autres par l'agent sur délégation, choix validés par
 l'utilisateur le 2026-12-11 : `docs/arbitrages-autonomes.md`). Tous livrés : F-020 le 2026-12-10,
-F-015, F-016, F-017, F-019, F-021, F-022, F-023 et F-024 le 2026-12-11 (détail dans `docs/done.md`).
+F-015, F-016, F-017, F-019, F-021, F-022, F-023 et F-024 le 2026-12-11 (détail dans `docs/done.md`) ; F-026 (polices) le 2026-12-11.
 F-019 et F-015 amendent l'ADR 001 et RG-5 ; F-023 suit l'ADR 003 (réécriture de l'historique) et
 partage la fiche joueur avec F-021 ; F-016 et F-017 suivent l'ADR 004. **Proposés et écartés le
 2026-12-10** (ne pas reproposer) : F-013 minuteur du tour de parole, F-014 plan de table, F-018
