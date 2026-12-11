@@ -431,3 +431,13 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   WebKit ; écrits le 2026-12-11, lancés à l'intégration).
 - Limites : vibrations à vérifier sur un Android réel ; à « Très grande », l'absence de défilement
   horizontal à 320 px n'est vérifiée que sur la préparation, le vote et la fin (e2e).
+## A11Y-FOCUS-MONTER - Focus gardé après « Monter » / « Descendre » (corrigé le 2026-12-11)
+
+- Point ouvert à la clôture de F-001 (audit `/accessibility`) : quand « Monter » amenait un joueur
+  en tête (ou « Descendre » en fin), sa flèche se désactivait et le focus clavier tombait sur
+  `body` (WCAG 2.4.3, 2.4.7).
+- Correctif `src/ui/ecrans/Preparation.tsx` : après un déplacement, le focus reste sur la flèche
+  utilisée du joueur déplacé ; si elle est désactivée (borne atteinte), il passe sur son autre
+  flèche.
+- Test de non-régression `src/ui/ecrans/Preparation.test.tsx` (`bug:A11Y-FOCUS-MONTER`) : montée
+  jusqu'en tête puis descente jusqu'en fin, focus vérifié à chaque pas.

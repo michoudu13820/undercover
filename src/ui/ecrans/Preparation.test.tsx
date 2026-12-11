@@ -157,6 +157,28 @@ describe('écran de préparation', () => {
     expect(screen.getByRole('button', { name: 'Monter Chloé' })).toBeDisabled()
   })
 
+  // bug:A11Y-FOCUS-MONTER
+  it('garde le focus sur le joueur déplacé : son autre flèche quand il atteint une borne', async () => {
+    partieLanceeAvec(['Alice', 'Bruno', 'Chloé'])
+    demarrer()
+    await ouvrirPreparation()
+
+    screen.getByRole('button', { name: 'Monter Chloé' }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Monter Chloé' })).toHaveFocus()
+
+    await userEvent.keyboard('{Enter}')
+    expect(nomsAffiches()).toEqual(['Chloé', 'Alice', 'Bruno'])
+    expect(screen.getByRole('button', { name: 'Descendre Chloé' })).toHaveFocus()
+
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Descendre Chloé' })).toHaveFocus()
+
+    await userEvent.keyboard('{Enter}')
+    expect(nomsAffiches()).toEqual(['Alice', 'Bruno', 'Chloé'])
+    expect(screen.getByRole('button', { name: 'Monter Chloé' })).toHaveFocus()
+  })
+
   // req: F-001.Req-1
   it('désactive « Lancer » avec la raison « 3 joueurs minimum » pour « Alice, Bruno »', async () => {
     partieLanceeAvec(['Alice', 'Bruno'])
