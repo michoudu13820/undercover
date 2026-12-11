@@ -2,8 +2,7 @@ import type { Aleatoire } from '../../partage/aleatoire'
 import type { PaireDeMots } from './paireDeMots'
 
 export type ResultatTirage =
-  | { ok: true; paire: PaireDeMots }
-  | { ok: false; raison: 'aucune-paire' }
+  { ok: true; paire: PaireDeMots } | { ok: false; raison: 'aucune-paire' }
 
 /**
  * Tire une paire parmi les candidates, en écartant celles jouées récemment tant qu'il en reste

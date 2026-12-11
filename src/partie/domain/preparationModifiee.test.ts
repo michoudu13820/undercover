@@ -11,9 +11,15 @@ describe('estModifiee (confirmation de « Retour »)', () => {
   })
 
   it('est vraie après un ajout, un retrait ou un déplacement de joueur', () => {
-    expect(estModifiee(initiale, reduirePreparation(initiale, { type: 'ajouter', nom: 'Zoé' }))).toBe(true)
-    expect(estModifiee(initiale, reduirePreparation(initiale, { type: 'retirer', index: 0 }))).toBe(true)
-    expect(estModifiee(initiale, reduirePreparation(initiale, { type: 'monter', index: 1 }))).toBe(true)
+    expect(
+      estModifiee(initiale, reduirePreparation(initiale, { type: 'ajouter', nom: 'Zoé' })),
+    ).toBe(true)
+    expect(estModifiee(initiale, reduirePreparation(initiale, { type: 'retirer', index: 0 }))).toBe(
+      true,
+    )
+    expect(estModifiee(initiale, reduirePreparation(initiale, { type: 'monter', index: 1 }))).toBe(
+      true,
+    )
   })
 
   it('est vraie après un réglage de la répartition', () => {

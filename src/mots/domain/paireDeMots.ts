@@ -12,12 +12,7 @@ export interface PaireDeMots {
 
 /** Minuscules, sans accents, espaces de bord retirés, espaces internes réduits à un. */
 export function normaliserMot(mot: string): string {
-  return mot
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, ' ')
+  return mot.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ')
 }
 
 export function identifiantPaire(motA: string, motB: string): string {

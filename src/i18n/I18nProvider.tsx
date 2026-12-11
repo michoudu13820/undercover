@@ -28,7 +28,10 @@ export function I18nProvider({ langueInitiale, surChangementLangue, children }: 
       lang,
       setLang,
       t: (cle: CleI18n, valeurs?: Readonly<Record<string, string>>) =>
-        catalogues[lang][cle].replace(/\{(\w+)\}/g, (modele, nom: string) => valeurs?.[nom] ?? modele),
+        catalogues[lang][cle].replace(
+          /\{(\w+)\}/g,
+          (modele, nom: string) => valeurs?.[nom] ?? modele,
+        ),
     }),
     [lang, setLang],
   )

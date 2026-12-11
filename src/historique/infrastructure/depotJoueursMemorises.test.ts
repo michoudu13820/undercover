@@ -136,7 +136,12 @@ describe('réglages de la dernière partie lancée (undercover:reglagesMemorises
 
   // req: F-019.Req-6
   it('l’option « Revote entre les ex aequo » est mémorisée', () => {
-    const reglages = { undercover: 1, mrWhite: 0, rolesSpeciaux: null, revoteExAequo: true as const }
+    const reglages = {
+      undercover: 1,
+      mrWhite: 0,
+      rolesSpeciaux: null,
+      revoteExAequo: true as const,
+    }
     creer().memoriserReglages(reglages)
 
     expect(creer().lireReglages()).toEqual(reglages)

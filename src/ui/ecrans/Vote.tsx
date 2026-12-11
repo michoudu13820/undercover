@@ -25,13 +25,7 @@ interface Props {
  * rappelé ; rôle spécial révélé affiché sous le nom. Option de revote (F-019) : l'égalité ouvre le
  * revote entre les ex aequo ; une nouvelle égalité y est tirée au sort.
  */
-export function Vote({
-  partie,
-  exAequo: choixJusticier,
-  revote,
-  surAction,
-  surAbandon,
-}: Props) {
+export function Vote({ partie, exAequo: choixJusticier, revote, surAction, surAbandon }: Props) {
   const { t } = useI18n()
   const [egalite, setEgalite] = useState(false)
   const [exAequo, setExAequo] = useState<readonly string[]>([])
@@ -98,11 +92,7 @@ export function Vote({
           <ul className="cibles" aria-label={t('vote.justicier.liste')}>
             {choixJusticier.map((id) => (
               <li key={id}>
-                <button
-                  type="button"
-                  className="carte cible"
-                  onClick={() => designer(id)}
-                >
+                <button type="button" className="carte cible" onClick={() => designer(id)}>
                   {nomDe(id)}
                 </button>
               </li>
@@ -199,7 +189,6 @@ export function Vote({
           </Bouton>
         </div>
       )}
-
     </main>
   )
 }

@@ -149,9 +149,7 @@ describe('préparation d’une partie', () => {
 
   // req: F-001.Req-1
   it('refuse le lancement sous 3 joueurs : « 3 joueurs minimum »', () => {
-    expect(raisonLancementImpossible(creerPreparation(['Alice', 'Bruno']))).toBe(
-      'joueursMinimum',
-    )
+    expect(raisonLancementImpossible(creerPreparation(['Alice', 'Bruno']))).toBe('joueursMinimum')
     expect(raisonLancementImpossible(creerPreparation([]))).toBe('joueursMinimum')
   })
 

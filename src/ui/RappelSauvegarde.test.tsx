@@ -105,9 +105,7 @@ describe('rappel de sauvegarde sur l’accueil (F-024)', () => {
         name: 'Chloé',
       }),
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Révéler son rôle' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
     expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
 

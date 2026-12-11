@@ -20,9 +20,12 @@ describe('répartition des rôles', () => {
     [15, 3, 1],
     [16, 4, 2],
     [20, 4, 2],
-  ])('propose par défaut pour %i joueurs : %i Undercover et %i Mr. White', (n, undercover, mrWhite) => {
-    expect(repartitionParDefaut(n)).toEqual({ undercover, mrWhite })
-  })
+  ])(
+    'propose par défaut pour %i joueurs : %i Undercover et %i Mr. White',
+    (n, undercover, mrWhite) => {
+      expect(repartitionParDefaut(n)).toEqual({ undercover, mrWhite })
+    },
+  )
 
   // req: F-001.Req-2
   it('déduit les Civils : 5 joueurs avec la proposition par défaut → 3 Civils, 1 Undercover, 1 Mr. White', () => {

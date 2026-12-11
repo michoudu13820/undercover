@@ -37,9 +37,7 @@ async function eliminer(nom: string) {
       name: nom,
     }),
   )
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Révéler son rôle' }),
-  )
+  await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
 }
 
 /** Ferme puis rouvre l'application : la partie doit reprendre à l'identique. */

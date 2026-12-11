@@ -14,7 +14,10 @@ describe('choisirPaire', () => {
   // req: F-001.Req-3
   it('choisit la paire via le port Aleatoire parmi les candidates', () => {
     expect(choisirPaire(candidates, [], aleatoireFixe(0))).toEqual({ ok: true, paire: chatTigre })
-    expect(choisirPaire(candidates, [], aleatoireFixe(0.99))).toEqual({ ok: true, paire: pommePoire })
+    expect(choisirPaire(candidates, [], aleatoireFixe(0.99))).toEqual({
+      ok: true,
+      paire: pommePoire,
+    })
   })
 
   // req: F-001.Req-3

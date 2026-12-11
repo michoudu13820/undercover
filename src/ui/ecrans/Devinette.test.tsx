@@ -31,9 +31,7 @@ async function jusquALaDevinette() {
       name: 'Emma',
     }),
   )
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Révéler son rôle' }),
-  )
+  await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
   expect(screen.getByText('Son rôle : Mr. White')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
   return app

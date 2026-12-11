@@ -682,9 +682,7 @@ function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
     case 'discussion':
       return <Discussion {...commun} premier={etat.premier} />
     case 'vote':
-      return (
-        <Vote {...commun} exAequo={etat.exAequo ?? null} revote={etat.revote ?? null} />
-      )
+      return <Vote {...commun} exAequo={etat.exAequo ?? null} revote={etat.revote ?? null} />
     case 'designation':
       return <Designation {...commun} joueurId={etat.joueurId} origine={etat.origine} />
     case 'elimination':

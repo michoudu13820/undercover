@@ -141,7 +141,15 @@ describe('rôles spéciaux dans le résultat stocké (F-007)', () => {
     [
       'rôle spécial inconnu',
       resultat('p1', {
-        joueurs: [{ id: 'j1', nom: 'A', role: 'civil', elimineAuTour: null, roleSpecial: 'sorcier' as never }],
+        joueurs: [
+          {
+            id: 'j1',
+            nom: 'A',
+            role: 'civil',
+            elimineAuTour: null,
+            roleSpecial: 'sorcier' as never,
+          },
+        ],
       }),
     ],
     [

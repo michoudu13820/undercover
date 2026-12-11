@@ -45,9 +45,7 @@ async function jouer(noms: string[], elimines: string[], options: OptionsDemarra
         name: nom,
       }),
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Révéler son rôle' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
   }
   return app
@@ -311,9 +309,7 @@ describe('actions de fin de partie', () => {
         name: 'Emma',
       }),
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Révéler son rôle' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
     const premiere = historique()[0].id
 
@@ -366,9 +362,7 @@ describe('actions de fin de partie', () => {
         name: 'Chloé',
       }),
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Révéler son rôle' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 
     await userEvent.click(screen.getByRole('button', { name: 'Rejouer avec les mêmes joueurs' }))

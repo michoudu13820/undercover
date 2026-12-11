@@ -1,0 +1,2 @@
+# Banques de mots : une paire par ligne (taille < 40 Ko, test de structure F-016)
+src/mots/infrastructure/banque-*.json
