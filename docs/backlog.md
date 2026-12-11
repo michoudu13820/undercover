@@ -107,6 +107,11 @@ la stack absentes de `.claude/settings.json`.
 | SEC-001 | En-têtes de sécurité et cache dans `netlify.toml` - livré, détail dans `docs/done.md` | P1 | S | Done (2026-12-03) | v1 | - |
 | NF-007 | CI GitHub Actions (lint, tests, build, e2e) puis déploiement Netlify depuis `main` - remplace le déploiement manuel `npx netlify-cli` (`docs/specs/stories/NF-007-ci-github-actions.story.md`) | P1 | S | Done (2026-12-04) - dépôt `michoudu13820/undercover`, CI verte et déploiement de production depuis `main` | v1 | utilisateur |
 | UX-012 | Égalité au vote : validation dans la barre fixe, consigne du vote masquée - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-10) | post-v1 | - |
+| A11Y-001 | Accessibilité - 2.4.3 - Confirmation et pop-up « C'est ton tour » sans piège du focus (Tab sort vers la topbar, Échap ne ferme plus) - `src/ui/composants/Confirmation.tsx:31`, `AnnonceJoueur.tsx:26` (`docs/audits/2026-12-11-accessibility.md`) | P2 | S | 🔵 Pending | post-v1 | - |
+| A11Y-002 | Accessibilité - 2.4.3 - Focus perdu (`body`) au changement d'écran ou de vue, à la fermeture d'une confirmation, après Retirer / Renommer / Annuler ; titre du document inchangé (2.4.2) - `src/ui/App.tsx:241` et autres (rapport du 2026-12-11) | P2 | M | 🔵 Pending | post-v1 | - |
+| A11Y-003 | Accessibilité - 2.4.11 - Élément focalisé masqué par la barre d'actions fixe (pas de `scroll-padding-bottom`) - `src/styles/app.css:137` | P2 | S | 🔵 Pending | post-v1 | - |
+| A11Y-004 | Accessibilité - 4.1.3 - Rôle révélé à l'élimination non annoncé de façon fiable (région live montée avec son contenu, focus perdu) - `src/ui/ecrans/Elimination.tsx:32` | P2 | S | 🔵 Pending | post-v1 | - |
+| A11Y-005 | Accessibilité - 1.3.1 - Points et détail des cartes du classement et du podium masqués par `aria-label` - `src/ui/ecrans/Classement.tsx:173`, `:251` | P2 | S | 🔵 Pending | post-v1 | - |
 
 Tout item livré est retiré d'ici et consigné dans `docs/done.md` — jamais laissé barré en
 attente d'un futur passage.
