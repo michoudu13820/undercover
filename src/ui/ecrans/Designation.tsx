@@ -45,11 +45,10 @@ export function Designation({ partie, joueurId, origine, surAction, surAbandon }
 
   useEffect(() => {
     reveler.current?.focus()
-    // Échap = Annuler, sauf dans la confirmation d'abandon (qui a son propre Échap).
+    // Échap = Annuler, sauf confirmation d'abandon ouverte (qui a son propre Échap, A11Y-001).
     const surTouche = (evenement: KeyboardEvent) => {
-      const dansUneConfirmation =
-        evenement.target instanceof Element && evenement.target.closest('[role="alertdialog"]')
-      if (evenement.key === 'Escape' && !dansUneConfirmation) annulerCourant.current()
+      const confirmationOuverte = document.querySelector('[role="alertdialog"]') !== null
+      if (evenement.key === 'Escape' && !confirmationOuverte) annulerCourant.current()
     }
     document.addEventListener('keydown', surTouche)
     return () => document.removeEventListener('keydown', surTouche)

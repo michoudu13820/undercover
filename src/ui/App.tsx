@@ -78,6 +78,8 @@ import { motifDeVibration, type MomentDeJeu } from './vibrations'
 import { remonterEnHaut } from './defilement'
 import { ContexteRetourSysteme, type RetourSysteme } from './retourSysteme'
 import { Topbar } from './Topbar'
+import { FocusEtTitre } from './FocusEtTitre'
+import { useFocusAuDessusDeLaBarre } from './useFocusAuDessusDeLaBarre'
 
 /** Ports de la partie, câblés dans main.tsx. */
 export interface DependancesPartie extends Omit<DependancesCreation, 'depot'> {
@@ -485,6 +487,10 @@ export function App({
       }
     : {}
 
+  // A11Y-002, A11Y-003 : racine observée pour garder le focus visible et le titre du document.
+  const coquille = useRef<HTMLDivElement>(null)
+  useFocusAuDessusDeLaBarre(coquille)
+
   // Constat 28 : l'écran reste allumé pendant la partie (Screen Wake Lock, si le navigateur l'a).
   const enPartie = ecran.nom === 'partie'
   useEffect(() => {
@@ -516,7 +522,7 @@ export function App({
       surChangementLangue={(langue: Langue) => changerPreferences({ langue })}
     >
       <ContexteRetourSysteme.Provider value={retourSysteme}>
-        <div className="app-shell">
+        <div className="app-shell" ref={coquille}>
           <Topbar
             sombre={themeAffiche(preferences.theme, systemeSombre) === 'sombre'}
             surBasculeTheme={() =>
@@ -636,6 +642,7 @@ export function App({
             />
           )}
         </div>
+        <FocusEtTitre racine={coquille} accueil={ecran.nom === 'accueil' && !bilanOuvert} />
       </ContexteRetourSysteme.Provider>
     </I18nProvider>
   )

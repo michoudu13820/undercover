@@ -162,32 +162,51 @@ function useNomDeFiche() {
   return (nom: string) => t('classement.fiche.ouvrir', { nom, deNom: deNom(nom) })
 }
 
+/**
+ * A11Y-005 : le nom accessible (« Fiche d’Alice ») remplace le contenu de la carte ; rang, points
+ * et détail restent lus, en description du bouton.
+ */
 function CarteClassement({ ligne, surFiche }: { ligne: LigneClassement; surFiche: SurFiche }) {
   const { rang, nom } = ligne
   const nomDeFiche = useNomDeFiche()
+  const id = useId()
   return (
     <li>
       <button
         type="button"
         className={`carte-classement${rang === 1 ? ' carte-classement--premier' : ''}`}
         aria-label={nomDeFiche(nom)}
+        aria-describedby={`${id}-rang ${id}-points ${id}-detail`}
         onClick={() => surFiche(ligne)}
       >
-        <span className="carte-classement__rang">{rang}</span>
+        <span id={`${id}-rang`} className="carte-classement__rang">
+          {rang}
+        </span>
         <span className="carte-classement__nom">{nom}</span>
-        <PointsEtDetail ligne={ligne} classe="carte-classement" />
+        <PointsEtDetail ligne={ligne} classe="carte-classement" id={id} />
       </button>
     </li>
   )
 }
 
-function PointsEtDetail({ ligne, classe }: { ligne: LigneClassement; classe: string }) {
+/** Points et détail d'une carte ; ids `<id>-points` et `<id>-detail` (description, A11Y-005). */
+function PointsEtDetail({
+  ligne,
+  classe,
+  id,
+}: {
+  ligne: LigneClassement
+  classe: string
+  id: string
+}) {
   const { t, lang } = useI18n()
   const { points, parties, victoires } = ligne
   return (
     <>
-      <span className={`${classe}__points`}>{t('fin.points', { points: String(points) })}</span>
-      <span className={`${classe}__detail`}>
+      <span id={`${id}-points`} className={`${classe}__points`}>
+        {t('fin.points', { points: String(points) })}
+      </span>
+      <span id={`${id}-detail`} className={`${classe}__detail`}>
         {t('classement.detail', {
           parties: t(`classement.parties.${pluriel(lang, parties)}`, { nombre: String(parties) }),
           victoires: t(`classement.victoires.${pluriel(lang, victoires)}`, {
@@ -201,6 +220,28 @@ function PointsEtDetail({ ligne, classe }: { ligne: LigneClassement; classe: str
 
 const MARCHES = [1, 2, 3] as const
 
+/** Joueur d'une marche : rang lu hors du bouton, points et détail en description (A11Y-005). */
+function JoueurDuPodium({ ligne, surFiche }: { ligne: LigneClassement; surFiche: SurFiche }) {
+  const nomDeFiche = useNomDeFiche()
+  const id = useId()
+  return (
+    <li>
+      <button
+        type="button"
+        className="podium__joueur"
+        aria-label={nomDeFiche(ligne.nom)}
+        aria-describedby={`${id}-points ${id}-detail`}
+        onClick={() => surFiche(ligne)}
+      >
+        <span className="podium__nom" data-testid="nom-podium">
+          {ligne.nom}
+        </span>
+        <PointsEtDetail ligne={ligne} classe="podium" id={id} />
+      </button>
+    </li>
+  )
+}
+
 /** Onglet « Ce soir » : podium (rang en texte), suite du classement, faits marquants. */
 function CeSoir({
   bilan,
@@ -212,7 +253,6 @@ function CeSoir({
   surFiche: SurFiche
 }) {
   const { t, lang } = useI18n()
-  const nomDeFiche = useNomDeFiche()
   const idFaits = useId()
   if (!bilan) {
     return (
@@ -244,19 +284,7 @@ function CeSoir({
               </span>
               <ul className="podium__joueurs">
                 {joueurs.map((ligne) => (
-                  <li key={ligne.nom}>
-                    <button
-                      type="button"
-                      className="podium__joueur"
-                      aria-label={nomDeFiche(ligne.nom)}
-                      onClick={() => surFiche(ligne)}
-                    >
-                      <span className="podium__nom" data-testid="nom-podium">
-                        {ligne.nom}
-                      </span>
-                      <PointsEtDetail ligne={ligne} classe="podium" />
-                    </button>
-                  </li>
+                  <JoueurDuPodium key={ligne.nom} ligne={ligne} surFiche={surFiche} />
                 ))}
               </ul>
             </li>

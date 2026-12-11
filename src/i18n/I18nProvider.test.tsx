@@ -83,6 +83,8 @@ describe('I18nProvider', () => {
 /** Textes identiques par nature dans les deux langues (nom propre, codes de langue, noms de rôle). */
 const NEUTRES = new Set([
   'app.marque',
+  // A11Y-002 : « <écran> - Undercover », même gabarit dans les deux langues.
+  'app.titreDocument',
   'topbar.langue.fr',
   'topbar.langue.en',
   'preparation.role.undercover',
