@@ -692,18 +692,13 @@
 /* Audit 2026-12-07, constat 4 : les rôles spéciaux sur une ligne, distincts du camp. */
 .carte-fin__speciaux {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-style: italic;
+  font-size: var(--font-size-sm);
 }
 
 .carte-fin__badge {
-  margin-top: var(--space-half);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--color-accent-contrast);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-size: var(--font-size-sm);
 }
 
 /* Égalité : les ex aequo se choisissent par cartes ; non choisie = claire, choisie = pleine. */
@@ -1582,6 +1577,61 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/*
+ * F-026 Req-1 : Black Ops One pour les titres d'écran, le mot secret et le rôle révélé. Un seul
+ * poids (400) : `font-synthesis: none` évite le faux gras, le `font-weight` d'origine garde le
+ * repli système en gras.
+ */
+.ecran__titre,
+.carte__mot,
+.elimination__role,
+.carte-fin__role,
+.designation__role {
+  font-family: var(--font-titre);
+  font-synthesis: none;
+}
+
+/* F-026 Req-5 : Black Ops One est large ; un mot de plus de 12 caractères (classe posée par
+   FaceCarte) passe en taille réduite et se coupe dans le mot, 3 lignes au plus à 320 px. */
+.carte__mot--long {
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * F-026 Req-2 : tampons en Stardos Stencil (capitales en CSS : le texte lu ne change pas),
+ * bordure de la couleur du texte (CanvasText en couleurs forcées), couleurs inchangées. Statiques :
+ * aucune animation. Un tampon long se coupe entre les mots, la bordure suit le bloc.
+ */
+.carte-fin__badge,
+.carte-fin__detail,
+.designation__origine,
+.carte__role-special,
+.cible__role,
+.carte-fin__speciaux {
+  align-self: center;
+  max-width: 100%;
+  margin: var(--space-half) 0 0;
+  padding: var(--space-half) var(--space-2);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-tampon);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* « Gagnant » et « Éliminé… », courts : légèrement inclinés, avec un peu d'air pour ne pas
+   chevaucher le nom (barré) ni les points. */
+.carte-fin__badge,
+.carte-fin__detail {
+  rotate: -2deg;
+  margin-block: var(--space-1);
 }
 
 /*

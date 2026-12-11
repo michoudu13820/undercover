@@ -29,14 +29,14 @@ Index des spécifications fonctionnelles détaillées, maintenu par l'agent `pro
 | F-022 | Écran Réglages | Metier | `details/METIER/F-022-ecran-reglages.spec.md` | Livré |
 | F-023 | Renommer / fusionner un joueur | Metier | `details/METIER/F-023-renommer-fusionner-joueur.spec.md` | Livré |
 | F-024 | Protéger l'historique et installer l'app | Metier | `details/METIER/F-024-proteger-historique-installer.spec.md` | Livré |
-| F-026 | Polices « enquête » (Black Ops One, Stardos Stencil) | Metier | `details/METIER/F-026-polices-enquete.spec.md` | TODO |
+| F-026 | Polices « enquête » (Black Ops One, Stardos Stencil) | Metier | `details/METIER/F-026-polices-enquete.spec.md` | Livré |
 | NF-002 | PWA hors ligne et mise à jour (avec F-005) | Technique | `details/TECHNIQUE/NF-002-pwa-hors-ligne-mise-a-jour.spec.md` | Livré |
 | NF-003 | Stockage persistant | Technique | `details/TECHNIQUE/NF-003-stockage-persistant.spec.md` | Livré |
 | NF-004 | Interface et banque de mots EN | Technique | `details/TECHNIQUE/NF-004-banque-en.spec.md` | Livré |
 | NF-005 | Sauvegarde export / import | Technique | `details/TECHNIQUE/NF-005-export-import.spec.md` | Livré |
 
 Statuts selon `SPECS_CONVENTIONS.md` (`TODO`, `In Progress`, `Livré`) ; vérifié le 2026-12-11
-contre `docs/backlog.md` : toutes les specs sont livrées, sauf F-026 (à faire). Les items livrés sans spec détaillée
+contre `docs/backlog.md` : toutes les specs sont livrées. Les items livrés sans spec détaillée
 ont une story dans `stories/` (F-008 à F-012, UX-001 à UX-011, NF-001, NF-006, NF-007) ou une
 fiche dans `proposals/` (F-005, F-006) ; UX-012 et SEC-001 n'ont que leur détail dans
 `docs/done.md`.

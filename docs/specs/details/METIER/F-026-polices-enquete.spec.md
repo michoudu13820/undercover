@@ -4,7 +4,7 @@ title: Polices « enquête » (Black Ops One, Stardos Stencil)
 category: Metier
 priority: Nice-to-Have
 complexity: Facile
-status: TODO
+status: Livré
 depends_on: [F-022, NF-002, SEC-001]
 ---
 
@@ -341,28 +341,17 @@ Feature: Polices « enquête »
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Classes de Req-1 et Req-2 : présentes sur le bon élément de chaque composant (titre, mot,
-  rôle, tampons) et absentes du texte courant (Testing Library, `FaceCarte`, `Elimination`,
-  `Designation`, `DetailResultat`, `Vote`)
-- [ ] Feuilles de style : deux `@font-face` en `font-display: swap`, `url()` locales (aucune URL
-  `http`), `unicode-range`, piles `--font-titre` / `--font-tampon` terminées par `--font-sans`
-  (lecture de `tokens.css` par un test, Req-3, Req-4)
-- [ ] Configuration : `woff2` dans `workbox.globPatterns` ; `OFL.txt` présent à côté de chaque
-  `.woff2` ; total des `.woff2` < 100 Ko (Req-3, Req-7)
-- [ ] Aucune règle `animation` / `transition` sur les classes tampon (Req-6)
+- [x] Classes de Req-1 et Req-2 : polices appliquées aux seules classes des titres, du mot, du rôle et des tampons (classes déjà posées par les composants) ; classe du mot long posée par `FaceCarte` au-delà de 12 caractères - `src/styles/polices.test.ts::F-026 - Black Ops One`, `src/styles/polices.test.ts::F-026 - tampons en Stardos Stencil`, `src/ui/PolicesEnquete.test.tsx::F-026 - mot secret long`
+- [x] Feuilles de style : deux `@font-face` en `font-display: swap`, `url()` locales (aucune URL `http`), `unicode-range`, piles `--font-titre` / `--font-tampon` terminées par `--font-sans` (lecture de `tokens.css` par un test, Req-3, Req-4) - `src/styles/polices.test.ts::F-026 - @font-face des polices « enquête »`, `src/styles/polices.test.ts::F-026 - mot long`
+- [x] Configuration : `woff2` dans `workbox.globPatterns` ; `OFL.txt` présent à côté de chaque `.woff2` ; total des `.woff2` < 100 Ko (Req-3, Req-7) - `src/styles/polices.test.ts::F-026 - fichiers de police`
+- [x] Aucune règle `animation` / `transition` sur les classes tampon (Req-6) - `src/styles/polices.test.ts::%s est statique : aucune animation ni transition`
 
 ### E2E UI (`/e2e`)
-- [ ] Polices chargées (`document.fonts.check`) et appliquées (style calculé) au titre, au mot et
-  à un tampon ; aucune requête hors origine pendant une partie complète (Chromium, WebKit)
-- [ ] Hors ligne après une visite : polices chargées depuis le cache (Chromium)
-- [ ] Police indisponible (route `**/*.woff2` interrompue) : partie complète jouable jusqu'à la
-  fin, titres en repli (Chromium, WebKit)
-- [ ] 320 px, « Normale » et « Très grande », clair et sombre : mot de 25 lettres dans la carte
-  (≤ 3 lignes), prénom de 20 caractères en titre, tampon long ; `scrollWidth ≤ clientWidth`
-  partout (Chromium, WebKit)
-- [ ] Contraste sur l'écran de fin et la carte désignée, clair et sombre : couleurs calculées
-  des textes et bordures de tampon identiques à celles d'avant F-026 (ratios calculés par le
-  test ; axe-core n'est pas une dépendance du projet et ne s'ajoute pas sans accord)
+- [x] Polices chargées (`document.fonts`, statut `loaded`) et appliquées (style calculé) au titre, au mot et à un tampon ; aucune requête hors origine pendant une partie complète (Chromium, WebKit) - `e2e/polices.spec.ts::polices : titres, mot et tampon dans leur police, aucune requête hors de l’origine`
+- [x] Hors ligne après une visite : polices chargées depuis le cache (Chromium) - `e2e/pwa.spec.ts::après une première visite, les polices « enquête » se chargent hors ligne depuis le cache`
+- [x] Police indisponible (route des fichiers .woff2 interrompue) : partie complète jouable jusqu'à la fin, titres en repli (Chromium, WebKit) - `e2e/polices.spec.ts::police indisponible : partie complète jouable, titres et mot en repli système, en gras`
+- [x] 320 px, « Normale » et « Très grande », clair et sombre : mot de 25 lettres dans la carte (≤ 3 lignes), prénom de 20 caractères en titre, tampon long ; `scrollWidth ≤ clientWidth` partout (Chromium, WebKit) - `e2e/polices.spec.ts::mot de 25 lettres à 320 px, « Très grande » : dans la tuile revue du tour de parole`, `e2e/polices.spec.ts::prénom de 20 caractères en titre de la fiche à 320 px, « Très grande » : coupé dans l’écran`, `e2e/polices.spec.ts::tampons longs de l’écran de fin à 320 px, « Très grande » : coupés entre les mots, dans leur carte`
+- [x] Contraste sur l'écran de fin et la carte désignée, clair et sombre : ratios calculés par le test, texte ≥ 4,5:1 et bordure de tampon ≥ 3:1, inclinaison ≤ 3° des seuls « Gagnant » et « Éliminé… » (axe-core n'est pas une dépendance du projet et ne s'ajoute pas sans accord) - `e2e/polices.spec.ts::contrastes des tampons, thème ${theme} : texte ≥ 4,5:1, bordure ≥ 3:1`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.

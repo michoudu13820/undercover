@@ -2,6 +2,9 @@ import { Fragment } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import type { RoleSpecial } from '../../partie'
 
+/** F-026 Req-5 : au-delà, le mot (Black Ops One, large) passe en taille réduite. */
+const LONGUEUR_MOT_COURT = 12
+
 interface Props {
   /** null pour Mr. White. */
   mot: string | null
@@ -41,7 +44,10 @@ export function FaceCarte({
           <span className="carte__aide">{t('distribution.mrWhite.aide')}</span>
         </>
       ) : (
-        <span className="carte__mot" data-testid="mot-revele">
+        <span
+          className={`carte__mot${[...mot].length > LONGUEUR_MOT_COURT ? ' carte__mot--long' : ''}`}
+          data-testid="mot-revele"
+        >
           {mot}
         </span>
       )}
