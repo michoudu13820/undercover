@@ -15,7 +15,7 @@
   "regles.parole.titre": "Le tour de parole",
   "regles.parole.texte": "Chacun son tour, dans l’ordre indiqué, chaque joueur dit un seul mot ou une courte phrase en rapport avec son mot, sans le révéler. Au 1er tour, le premier à parler est tiré au sort (jamais Mr. White) ; ensuite, c’est le voisin de gauche du dernier éliminé qui commence.",
   "regles.vote.titre": "Le vote",
-  "regles.vote.texte": "Après chaque tour, le groupe vote à voix haute pour éliminer un joueur ; son rôle est alors révélé. En cas d’égalité, l’application tire l’éliminé au sort parmi les ex aequo, sauf si le Justicier est en jeu.",
+  "regles.vote.texte": "Après chaque tour, le groupe vote à voix haute pour éliminer un joueur ; son rôle est alors révélé. En cas d’égalité, l’application tire l’éliminé au sort parmi les ex aequo, sauf si le Justicier est en jeu. Avec l’option « Revote entre les ex aequo », choisie au lancement, les ex aequo se défendent à tour de rôle puis le groupe revote entre eux ; une nouvelle égalité est alors tirée au sort.",
   "regles.mrWhite.titre": "Mr. White",
   "regles.mrWhite.texte": "S’il est éliminé, Mr. White peut deviner le mot des Civils : s’il a juste, il gagne seul.",
   "regles.points.titre": "Les points",
@@ -150,7 +150,7 @@
   "bilan.suite": "Suite du classement",
   "bilan.faits": "Faits marquants",
   "bilan.fait": "{titre} : {noms}, {nombre}",
-  "bilan.et": "et",
+  "commun.et": "et",
   "bilan.fait.meilleurInfiltre": "Meilleur infiltré",
   "bilan.fait.plusLongueSerie": "Plus longue série",
   "bilan.fait.mrWhiteDevin": "Mr. White devin",
@@ -296,5 +296,14 @@
   "sauvegarde.protection.persistant.oui": "Stockage protégé par le navigateur : oui",
   "sauvegarde.protection.persistant.non": "Stockage protégé par le navigateur : non",
   "sauvegarde.protection.persistant.inconnu": "Stockage protégé par le navigateur : inconnu",
-  "historique.effacer.exporter": "Exporter d’abord"
+  "historique.effacer.exporter": "Exporter d’abord",
+  "preparation.egalite.titre": "Égalité au vote",
+  "preparation.egalite.revote": "Revote entre les ex aequo",
+  "preparation.egalite.revote.aide": "En cas d’égalité, les ex aequo se défendent puis le groupe revote entre eux. Sinon : tirage au sort.",
+  "vote.egalite.consigneRevote": "Touchez les joueurs à égalité, puis lancez le revote.",
+  "vote.egalite.revoter": "Revoter entre eux",
+  "vote.revote.titre": "Revote",
+  "vote.revote.consigne": "Égalité entre {noms} : chacun se défend à tour de rôle, dans l’ordre de la liste, puis le groupe revote entre eux.",
+  "vote.revote.retour": "Retour au vote",
+  "vote.revote.encoreEgalite": "Encore égalité"
 }

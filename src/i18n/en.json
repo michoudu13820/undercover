@@ -15,7 +15,7 @@
   "regles.parole.titre": "The speaking round",
   "regles.parole.texte": "In the order shown, each player says a single word or a short phrase related to their word, without giving it away. In the first round, the first speaker is drawn at random (never Mr. White); after that, the player to the left of the last eliminated player starts.",
   "regles.vote.titre": "The vote",
-  "regles.vote.texte": "After each round, the group votes out loud to eliminate a player, whose role is then revealed. In case of a tie, the app draws the eliminated player at random among the tied players, unless the Judge is in play.",
+  "regles.vote.texte": "After each round, the group votes out loud to eliminate a player, whose role is then revealed. In case of a tie, the app draws the eliminated player at random among the tied players, unless the Judge is in play. With the “Tie: revote between tied players” option, chosen at launch, the tied players defend themselves in turn, then the group votes again between them; a new tie is then settled by drawing lots.",
   "regles.mrWhite.titre": "Mr. White",
   "regles.mrWhite.texte": "If eliminated, Mr. White may guess the Civilian word: a right guess wins alone.",
   "regles.points.titre": "Points",
@@ -150,7 +150,7 @@
   "bilan.suite": "Rest of the leaderboard",
   "bilan.faits": "Highlights",
   "bilan.fait": "{titre}: {noms}, {nombre}",
-  "bilan.et": "and",
+  "commun.et": "and",
   "bilan.fait.meilleurInfiltre": "Best infiltrator",
   "bilan.fait.plusLongueSerie": "Longest streak",
   "bilan.fait.mrWhiteDevin": "Mr. White mind reader",
@@ -296,5 +296,14 @@
   "sauvegarde.protection.persistant.oui": "Storage protected by the browser: yes",
   "sauvegarde.protection.persistant.non": "Storage protected by the browser: no",
   "sauvegarde.protection.persistant.inconnu": "Storage protected by the browser: unknown",
-  "historique.effacer.exporter": "Export first"
+  "historique.effacer.exporter": "Export first",
+  "preparation.egalite.titre": "Tie at the vote",
+  "preparation.egalite.revote": "Tie: revote between tied players",
+  "preparation.egalite.revote.aide": "In case of a tie, the tied players defend themselves, then the group votes again between them. Otherwise: lots are drawn.",
+  "vote.egalite.consigneRevote": "Tap the tied players, then start the revote.",
+  "vote.egalite.revoter": "Revote between them",
+  "vote.revote.titre": "Revote",
+  "vote.revote.consigne": "Tie between {noms}: each one defends themselves in turn, in list order, then the group votes again between them.",
+  "vote.revote.retour": "Back to the vote",
+  "vote.revote.encoreEgalite": "Tie again"
 }

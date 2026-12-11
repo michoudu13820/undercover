@@ -164,6 +164,7 @@ describe('préparation d’une partie', () => {
         rolesSpeciaux: null,
         cumul: false,
         mots: TIRAGE_PAR_DEFAUT,
+        revote: false,
       }),
     ).toBe('joueursMaximum')
   })

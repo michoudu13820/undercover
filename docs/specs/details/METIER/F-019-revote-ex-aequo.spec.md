@@ -4,7 +4,7 @@ title: Revote entre les ex aequo (option au lancement)
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: TODO
+status: DONE
 depends_on: [F-001, F-007]
 ---
 
@@ -30,11 +30,11 @@ depends_on: [F-001, F-007]
 
 ## Objectifs
 
-- ⏳ Choisir à la préparation « Égalité : revote entre les ex aequo », décochée par défaut
-- ⏳ Option cochée : à l'égalité, les ex aequo se défendent puis le groupe revote entre eux seuls
-- ⏳ Départager une nouvelle égalité au revote par tirage au sort
-- ⏳ Garder le Justicier prioritaire sur le revote
-- ⏳ Retrouver l'option à la préparation suivante et avec « Rejouer »
+- ✅ Choisir à la préparation « Égalité : revote entre les ex aequo », décochée par défaut
+- ✅ Option cochée : à l'égalité, les ex aequo se défendent puis le groupe revote entre eux seuls
+- ✅ Départager une nouvelle égalité au revote par tirage au sort
+- ✅ Garder le Justicier prioritaire sur le revote
+- ✅ Retrouver l'option à la préparation suivante et avec « Rejouer »
 - 🚫 Hors périmètre : vote secret ou décompte des voix (ADR 001) ; plusieurs revotes ou nombre de
   revotes réglable ; minuteur de défense (F-013, écarté) ; option changée en cours de partie
 
@@ -267,18 +267,14 @@ Feature: Revote entre les ex aequo
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Machine à états : égalité → revote (option, sans Justicier), désignation limitée aux ex
-  aequo, encore égalité → tirage parmi eux, retour au vote, Justicier prioritaire, champ absent
-  (Req-2, Req-3, Req-4)
-- [ ] Ordre de parole après une élimination au revote (RG-4) (Req-2)
-- [ ] Gardes de la partie en cours et de `ReglagesMemorises` ; « Rejouer » (Req-6)
-- [ ] Préparation : case et aide ; écran de vote en revote, consigne, Fantôme, barre fixe
-  (Req-1, Req-2)
-- [ ] Règles du jeu et clés FR / EN, liste « A, B et C » (Req-6, Req-7)
+- [x] Machine à états : égalité → revote (option, sans Justicier), désignation limitée aux ex aequo, encore égalité → tirage parmi eux, retour au vote, Justicier prioritaire, champ absent (Req-2, Req-3, Req-4) - `src/partie/domain/revote.test.ts::revote entre les ex aequo (F-019)`, `src/partie/application/creerPartie.test.ts::garde l’option « Revote entre les ex aequo » retenue au lancement ; absente sans elle`
+- [x] Ordre de parole après une élimination au revote (RG-4) (Req-2) - `src/partie/domain/revote.test.ts::l’éliminé au revote compte comme éliminé au vote : son voisin de gauche parle en premier`, `src/ui/Revote.test.tsx::désigner un ex aequo et confirmer l’élimine ; son voisin de gauche parle en premier ensuite`
+- [x] Gardes de la partie en cours et de `ReglagesMemorises` ; « Rejouer » (Req-6) - `src/partie/infrastructure/depotPartieEnCours.test.ts::partie en cours avec le revote entre les ex aequo (F-019)`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::l’option « Revote entre les ex aequo » est mémorisée`, `src/ui/Revote.test.tsx::« Rejouer » relance avec l’option des réglages mémorisés`
+- [x] Préparation : case et aide ; écran de vote en revote, consigne, Fantôme, barre fixe (Req-1, Req-2) - `src/partie/domain/preparationRevote.test.ts::option « Revote entre les ex aequo » à la préparation (F-019)`, `src/ui/Revote.test.tsx::option à la préparation (F-019)`, `src/ui/Revote.test.tsx::revote entre les ex aequo (F-019)`
+- [x] Règles du jeu et clés FR / EN, liste « A, B et C » (Req-6, Req-7) - `src/ui/ecrans/Regles.test.tsx::s’ouvrent depuis l’accueil : rôles, tour de parole, vote, Mr. White et points ; « Retour » ramène à l’accueil`, `src/ui/enumeration.test.ts::sépare par des virgules et relie les deux derniers par le mot donné`, `src/ui/Revote.test.tsx::en anglais : « Revote », liste des ex aequo avec « and », boutons traduits`, `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`
 
 ### E2E UI (`/e2e`)
-- [ ] Partie avec l'option : égalité, revote, encore égalité, tirage, fin de partie (Chromium,
-  WebKit)
+- [x] Partie avec l'option : égalité, revote, encore égalité, tirage, fin de partie (Chromium, WebKit) - `e2e/revote.spec.ts::partie avec le revote : égalité, revote, encore égalité, tirage, jusqu’à la fin`, `e2e/revote.spec.ts::revote entre 20 ex aequo : la consigne et « Encore égalité » visibles sans défiler` (écrits le 2026-12-11, exécutés à l'intégration de la branche)
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -287,6 +283,12 @@ Coverage attendue : 80 % des lignes modifiées.
 
 ## Notes
 
+- Livré le 2026-12-11 : `Partie.revoteExAequo?: true`, état `vote.revote` (ex aequo rangés dans
+  l'ordre de la liste), garde de la partie en cours et de `ReglagesMemorises.revoteExAequo?: true`,
+  section « Égalité au vote » de la préparation, écran de vote en revote (`src/ui/ecrans/Vote.tsx`),
+  liste « A, B et C » (`src/ui/enumeration.ts`, clé `commun.et`). Choix d'implémentation :
+  `docs/arbitrages-autonomes.md` (« Implémentation », F-019). Amendements : F-001 Req-6, F-007
+  Req-6, `docs/ARCHITECTURE.md`, `docs/specs/critical-flows.md`.
 - Pièges :
   - L'état `vote` porte déjà `tirage` et `exAequo` (Justicier) : le revote est un troisième cas,
     exclusif des deux autres ; ne pas permettre deux attentes à la fois.

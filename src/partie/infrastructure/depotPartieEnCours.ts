@@ -43,9 +43,28 @@ const estElimination = (valeur: unknown): valeur is Elimination =>
   (valeur.parVengeur === undefined || valeur.parVengeur === true) &&
   (valeur.parDestin === undefined || valeur.parDestin === true)
 
-/** Une carte par joueur : `nb` borne à la fois le joueur courant et la carte courante. */
-function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
+/**
+ * Ex aequo d'un revote en cours (F-019) : absents, ou au moins 2 joueurs en vie distincts, sans
+ * tirage ni choix du Justicier en attente.
+ */
+function estRevote(valeur: Objet, joueurs: readonly Joueur[]): boolean {
+  const { revote } = valeur
+  if (revote === undefined) return true
+  const enVie = (id: unknown) => joueurs.some((joueur) => joueur.id === id && !joueur.elimine)
+  return (
+    Array.isArray(revote) &&
+    revote.length >= 2 &&
+    new Set(revote).size === revote.length &&
+    revote.every(enVie) &&
+    valeur.tirage === null &&
+    valeur.exAequo === undefined
+  )
+}
+
+/** Une carte par joueur : leur nombre borne à la fois le joueur courant et la carte courante. */
+function estEtat(valeur: unknown, joueurs: readonly Joueur[]): valeur is EtatPartie {
   if (!estObjet(valeur)) return false
+  const nb = joueurs.length
   const indice = (v: unknown) => estEntier(v, 0) && v < nb
   switch (valeur.nom) {
     case 'distribution':
@@ -60,7 +79,8 @@ function estEtat(valeur: unknown, nb: number): valeur is EtatPartie {
       return (
         (valeur.tirage === null || estTexte(valeur.tirage)) &&
         (valeur.exAequo === undefined ||
-          (Array.isArray(valeur.exAequo) && valeur.exAequo.every(estTexte)))
+          (Array.isArray(valeur.exAequo) && valeur.exAequo.every(estTexte))) &&
+        estRevote(valeur, joueurs)
       )
     case 'vengeance':
       return estTexte(valeur.vengeurId)
@@ -91,7 +111,7 @@ function estPartie(valeur: unknown): valeur is Partie {
     estObjet(paire) &&
     estTexte(paire.motCivils) &&
     estTexte(paire.motUndercover) &&
-    estEtat(valeur.etat, joueurs.length) &&
+    estEtat(valeur.etat, joueurs) &&
     estEntier(valeur.tour, 1) &&
     Array.isArray(eliminations) &&
     eliminations.every(estElimination) &&
@@ -100,7 +120,8 @@ function estPartie(valeur: unknown): valeur is Partie {
     (valeur.justicierRevele === undefined || typeof valeur.justicierRevele === 'boolean') &&
     (valeur.ordreDistribution === undefined ||
       estPermutation(valeur.ordreDistribution, joueurs.length)) &&
-    (valeur.cumulRolesSpeciaux === undefined || valeur.cumulRolesSpeciaux === true)
+    (valeur.cumulRolesSpeciaux === undefined || valeur.cumulRolesSpeciaux === true) &&
+    (valeur.revoteExAequo === undefined || valeur.revoteExAequo === true)
   )
 }
 

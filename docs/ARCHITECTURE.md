@@ -61,7 +61,9 @@ contrat (`PaireDeMots`, `ResultatDePartie`) exposés par un `index.ts` public.
 mot masqué|révélé) → Discussion → Vote → Elimination(rôle révélé) → [DevinetteMrWhite] →
 TestVictoire → Discussion du tour suivant | Terminee(camp gagnant)` (diagramme détaillé : spec
 F-001). Rôles spéciaux en option (F-007, ADR 002) : `Vote` attend le choix du Justicier
-(`exAequo`), et `Elimination` du Vengeur passe par `Vengeance` avant `TestVictoire`. `Abandonner` est accepté dans tout état sauf `Terminee`. Les transitions sont des fonctions pures
+(`exAequo`), et `Elimination` du Vengeur passe par `Vengeance` avant `TestVictoire`. Option
+« Revote entre les ex aequo » (F-019) : `Vote` porte les ex aequo du revote en cours (`revote`),
+exclusif du tirage et du choix du Justicier. `Abandonner` est accepté dans tout état sauf `Terminee`. Les transitions sont des fonctions pures
 `(etat, action) → etat` ; toute transition invalide est refusée et journalisée. L'interface affiche
 l'écran correspondant à l'état courant : **pas de routeur, pas d'URL par écran**. Les écrans hors
 partie (Accueil, Joueurs, Historique, Classement, Mes paires) sont une navigation locale simple

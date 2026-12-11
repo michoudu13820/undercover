@@ -299,3 +299,62 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
     expect(depot.lire()).toBeNull()
   })
 })
+
+describe('partie en cours avec le revote entre les ex aequo (F-019)', () => {
+  const AU_REVOTE: Partie = {
+    ...PARTIE,
+    revoteExAequo: true,
+    etat: { nom: 'vote', tirage: null, revote: ['j1', 'j3'] },
+  }
+
+  // req: F-019.Req-2
+  it('restitue à l’identique une partie au revote, mêmes ex aequo', () => {
+    const { depot } = creer()
+
+    depot.enregistrer(AU_REVOTE)
+
+    expect(depot.lire()).toEqual(AU_REVOTE)
+  })
+
+  // req: F-019.Req-1
+  it('lit une partie enregistrée avant F-019, sans l’option', () => {
+    const { depot } = creer()
+    stocker(PARTIE)
+
+    expect(depot.lire()).not.toHaveProperty('revoteExAequo')
+  })
+
+  // req: F-019.Req-2
+  it.each([
+    ['option invalide', { ...AU_REVOTE, revoteExAequo: false }],
+    ['ex aequo du revote non listés', { ...AU_REVOTE, etat: { ...AU_REVOTE.etat, revote: 'j1' } }],
+    [
+      'ex aequo du revote inconnu',
+      { ...AU_REVOTE, etat: { nom: 'vote', tirage: null, revote: ['j1', 'j9'] } },
+    ],
+    [
+      'ex aequo du revote éliminé',
+      {
+        ...AU_REVOTE,
+        joueurs: AU_REVOTE.joueurs.map((j) => (j.id === 'j1' ? { ...j, elimine: true } : j)),
+      },
+    ],
+    [
+      'revote d’un seul ex aequo',
+      { ...AU_REVOTE, etat: { nom: 'vote', tirage: null, revote: ['j1'] } },
+    ],
+    [
+      'revote et tirage à la fois',
+      { ...AU_REVOTE, etat: { nom: 'vote', tirage: 'j1', revote: ['j1', 'j3'] } },
+    ],
+    [
+      'revote et choix du Justicier à la fois',
+      { ...AU_REVOTE, etat: { nom: 'vote', tirage: null, exAequo: ['j1'], revote: ['j1', 'j3'] } },
+    ],
+  ])('met de côté une partie illisible (%s)', (_cas, donnee) => {
+    const { depot } = creer()
+    stocker(donnee)
+
+    expect(depot.lire()).toBeNull()
+  })
+})

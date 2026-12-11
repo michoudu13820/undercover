@@ -90,6 +90,8 @@ const NEUTRES = new Set([
   'role.undercover',
   'role.mrWhite',
   'vote.titre',
+  // F-019 Req-7 : « Revote » identique en EN.
+  'vote.revote.titre',
   'fin.points',
   'discussion.carte',
   'regles.mrWhite.titre',

@@ -14,6 +14,7 @@ const CINQ = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
 const oui = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' })
 const non = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' })
 const interrupteur = () => screen.getByRole('switch', { name: 'Ajouter des rôles spéciaux' })
+const sectionRoles = () => screen.getByRole('region', { name: 'Rôles spéciaux' })
 const caseRole = (nom: string) => screen.getByRole('checkbox', { name: new RegExp(`^${nom}`) })
 const carte = (numero: number) =>
   within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
@@ -71,7 +72,8 @@ describe('rôles spéciaux à la préparation', () => {
     await preparer(CINQ, false)
 
     expect(interrupteur()).not.toBeChecked()
-    expect(screen.queryByRole('checkbox')).toBeNull()
+    // F-019 : la case du revote vit dans sa propre section.
+    expect(within(sectionRoles()).queryByRole('checkbox')).toBeNull()
 
     await userEvent.click(interrupteur())
 

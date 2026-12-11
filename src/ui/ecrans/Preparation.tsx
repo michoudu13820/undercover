@@ -62,7 +62,7 @@ interface Props {
   /**
    * Appelé avec la liste, la répartition, les rôles spéciaux retenus (vide : option désactivée) et
    * le cumul quand le lancement est possible (F-001 Req-1, Req-2 ; F-007 Req-1 ; F-012), avec la
-   * source du tirage (F-016, F-017).
+   * source du tirage (F-016, F-017) et l'option de revote entre les ex aequo (F-019).
    */
   surLancer: (
     joueurs: readonly string[],
@@ -70,6 +70,7 @@ interface Props {
     rolesSpeciaux: readonly RoleSpecial[],
     cumul: boolean,
     mots: ReglagesDuTirage,
+    revote: boolean,
   ) => void
   /** Paires perso (F-017) et identifiants des paires jouées récemment (F-001 Req-3). */
   pairesPerso?: readonly PaireDeMots[]
@@ -118,6 +119,7 @@ export function Preparation({
     raisonLancement: `${id}-raison-lancement`,
     repartition: `${id}-repartition`,
     rolesSpeciaux: `${id}-roles-speciaux`,
+    egalite: `${id}-egalite`,
   }
 
   const { joueurs, configuration, rolesSpeciaux } = etat
@@ -361,6 +363,23 @@ export function Preparation({
         )}
       </section>
 
+      {/* F-019 Req-1 : revote entre les ex aequo, décoché par défaut (tirage au sort). */}
+      <section className="roles-speciaux" aria-labelledby={ids.egalite}>
+        <h2 id={ids.egalite} className="repartition__titre">
+          {t('preparation.egalite.titre')}
+        </h2>
+        <label className="role-special role-special--cumul">
+          <input
+            type="checkbox"
+            className="role-special__case"
+            checked={etat.revote}
+            onChange={() => envoyer({ type: 'basculerRevote' })}
+          />
+          <span className="role-special__nom">{t('preparation.egalite.revote')}</span>
+          <span className="role-special__aide">{t('preparation.egalite.revote.aide')}</span>
+        </label>
+      </section>
+
       <SectionMots
         mots={mots}
         etatBanque={banque.etat}
@@ -392,7 +411,7 @@ export function Preparation({
           aria-describedby={raisonLancement ? ids.raisonLancement : undefined}
           onClick={() =>
             configuration &&
-            surLancer(joueurs, configuration, rolesSpeciaux ?? [], etat.cumul, mots)
+            surLancer(joueurs, configuration, rolesSpeciaux ?? [], etat.cumul, mots, etat.revote)
           }
         >
           {t('preparation.lancer')}

@@ -129,6 +129,23 @@ describe('créer une partie (lancement)', () => {
     expect(resultat.ok && resultat.partie.rolesSpeciaux).toBeUndefined()
   })
 
+  // req: F-019.Req-1
+  it('garde l’option « Revote entre les ex aequo » retenue au lancement ; absente sans elle', async () => {
+    const avec = await creerPartie(
+      NOMS,
+      CONFIGURATION,
+      dependances().deps,
+      [],
+      false,
+      undefined,
+      true,
+    )
+    const sans = await creerPartie(NOMS, CONFIGURATION, dependances().deps)
+
+    expect(avec.ok && avec.partie.revoteExAequo).toBe(true)
+    expect(sans.ok && sans.partie).not.toHaveProperty('revoteExAequo')
+  })
+
   // req: F-001.Req-11
   it('enregistre la partie créée avant de la rendre', async () => {
     const { deps, enregistrees } = dependances()

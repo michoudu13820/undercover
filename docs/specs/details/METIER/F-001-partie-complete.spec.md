@@ -193,6 +193,9 @@ Le groupe vote à voix haute ; une personne désigne dans l'app le joueur élimi
 - Une carte « Égalité », la plus grande de l'écran, permet de sélectionner au moins 2 joueurs ex aequo (une carte par joueur, touchée pour la cocher ou la décocher) ; l'app tire l'éliminé
   au sort parmi eux et l'annonce, puis demande la même confirmation.
 - Après « Égalité » et le tirage, NON ramène à l'écran de vote sans élimination.
+- Option « Revote entre les ex aequo » cochée au lancement (F-019, amendement du 2026-12-11) : sans
+  Justicier en vie, l'égalité ouvre un revote entre les ex aequo au lieu du tirage ; une nouvelle
+  égalité au revote est tirée au sort (`details/METIER/F-019-revote-ex-aequo.spec.md`).
 - OUI élimine le joueur et révèle son rôle à tous (Civil, Undercover ou Mr. White) ; un joueur
   éliminé ne peut plus être désigné ni parler.
 - Après l'élimination : si c'est un Mr. White → devinette (Req-7) ; sinon → test de victoire

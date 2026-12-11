@@ -41,7 +41,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-017 | Jouer uniquement avec mes paires, option de préparation - livré, détail dans `docs/done.md` | P1 | S | Done (2026-12-11) | post-v1 | - |
 | F-016 | Catégories et niveau de difficulté des paires, choisis à la préparation, aucun filtre par défaut - livré, détail dans `docs/done.md` | P1 | L | Done (2026-12-11) | post-v1 | - |
 | F-024 | Protéger l'historique et bouton « Installer l'app » pour tous, Android compris - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-11) | post-v1 | - |
-| F-019 | Revote entre les ex aequo, option au lancement, tirage au sort par défaut - amende ADR 001 / RG-5 (`docs/specs/proposals/revote-ex-aequo.md`) | P2 | S | 🔵 Pending | post-v1 | - |
+| F-019 | Revote entre les ex aequo, option au lancement, tirage au sort par défaut - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
 | F-015 | Vote : désigner puis révéler, annulation possible avant la révélation du rôle (`docs/specs/proposals/vote-designer-puis-reveler.md`) | P2 | S | 🔵 Pending | post-v1 | - |
 | F-023 | Renommer / fusionner un joueur dans le classement (`docs/specs/proposals/renommer-fusionner-joueur.md`) | P2 | M | 🔵 Pending | post-v1 | - |
 | F-021 | Statistiques et titres par joueur (`docs/specs/proposals/statistiques-titres-joueur.md`) | P3 | M | 🔵 Pending | post-v1 | - |

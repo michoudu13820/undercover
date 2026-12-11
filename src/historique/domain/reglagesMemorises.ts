@@ -18,6 +18,8 @@ export interface ReglagesMemorises {
    */
   categories?: readonly string[]
   niveau?: string
+  /** « Revote entre les ex aequo » (F-019) ; absente : tirage au sort. */
+  revoteExAequo?: true
 }
 
 const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier', 'cupidon']
@@ -37,6 +39,7 @@ export function estReglagesMemorises(valeur: unknown): valeur is ReglagesMemoris
     (v.seulementMesPaires === undefined || typeof v.seulementMesPaires === 'boolean') &&
     (v.categories === undefined ||
       (Array.isArray(v.categories) && v.categories.every((c) => typeof c === 'string'))) &&
-    (v.niveau === undefined || typeof v.niveau === 'string')
+    (v.niveau === undefined || typeof v.niveau === 'string') &&
+    (v.revoteExAequo === undefined || v.revoteExAequo === true)
   )
 }

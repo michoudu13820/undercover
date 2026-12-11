@@ -151,6 +151,8 @@ bien <nom> » par OUI (F-001 Req-13).
   (F-001 Req-6).
 - NON à la confirmation : retour à l'écran de vote, sans élimination (comme après un tirage).
 - Le Justicier tranche à chaque égalité tant qu'il est en vie.
+- Avec l'option « Revote entre les ex aequo » (F-019, amendement du 2026-12-11) : le Justicier en
+  vie tranche toujours d'emblée, sans revote ; éliminé ou absent, le revote s'applique.
 
 **Cas limites**
 - Égalité avec moins de 2 joueurs sélectionnés : refusée, raison « Sélectionnez au moins 2 joueurs »
