@@ -1,34 +1,54 @@
-import { useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import { useI18n } from '../../i18n/useI18n'
-import type { Horloge } from '../../partage/horloge'
-import {
-  exporterDonnees,
-  importerDonnees,
-  type DepotsSauvegarde,
-  type ResultatImport,
-} from '../../sauvegarde'
+import type { Installation } from '../../partage/installation'
+import type { StockagePersistant } from '../../partage/stockagePersistant'
+import { importerDonnees, type DepotsSauvegarde, type ResultatImport } from '../../sauvegarde'
 import { Bouton } from '../composants/Bouton'
+import { BoutonInstaller } from '../composants/BoutonInstaller'
 import { pluriel } from '../pluriel'
-import type { Telecharger } from '../telechargement'
+import { useEtatInstallation } from '../useEtatInstallation'
 
 /** Au-delà, le fichier est refusé sans être lu (donnée non fiable, NF-005 Req-2). */
 export const TAILLE_MAX_SAUVEGARDE = 1_000_000
 
 interface Props extends DepotsSauvegarde {
-  horloge: Horloge
-  telecharger: Telecharger
+  /** Export de NF-005, date mémorisée (F-024). */
+  surExporter: () => void
+  /** Date du dernier export (ISO 8601), absente si jamais fait sur cet appareil. */
+  dernierExport: string | undefined
+  installation: Installation
+  persistance: StockagePersistant
   surRetour: () => void
 }
 
-/** Sauvegarde (NF-005) : export en fichier JSON, import fusionné avec les données présentes. */
-export function Sauvegarde({ historique, pairesPerso, horloge, telecharger, surRetour }: Props) {
+/**
+ * Sauvegarde (NF-005) : export en fichier JSON, import fusionné avec les données présentes ;
+ * état de protection factuel, sans verdict (F-024 Req-4).
+ */
+export function Sauvegarde({
+  historique,
+  pairesPerso,
+  surExporter,
+  dernierExport,
+  installation,
+  persistance,
+  surRetour,
+}: Props) {
   const { t, lang } = useI18n()
   const [issue, setIssue] = useState<ResultatImport | null>(null)
-
-  const exporter = () => {
-    const { nom, contenu } = exporterDonnees({ historique, pairesPerso, horloge })
-    telecharger(nom, contenu)
-  }
+  const installee = useEtatInstallation(installation) === 'installee'
+  // `undefined` tant que le navigateur n'a pas répondu : la ligne attend sa réponse.
+  const [persistant, setPersistant] = useState<boolean | null | undefined>(undefined)
+  useEffect(() => {
+    let actif = true
+    void persistance.estPersistant().then((reponse) => {
+      if (actif) setPersistant(reponse)
+    })
+    return () => {
+      actif = false
+    }
+  }, [persistance])
+  const formatDate = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' })
 
   const importer = async (evenement: ChangeEvent<HTMLInputElement>) => {
     const champ = evenement.currentTarget
@@ -43,8 +63,28 @@ export function Sauvegarde({ historique, pairesPerso, horloge, telecharger, surR
     <main className="ecran ecran--sauvegarde">
       <h1 className="ecran__titre">{t('sauvegarde.titre')}</h1>
       <p className="ecran__texte">{t('sauvegarde.explication')}</p>
+      <ul className="sauvegarde__protection" aria-label={t('sauvegarde.protection.liste')}>
+        <li>
+          {dernierExport
+            ? t('sauvegarde.protection.dernierExport', {
+                date: formatDate.format(new Date(dernierExport)),
+              })
+            : t('sauvegarde.protection.aucunExport')}
+        </li>
+        <li className="sauvegarde__installation">
+          <span>{t(`sauvegarde.protection.installee.${installee ? 'oui' : 'non'}`)}</span>
+          <BoutonInstaller installation={installation} />
+        </li>
+        {persistant !== undefined && (
+          <li>
+            {t(
+              `sauvegarde.protection.persistant.${persistant === null ? 'inconnu' : persistant ? 'oui' : 'non'}`,
+            )}
+          </li>
+        )}
+      </ul>
       <div className="sauvegarde__actions">
-        <Bouton variante="primaire" onClick={exporter}>
+        <Bouton variante="primaire" onClick={surExporter}>
           {t('sauvegarde.exporter')}
         </Bouton>
         <label className="bouton bouton--secondaire sauvegarde__import">

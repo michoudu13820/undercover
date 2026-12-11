@@ -41,4 +41,33 @@ describe('stockage persistant', () => {
       correlation: 'app',
     })
   })
+
+  // req: F-024.Req-4
+  it.each([
+    ['protégé', { persisted: async () => true }, true],
+    ['non protégé', { persisted: async () => false }, false],
+    ['API absente', {}, null],
+    ['navigateur sans storage', undefined, null],
+  ])('estPersistant : %s', async (_cas, storage, attendu) => {
+    const j = journal()
+
+    await expect(creerStockagePersistant(storage, j).estPersistant()).resolves.toBe(attendu)
+    expect(j.erreur).not.toHaveBeenCalled()
+  })
+
+  // req: F-024.Req-4
+  it('estPersistant en erreur : inconnu (null), erreur « stockage.lirePersistance » journalisée', async () => {
+    const cause = new Error('refus')
+    const j = journal()
+    const storage = { persisted: async () => Promise.reject(cause) }
+
+    await expect(creerStockagePersistant(storage, j).estPersistant()).resolves.toBeNull()
+
+    expect(j.erreur).toHaveBeenCalledWith({
+      operation: 'stockage.lirePersistance',
+      objet: 'stockage',
+      cause,
+      correlation: 'app',
+    })
+  })
 })

@@ -9,6 +9,7 @@ import {
 } from '../mots'
 import { creerPaire } from '../mots/domain/paireDeMots'
 import type { Aleatoire } from '../partage/aleatoire'
+import type { Installation } from '../partage/installation'
 import type { EntreeJournal } from '../partage/journal'
 import type { MiseAJourApp } from '../partage/miseAJour'
 import type { StockagePersistant } from '../partage/stockagePersistant'
@@ -39,6 +40,8 @@ export interface OptionsDemarrage {
   persistance?: StockagePersistant
   /** Faux téléchargement (NF-005) ; défaut : celui du navigateur. */
   telecharger?: Telecharger
+  /** Faux port d'installation (F-024) ; défaut : inerte (consigne générique). */
+  installation?: Installation
 }
 
 /** Dépendances de l'application sur le localStorage de jsdom, comme dans main.tsx. */
@@ -91,6 +94,7 @@ export function demarrerApp(options: OptionsDemarrage = {}) {
       miseAJour={options.miseAJour}
       persistance={options.persistance}
       telecharger={options.telecharger}
+      installation={options.installation}
     />,
   )
   return { ...rendu, ...deps }

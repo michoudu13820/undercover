@@ -46,6 +46,8 @@ describe('App', () => {
       'Classement',
       'Mes paires',
       'Sauvegarde',
+      // F-024 Req-1 : sous les autres boutons, tant que l'app n'est pas installée.
+      'Installer l’app',
     ])
     expect(within(accueil).getByRole('button', { name: 'Nouvelle partie' })).toHaveClass(
       'bouton--primaire',

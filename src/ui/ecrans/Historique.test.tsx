@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ResultatDePartie } from '../../historique'
-import { demarrerApp, dependancesDeTest } from '../../test/demarrerApp'
+import { demarrerApp, dependancesDeTest, HORODATAGE } from '../../test/demarrerApp'
 import { unResultat } from '../../test/resultats'
 
 const ANCIENNE = unResultat({
@@ -139,5 +139,49 @@ describe('effacement de l’historique', () => {
     )
     expect(dependancesPartie.historique.lire()).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: /Victoire des Civils/ })).toHaveLength(1)
+  })
+})
+
+describe('exporter avant d’effacer l’historique (F-024)', () => {
+  // req: F-024.Req-5
+  it('« Exporter d’abord » télécharge la sauvegarde et garde la confirmation ouverte ; NON n’efface rien', async () => {
+    const telecharger = vi.fn()
+    const trois = [ANCIENNE, RECENTE, unResultat({ id: 'p3', date: '2026-12-02T09:00:00.000Z' })]
+    dependancesDeTest().dependancesPartie.historique.enregistrer(trois)
+    const { dependancesPartie } = demarrerApp({ telecharger })
+    await ouvrirHistorique()
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer l’historique' }))
+    const dialogue = screen.getByRole('alertdialog', { name: 'Effacer tout l’historique ?' })
+
+    await userEvent.click(within(dialogue).getByRole('button', { name: 'Exporter d’abord' }))
+
+    expect(telecharger).toHaveBeenCalledWith(
+      'undercover-sauvegarde-2026-12-02.json',
+      expect.stringContaining('"format": "undercover-sauvegarde"'),
+    )
+    expect(
+      screen.getByRole('alertdialog', { name: 'Effacer tout l’historique ?' }),
+    ).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('undercover:protection') ?? 'null')?.donnee).toEqual({
+      dernierExport: HORODATAGE,
+    })
+    await userEvent.click(within(dialogue).getByRole('button', { name: 'Non' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(dependancesPartie.historique.lire()).toHaveLength(3)
+  })
+
+  // req: F-024.Req-5
+  it('après « Exporter d’abord », OUI efface comme avant', async () => {
+    dependancesDeTest().dependancesPartie.historique.enregistrer([ANCIENNE])
+    const { dependancesPartie } = demarrerApp({ telecharger: vi.fn() })
+    await ouvrirHistorique()
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer l’historique' }))
+    const dialogue = screen.getByRole('alertdialog')
+
+    await userEvent.click(within(dialogue).getByRole('button', { name: 'Exporter d’abord' }))
+    await userEvent.click(within(dialogue).getByRole('button', { name: 'Oui' }))
+
+    expect(dependancesPartie.historique.lire()).toEqual([])
+    expect(screen.getByText(/Aucune partie jouée/)).toBeInTheDocument()
   })
 })

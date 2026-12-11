@@ -32,11 +32,15 @@ depends_on: [F-001]
 
 - Port `StockagePersistant` (`src/partage/stockagePersistant.ts`) et adaptateur sur
   `navigator.storage`, câblé dans `main.tsx` ; inerte par défaut (tests).
+- Amendement F-024 Req-4 (2026-12-11) : lecture `estPersistant(): Promise<boolean | null>`
+  (`persisted()` ; `null` si l'API est absente ou en erreur, journalisée `stockage.lirePersistance`,
+  corrélation `app`), affichée sur l'écran Sauvegarde ; inerte : `null`.
 
 ## Tests
 
 ### Unit / intégration
 - [x] Adaptateur : déjà persistant, demande, API absente, erreur journalisée : `src/partage/stockagePersistant.test.ts::stockage persistant`
 - [x] Demandé une fois après une partie enregistrée : `src/ui/ecrans/Fin.test.tsx::stockage persistant demandé`
+- [x] Lecture de la persistance (F-024) : oui, non, API absente, erreur journalisée : `src/partage/stockagePersistant.test.ts::estPersistant en erreur : inconnu (null), erreur « stockage.lirePersistance » journalisée`
 
 Coverage attendue : 80 % des lignes modifiées.

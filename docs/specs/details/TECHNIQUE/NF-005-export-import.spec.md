@@ -33,6 +33,10 @@ depends_on: [F-002, F-003]
 - Un bouton « Sauvegarde » de l'accueil ouvre l'écran ; « Retour » ramène à l'accueil.
 - « Exporter mes données » télécharge `undercover-sauvegarde-<AAAA-MM-JJ>.json` :
   `{ format: "undercover-sauvegarde", version: 1, date, historique, pairesPerso }`.
+- Amendement F-024 (2026-12-11) : chaque export (écran Sauvegarde, rappel de l'accueil,
+  « Exporter d'abord » de l'historique) mémorise sa date sous `undercover:protection`, hors du
+  fichier (format inchangé) ; l'écran affiche au-dessus des boutons l'état de protection
+  (dernière sauvegarde, app installée, stockage protégé) - F-024 Req-4.
 
 ### Req-2 — Import
 
@@ -57,6 +61,8 @@ depends_on: [F-002, F-003]
 - Contexte `src/sauvegarde/` : `domain/sauvegarde.ts` (format, lecture validée, fusion, pur) ;
   `application/sauvegarde.ts` (`exporterDonnees`, `importerDonnees` sur les dépôts).
 - `ui/ecrans/Sauvegarde.tsx` ; port de téléchargement `ui/telechargement.ts` (Blob + lien).
+- Depuis F-024 : l'export est fait par `App` (`exporter`), partagé par l'écran Sauvegarde, le
+  rappel de l'accueil et l'historique ; date mémorisée par `memoriserExport` (`src/sauvegarde/`).
 
 ## Tests
 

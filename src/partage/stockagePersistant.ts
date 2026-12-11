@@ -7,9 +7,17 @@ import { CORRELATION_HORS_PARTIE, type Journal } from './journal'
 export interface StockagePersistant {
   /** Ne rejette jamais : un refus ou une erreur laisse le jeu continuer. */
   demander(): Promise<void>
+  /**
+   * Stockage déjà protégé par le navigateur (F-024 Req-4) ; `null` = inconnu (API absente ou
+   * erreur, journalisée). Ne rejette jamais.
+   */
+  estPersistant(): Promise<boolean | null>
 }
 
-export const stockagePersistantInerte: StockagePersistant = { demander: async () => {} }
+export const stockagePersistantInerte: StockagePersistant = {
+  demander: async () => {},
+  estPersistant: async () => null,
+}
 
 /** Sous-ensemble de `StorageManager` utilisé ; méthodes absentes sur les navigateurs anciens. */
 export interface ApiStockage {
@@ -33,6 +41,20 @@ export function creerStockagePersistant(
           cause,
           correlation: CORRELATION_HORS_PARTIE,
         })
+      }
+    },
+    async estPersistant() {
+      if (!storage?.persisted) return null
+      try {
+        return await storage.persisted()
+      } catch (cause) {
+        journal.erreur({
+          operation: 'stockage.lirePersistance',
+          objet: 'stockage',
+          cause,
+          correlation: CORRELATION_HORS_PARTIE,
+        })
+        return null
       }
     },
   }

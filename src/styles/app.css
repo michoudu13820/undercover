@@ -328,6 +328,12 @@
   gap: var(--space-3);
 }
 
+/* F-024 Req-5 : action de plus (« Exporter d'abord »), pleine largeur au-dessus de OUI / NON. */
+.confirmation__autre {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+
 /* UX-011 : pop-up « C'est ton tour », le prénom lisible d'un coup d'œil. */
 .annonce-joueur {
   display: flex;
@@ -1281,4 +1287,77 @@
 .cible,
 .carte-fin__nom {
   overflow-wrap: break-word;
+}
+
+/* F-024 : bouton « Installer l'app » de l'accueil, sous les autres. */
+.accueil__installer {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+/* F-024 Req-3 : rappel de sauvegarde sur l'accueil (bandeau d'avertissement, clair et sombre). */
+.rappel-sauvegarde {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-lg);
+}
+
+.rappel-sauvegarde__texte {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
+}
+
+.rappel-sauvegarde__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* F-024 Req-4 : état de protection, trois lignes factuelles au-dessus des boutons. */
+.sauvegarde__protection {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sauvegarde__installation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* F-024 Req-2 : feuille de consigne d'installation, étapes illustrées. */
+.feuille-installation__etapes {
+  margin: 0 0 var(--space-5);
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.feuille-installation__etape {
+  overflow-wrap: anywhere;
+}
+
+.feuille-installation__icone {
+  width: 24px;
+  height: 24px;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feuille-installation__icone circle {
+  fill: currentColor;
+  stroke: none;
 }

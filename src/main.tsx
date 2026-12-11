@@ -11,6 +11,7 @@ import {
 } from './mots'
 import { aleatoireNavigateur } from './partage/aleatoire'
 import { horlogeSysteme } from './partage/horloge'
+import { creerInstallationNavigateur } from './partage/installationNavigateur'
 import { creerJournalConsole } from './partage/journal'
 import { creerMiseAJourServiceWorker } from './partage/miseAJourServiceWorker'
 import { creerStockageVersionne } from './partage/stockage/stockageVersionne'
@@ -20,6 +21,8 @@ import { App } from './ui/App'
 import { lirePreferences, type Preferences } from './ui/preferences'
 
 // Seul point de câblage : instancie les adaptateurs navigateur et les injecte.
+// F-024 : `beforeinstallprompt` capté avant le premier rendu (il peut arriver pendant le chargement).
+const installation = creerInstallationNavigateur(window)
 const journal = creerJournalConsole(console)
 const stockage = creerStockageVersionne({
   stockage: window.localStorage,
@@ -64,6 +67,7 @@ createRoot(document.getElementById('root')!).render(
       preferencesParDefaut={preferencesParDefaut}
       miseAJour={miseAJour}
       persistance={creerStockagePersistant(navigator.storage, journal)}
+      installation={installation}
     />
   </StrictMode>,
 )

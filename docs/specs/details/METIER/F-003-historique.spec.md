@@ -50,6 +50,8 @@ depends_on: [F-001]
 - « Effacer l'historique » demande confirmation (« Les parties et le classement seront perdus. »).
 - OUI : l'historique est vidé, l'écran affiche l'état vide. NON ou Échap : rien ne change.
 - Écriture refusée par le stockage : message d'erreur actionnable, historique conservé.
+- Amendement F-024 Req-5 (2026-12-11) : la confirmation propose aussi « Exporter d'abord » (export
+  de NF-005, date du dernier export mémorisée) et reste ouverte ; OUI / NON inchangés.
 
 ## Architecture
 

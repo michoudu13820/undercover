@@ -395,7 +395,7 @@ describe('actions de fin de partie', () => {
 describe('stockage persistant demandé', () => {
   // req: NF-003.Req-1
   it('après l’enregistrement réussi du résultat seulement, une fois', async () => {
-    const persistance = { demander: vi.fn(async () => {}) }
+    const persistance = { demander: vi.fn(async () => {}), estPersistant: async () => null }
     const plein = historiquePlein()
 
     await jouer(TROIS, ['Chloé'], { persistance })

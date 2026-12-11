@@ -4,7 +4,7 @@ title: Protéger l'historique et bouton « Installer l'app »
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: TODO
+status: DONE
 depends_on: [NF-002, NF-003, NF-005, F-003]
 ---
 
@@ -33,11 +33,11 @@ depends_on: [NF-002, NF-003, NF-005, F-003]
 
 ## Objectifs
 
-- ⏳ Installer l'app d'un appui là où le navigateur le permet, sinon lire la marche à suivre
-- ⏳ Ne plus voir le bouton une fois l'app installée
-- ⏳ Être invité à exporter ses données après 10 parties enregistrées sans export
-- ⏳ Voir l'état de protection de ses données sur l'écran « Sauvegarde »
-- ⏳ Pouvoir exporter juste avant d'effacer l'historique
+- ✅ Installer l'app d'un appui là où le navigateur le permet, sinon lire la marche à suivre
+- ✅ Ne plus voir le bouton une fois l'app installée
+- ✅ Être invité à exporter ses données après 10 parties enregistrées sans export
+- ✅ Voir l'état de protection de ses données sur l'écran « Sauvegarde »
+- ✅ Pouvoir exporter juste avant d'effacer l'historique
 - 🚫 Hors périmètre : synchronisation ou sauvegarde en ligne (RG-9) ; publication en magasin
   d'applications (TWA) ; sauvegarde automatique sans geste ; détection fine de chaque navigateur
   au-delà des cas de Req-2
@@ -306,28 +306,32 @@ Feature: Protéger l'historique et installer l'app
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Adaptateur `Installation` : événement capté tôt, invite acceptée / refusée, `appinstalled`,
-  standalone, iOS (iPad bureau compris), Firefox Android, générique (Req-1, Req-2)
-- [ ] Rappel dû : seuil de 10, sans export, report, import ancien, historique effacé, date
-  illisible, écriture refusée journalisée (Req-3)
-- [ ] Écran Sauvegarde : trois lignes, persistance oui / non / inconnu (Req-4)
-- [ ] Confirmation d'effacement : « Exporter d'abord » garde la confirmation ouverte (Req-5)
-- [ ] Clés FR / EN, accords, feuilles au clavier (Req-6)
+- [x] Adaptateur `Installation` : événement capté tôt, invite acceptée / refusée, `appinstalled`, standalone, iOS (iPad bureau compris), Firefox Android, générique (Req-1, Req-2) - `src/partage/installationNavigateur.test.ts::événement capté au démarrage (preventDefault) : invite disponible, écouteurs prévenus`, `src/partage/installationNavigateur.test.ts::invite acceptée : installée`, `src/partage/installationNavigateur.test.ts::invite refusée : l’événement est consommé, consigne générique ensuite (jamais inerte)`, `src/partage/installationNavigateur.test.ts::appuis répétés pendant l’invite : une seule invite ouverte`, `src/partage/installationNavigateur.test.ts::appinstalled : installée sans recharger, écouteurs prévenus ; écoute arrêtée ensuite`, `src/partage/installationNavigateur.test.ts::mode standalone ou navigator.standalone (iOS) : installée`, `src/partage/installationNavigateur.test.ts::installation de l’app (adaptateur navigateur)`
+- [x] Bouton et feuilles : affiché / masqué, invite acceptée ou refusée, consignes iOS et Firefox, retour du système (Req-1, Req-2) - `src/ui/Installation.test.tsx::affiché sur l’accueil quand l’app n’est pas installée, masqué en mode installé`, `src/ui/Installation.test.tsx::invite native disponible : l’appui l’ouvre ; acceptée, le bouton disparaît sans recharger`, `src/ui/Installation.test.tsx::invite refusée : le bouton reste et ouvre ensuite la consigne générique`, `src/ui/Installation.test.tsx::appinstalled : le bouton disparaît sans recharger`, `src/ui/Installation.test.tsx::Firefox Android : feuille « menu ⋮ » puis « Installer » ; « Fermer » la ferme, focus rendu`, `src/ui/Installation.test.tsx::le retour du système ferme la feuille sans quitter l’accueil`, `src/ui/Installation.test.tsx::écran Sauvegarde : le retour du système ferme la feuille et reste sur l’écran ; « Fermer » aussi`
+- [x] Rappel dû : seuil de 10, sans export, report, import ancien, historique effacé, date illisible, écriture refusée journalisée (Req-3) - `src/sauvegarde/domain/protection.test.ts::rappel de sauvegarde`, `src/sauvegarde/domain/protection.test.ts::garde de la protection (undercover:protection)`, `src/sauvegarde/application/protection.test.ts::date mémorisée illisible : mise de côté, traitée comme « jamais exporté »`, `src/sauvegarde/application/protection.test.ts::écriture refusée (quota) : date rendue quand même, erreur « protection.memoriser » journalisée`, `src/ui/RappelSauvegarde.test.tsx::rappel de sauvegarde sur l’accueil (F-024)`
+- [x] Écran Sauvegarde : trois lignes, persistance oui / non / inconnu (Req-4) - `src/ui/ecrans/Sauvegarde.test.tsx::état de protection sur l’écran sauvegarde (F-024)`, `src/partage/stockagePersistant.test.ts::estPersistant en erreur : inconnu (null), erreur « stockage.lirePersistance » journalisée`
+- [x] Confirmation d'effacement : « Exporter d'abord » garde la confirmation ouverte (Req-5) - `src/ui/ecrans/Historique.test.tsx::« Exporter d’abord » télécharge la sauvegarde et garde la confirmation ouverte ; NON n’efface rien`, `src/ui/ecrans/Historique.test.tsx::après « Exporter d’abord », OUI efface comme avant`
+- [x] Clés FR / EN, accords, feuilles au clavier (Req-6) - `src/ui/Installation.test.tsx::iOS : feuille illustrée « Partager », « Sur l’écran d’accueil », « Ajouter » ; Échap la ferme, focus rendu`, `src/ui/Installation.test.tsx::feuille au clavier : modale, focus piégé (Tab reste dans la feuille)`, `src/ui/Installation.test.tsx::changement de langue feuille ouverte : textes traduits, feuille ouverte`, `src/ui/RappelSauvegarde.test.tsx::en anglais : texte du bandeau traduit`; parité des clés FR / EN : typage de src/i18n/catalogues.ts et scripts/validate_i18n_parity_convention.sh
 
 ### E2E UI (`/e2e`)
-- [ ] Bouton affiché puis feuille de consigne (WebKit : iOS ; Chromium sans invite : générique) ;
-  bouton masqué en standalone (émulé) ; bandeau après 10 parties injectées, « Exporter »
-  (Chromium, WebKit)
+- [x] Bouton affiché puis feuille de consigne (WebKit : iOS ; Chromium sans invite : générique) ; bouton masqué en standalone (émulé) ; bandeau après 10 parties injectées, « Exporter » (Chromium, WebKit) - `e2e/installation.spec.ts::navigateur sans invite d’installation : consigne générique, fermée par Échap puis par le retour`, `e2e/installation.spec.ts::invite native simulée puis refusée : le bouton reste et ouvre ensuite la consigne`, `e2e/installation.spec.ts::app ouverte en mode installé (émulé) : bouton masqué, « App installée : oui »`, `e2e/installation.spec.ts::bandeau de sauvegarde après 10 parties : « Exporter » télécharge et le masque`, `e2e/installation.spec.ts::consigne illustrée « Partager », « Sur l’écran d’accueil », « Ajouter », fermée par « Fermer »`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
 
 ### Vérification manuelle
-- [ ] Invite native acceptée sur un Android réel (Chrome) ; consigne suivie sur un iPhone réel
+- [ ] Invite native acceptée sur un Android réel (Chrome) ; consigne suivie sur un iPhone réel - à faire par l'utilisateur sur le déploiement
 
 Coverage attendue : 80 % des lignes modifiées.
 
 ## Notes
+
+- Livré le 2026-12-11 : port `Installation` (`src/partage/installation.ts`) et adaptateur
+  `src/partage/installationNavigateur.ts` câblé dans `main.tsx` avant le rendu ; domaine pur
+  `src/sauvegarde/domain/protection.ts` (rappel dû, garde), dépôt `undercover:protection`,
+  `StockagePersistant.estPersistant()`. Choix d'implémentation : `docs/arbitrages-autonomes.md`
+  (« Implémentation », F-024). Amendements : NF-003, NF-005, F-003, `docs/ARCHITECTURE.md`. Reste
+  la vérification manuelle sur un Android et un iPhone réels (Tests).
 
 - Pièges :
   - `beforeinstallprompt` doit être capté avant le rendu (dans `main.tsx`) et son

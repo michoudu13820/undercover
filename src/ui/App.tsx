@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { partiesDeLaSoireeEnCours } from '../classement'
 import type { DepotHistorique, DepotJoueursMemorises, ResultatDePartie } from '../historique'
 import type { Langue } from '../i18n/catalogues'
@@ -12,6 +12,7 @@ import {
 } from '../mots'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { Horloge } from '../partage/horloge'
+import { installationInerte, type Installation } from '../partage/installation'
 import { CORRELATION_HORS_PARTIE } from '../partage/journal'
 import { miseAJourInerte, type MiseAJourApp } from '../partage/miseAJour'
 import type { StockageCleValeur } from '../partage/stockage/stockageVersionne'
@@ -34,6 +35,13 @@ import {
   type ResultatFin,
   type RoleSpecial,
 } from '../partie'
+import {
+  creerDepotProtection,
+  exporterDonnees,
+  memoriserExport,
+  rappelDeSauvegarde,
+  reporterRappel,
+} from '../sauvegarde'
 import { Accueil } from './ecrans/Accueil'
 import { Classement } from './ecrans/Classement'
 import { Historique } from './ecrans/Historique'
@@ -51,6 +59,7 @@ import { Preparation, type LancementRefuse } from './ecrans/Preparation'
 import { Regles } from './ecrans/Regles'
 import { ecrirePreferences, lirePreferences, type Preferences } from './preferences'
 import { remonterEnHaut } from './defilement'
+import { ContexteRetourSysteme, type RetourSysteme } from './retourSysteme'
 import { Topbar } from './Topbar'
 
 /** theme-color : --color-accent clair (comme index.html), --color-surface sombre. */
@@ -80,6 +89,8 @@ interface Props {
   persistance?: StockagePersistant
   /** Téléchargement de la sauvegarde (NF-005) ; défaut : navigateur. */
   telecharger?: Telecharger
+  /** Installation de l'app (F-024) ; défaut : inerte (jamais installée, sans invite native). */
+  installation?: Installation
 }
 
 /**
@@ -123,6 +134,7 @@ export function App({
   miseAJour = miseAJourInerte,
   persistance = stockagePersistantInerte,
   telecharger = telechargerFichier,
+  installation = installationInerte,
 }: Props) {
   const [preferences, setPreferences] = useState(() =>
     lirePreferences(stockage, preferencesParDefaut),
@@ -144,6 +156,17 @@ export function App({
     bilanOuvertCourant.current = ouvert
     setBilanOuvert(ouvert)
   }, [])
+
+  // Protection des données (F-024) : date du dernier export et report du rappel.
+  const depotProtection = useMemo(() => creerDepotProtection(stockage), [stockage])
+  const [protection, setProtection] = useState(() => depotProtection.lire())
+  /** Export de NF-005, d'où qu'il parte (Sauvegarde, rappel, historique) : sa date est mémorisée. */
+  const exporter = () => {
+    const { historique, horloge, journal } = dependancesPartie
+    const { nom, contenu } = exporterDonnees({ historique, pairesPerso: depotPairesPerso, horloge })
+    telecharger(nom, contenu)
+    setProtection(memoriserExport(depotProtection, horloge, journal))
+  }
 
   // Échec de chargement journalisé (F-016 Req-2) ; la préparation affiche « Banque indisponible ».
   const chargerBanqueJournalisee = useCallback(
@@ -306,6 +329,23 @@ export function App({
   // pour que le retour du système (Android) ne ferme pas l'application.
   const entreePoussee = useRef(false)
   const retourIgnore = useRef(false)
+  // Feuille ouverte (F-024 Req-2) : le retour du système la ferme, sans changer d'écran.
+  const coucheOuverte = useRef<(() => void) | null>(null)
+  const retourSysteme = useMemo<RetourSysteme>(
+    () => ({
+      ouvrirCouche(fermer) {
+        coucheOuverte.current = fermer
+        history.pushState({ undercover: true }, '')
+      },
+      fermerCouche() {
+        if (!coucheOuverte.current) return
+        coucheOuverte.current = null
+        retourIgnore.current = true
+        history.back()
+      },
+    }),
+    [],
+  )
   const [demandeRetourPreparation, setDemandeRetourPreparation] = useState(0)
   useEffect(() => {
     if (ecran.nom !== 'accueil' && !entreePoussee.current) {
@@ -322,6 +362,12 @@ export function App({
     const surRetourSysteme = () => {
       if (retourIgnore.current) {
         retourIgnore.current = false
+        return
+      }
+      const fermerCouche = coucheOuverte.current
+      if (fermerCouche) {
+        coucheOuverte.current = null
+        fermerCouche()
         return
       }
       entreePoussee.current = false
@@ -399,93 +445,110 @@ export function App({
       langueInitiale={preferences.langue}
       surChangementLangue={(langue: Langue) => changerPreferences({ langue })}
     >
-      <div className="app-shell">
-        <Topbar
-          theme={preferences.theme}
-          surBasculeTheme={() =>
-            changerPreferences({ theme: preferences.theme === 'sombre' ? 'clair' : 'sombre' })
-          }
-        />
-        <div className="app-shell__ecran" hidden={bilanOuvert}>
-          {ecran.nom === 'partie' ? (
-            <EcranDePartie partie={ecran.partie} surAction={agir} surAbandon={quitterLaPartie} />
-          ) : ecran.nom === 'fin' ? (
-            <Fin
-              resultat={ecran.resultat}
-              enregistrement={ecran.enregistrement}
-              surReessayer={reessayerEnregistrement}
-              surContinuerSansEnregistrer={quitterLaPartie}
-              surRejouer={() => {
-                const { noms, configuration, rolesSpeciaux, cumul } = pourRejouer(ecran.resultat)
-                // Source du tirage lue dans les réglages de la dernière partie lancée (ADR 004).
-                const mots = reglagesMemorises(depotJoueursMemorises)?.mots
-                void lancer(noms, configuration, rolesSpeciaux, cumul, mots)
-              }}
-              surAccueil={() => allerA({ nom: 'accueil' })}
-              {...raccourciBilan}
-            />
-          ) : ecran.nom === 'preparation' ? (
-            <Preparation
-              nomsMemorises={ecran.nomsMemorises}
-              reglages={ecran.reglages}
-              lancementRefuse={ecran.lancementRefuse}
-              demandeRetour={demandeRetourPreparation}
-              surLancer={lancer}
-              pairesPerso={depotPairesPerso.lire()}
-              idsRecents={dependancesPartie.pairesRecentes.lire()}
-              chargerBanque={chargerBanqueJournalisee}
-              surRetour={() => allerA({ nom: 'accueil' })}
-              {...raccourciBilan}
-            />
-          ) : ecran.nom === 'regles' ? (
-            <Regles surRetour={() => allerA({ nom: 'accueil' })} />
-          ) : ecran.nom === 'historique' ? (
-            <Historique
-              historique={dependancesPartie.historique}
-              surRetour={() => allerA({ nom: 'accueil' })}
-            />
-          ) : ecran.nom === 'mesPaires' ? (
-            <MesPaires depot={depotPairesPerso} surRetour={() => allerA({ nom: 'accueil' })} />
-          ) : ecran.nom === 'sauvegarde' ? (
-            <Sauvegarde
-              historique={dependancesPartie.historique}
-              pairesPerso={depotPairesPerso}
-              horloge={dependancesPartie.horloge}
-              telecharger={telecharger}
-              surRetour={() => allerA({ nom: 'accueil' })}
-            />
-          ) : ecran.nom === 'classement' ? (
+      <ContexteRetourSysteme.Provider value={retourSysteme}>
+        <div className="app-shell">
+          <Topbar
+            theme={preferences.theme}
+            surBasculeTheme={() =>
+              changerPreferences({ theme: preferences.theme === 'sombre' ? 'clair' : 'sombre' })
+            }
+          />
+          <div className="app-shell__ecran" hidden={bilanOuvert}>
+            {ecran.nom === 'partie' ? (
+              <EcranDePartie partie={ecran.partie} surAction={agir} surAbandon={quitterLaPartie} />
+            ) : ecran.nom === 'fin' ? (
+              <Fin
+                resultat={ecran.resultat}
+                enregistrement={ecran.enregistrement}
+                surReessayer={reessayerEnregistrement}
+                surContinuerSansEnregistrer={quitterLaPartie}
+                surRejouer={() => {
+                  const { noms, configuration, rolesSpeciaux, cumul } = pourRejouer(ecran.resultat)
+                  // Source du tirage lue dans les réglages de la dernière partie lancée (ADR 004).
+                  const mots = reglagesMemorises(depotJoueursMemorises)?.mots
+                  void lancer(noms, configuration, rolesSpeciaux, cumul, mots)
+                }}
+                surAccueil={() => allerA({ nom: 'accueil' })}
+                {...raccourciBilan}
+              />
+            ) : ecran.nom === 'preparation' ? (
+              <Preparation
+                nomsMemorises={ecran.nomsMemorises}
+                reglages={ecran.reglages}
+                lancementRefuse={ecran.lancementRefuse}
+                demandeRetour={demandeRetourPreparation}
+                surLancer={lancer}
+                pairesPerso={depotPairesPerso.lire()}
+                idsRecents={dependancesPartie.pairesRecentes.lire()}
+                chargerBanque={chargerBanqueJournalisee}
+                surRetour={() => allerA({ nom: 'accueil' })}
+                {...raccourciBilan}
+              />
+            ) : ecran.nom === 'regles' ? (
+              <Regles surRetour={() => allerA({ nom: 'accueil' })} />
+            ) : ecran.nom === 'historique' ? (
+              <Historique
+                historique={dependancesPartie.historique}
+                surExporter={exporter}
+                surRetour={() => allerA({ nom: 'accueil' })}
+              />
+            ) : ecran.nom === 'mesPaires' ? (
+              <MesPaires depot={depotPairesPerso} surRetour={() => allerA({ nom: 'accueil' })} />
+            ) : ecran.nom === 'sauvegarde' ? (
+              <Sauvegarde
+                historique={dependancesPartie.historique}
+                pairesPerso={depotPairesPerso}
+                surExporter={exporter}
+                dernierExport={protection.dernierExport}
+                installation={installation}
+                persistance={persistance}
+                surRetour={() => allerA({ nom: 'accueil' })}
+              />
+            ) : ecran.nom === 'classement' ? (
+              <Classement
+                historique={dependancesPartie.historique.lire()}
+                horloge={dependancesPartie.horloge}
+                surRetour={() => allerA({ nom: 'accueil' })}
+              />
+            ) : (
+              <Accueil
+                surNouvellePartie={() =>
+                  allerA({
+                    nom: 'preparation',
+                    nomsMemorises: depotJoueursMemorises.lire(),
+                    reglages: reglagesMemorises(depotJoueursMemorises),
+                  })
+                }
+                surHistorique={() => allerA({ nom: 'historique' })}
+                surClassement={() => allerA({ nom: 'classement' })}
+                surMesPaires={() => allerA({ nom: 'mesPaires' })}
+                surSauvegarde={() => allerA({ nom: 'sauvegarde' })}
+                surRegles={() => allerA({ nom: 'regles' })}
+                installation={installation}
+                rappel={rappelDeSauvegarde(dependancesPartie.historique.lire(), protection)}
+                surExporter={exporter}
+                surPlusTard={() =>
+                  setProtection(
+                    reporterRappel(
+                      depotProtection,
+                      dependancesPartie.horloge,
+                      dependancesPartie.journal,
+                    ),
+                  )
+                }
+              />
+            )}
+          </div>
+          {bilanOuvert && (
             <Classement
               historique={dependancesPartie.historique.lire()}
               horloge={dependancesPartie.horloge}
-              surRetour={() => allerA({ nom: 'accueil' })}
-            />
-          ) : (
-            <Accueil
-              surNouvellePartie={() =>
-                allerA({
-                  nom: 'preparation',
-                  nomsMemorises: depotJoueursMemorises.lire(),
-                  reglages: reglagesMemorises(depotJoueursMemorises),
-                })
-              }
-              surHistorique={() => allerA({ nom: 'historique' })}
-              surClassement={() => allerA({ nom: 'classement' })}
-              surMesPaires={() => allerA({ nom: 'mesPaires' })}
-              surSauvegarde={() => allerA({ nom: 'sauvegarde' })}
-              surRegles={() => allerA({ nom: 'regles' })}
+              depuisLaPartie
+              surRetour={() => basculerBilan(false)}
             />
           )}
         </div>
-        {bilanOuvert && (
-          <Classement
-            historique={dependancesPartie.historique.lire()}
-            horloge={dependancesPartie.horloge}
-            depuisLaPartie
-            surRetour={() => basculerBilan(false)}
-          />
-        )}
-      </div>
+      </ContexteRetourSysteme.Provider>
     </I18nProvider>
   )
 }
