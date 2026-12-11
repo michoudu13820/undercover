@@ -85,6 +85,8 @@ const NEUTRES = new Set([
   'app.marque',
   // A11Y-002 : « <écran> - Undercover », même gabarit dans les deux langues.
   'app.titreDocument',
+  // A11Y-011 : « <Civils>, <Undercover>, <Mr. White> », même gabarit dans les deux langues.
+  'preparation.repartition.annonce',
   'topbar.langue.fr',
   'topbar.langue.en',
   'preparation.role.undercover',

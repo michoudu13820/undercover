@@ -243,7 +243,7 @@ describe('Réglages : langue', () => {
     demarrerApp({ preferencesParDefaut: PREMIERE_VISITE })
     await ouvrirReglages()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(
       within(groupe(en['reglages.langue'])).getByRole('radio', {

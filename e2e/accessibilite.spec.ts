@@ -69,3 +69,26 @@ test('préparation à 12 joueurs, 320 × 568 : aucun élément focalisé recouve
   }
   throw new Error('La tabulation n’a jamais atteint la barre d’actions fixe')
 })
+
+// bug:A11Y-013
+test('couleurs forcées : la langue choisie et le thème sombre se distinguent sans le fond accent', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/')
+  const fond = (nom: string) =>
+    page
+      .getByRole('banner')
+      .getByRole('button', { name: nom, exact: true })
+      .evaluate((bouton) => getComputedStyle(bouton).backgroundColor)
+
+  expect(await fond('FR - Français')).not.toBe(await fond('EN - Anglais'))
+
+  const theme = page.getByRole('button', { name: 'Thème sombre' })
+  const avant = await theme.evaluate((bouton) => getComputedStyle(bouton).backgroundColor)
+  await theme.click()
+  await expect(theme).toHaveAttribute('aria-pressed', 'true')
+  expect(await theme.evaluate((bouton) => getComputedStyle(bouton).backgroundColor)).not.toBe(
+    avant,
+  )
+})

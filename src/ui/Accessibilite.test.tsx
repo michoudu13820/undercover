@@ -135,7 +135,7 @@ describe('A11Y-002 : le focus n’est jamais perdu, le titre du document suit l�
   // bug:A11Y-002
   it('en anglais : titre du document traduit', async () => {
     demarrerApp()
-    await userEvent.click(bouton('Anglais'))
+    await userEvent.click(bouton('EN - Anglais'))
 
     await userEvent.click(bouton(en['accueil.regles']))
 
@@ -224,6 +224,29 @@ describe('A11Y-003 : un élément focalisé n’est jamais caché sous la barre 
     await imageSuivante()
 
     expect(defiler).not.toHaveBeenCalled()
+  })
+
+  // Navigateur sans `:focus-visible` (le sélecteur lève une erreur) : tout focus compte comme visible.
+  it('sans prise en charge de :focus-visible, le focus sous la barre fait quand même défiler', async () => {
+    dependancesDeTest().depotJoueursMemorises.memoriser(CINQ)
+    demarrerApp()
+    await userEvent.click(bouton('Nouvelle partie'))
+    const defiler = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    const matches = Element.prototype.matches
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+      this: Element,
+      selecteur: string,
+    ) {
+      if (selecteur === ':focus-visible') throw new SyntaxError(`sélecteur inconnu : ${selecteur}`)
+      return matches.call(this, selecteur)
+    })
+    placer(bouton('Lancer').parentElement!, 495, 568)
+    const retirer = bouton('Retirer Eve')
+    placer(retirer, 494, 538)
+
+    retirer.focus()
+
+    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'smooth' }))
   })
 })
 

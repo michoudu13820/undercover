@@ -147,7 +147,7 @@ describe('rappel de sauvegarde sur l’accueil (F-024)', () => {
   it('en anglais : texte du bandeau traduit', async () => {
     demarrerAvec(parties(10))
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(screen.getByRole('status')).toHaveTextContent(
       'Remember to back up: 10 games played since your last backup.',

@@ -23,6 +23,7 @@ import {
   reduirePreparation,
   ROLES_SPECIAUX,
   validerNom,
+  type ActionPreparation,
   type ConfigurationRoles,
   type ErreurNom,
   type ReglagesDePreparation,
@@ -112,6 +113,12 @@ export function Preparation({
   const [confirmerRetour, setConfirmerRetour] = useState(false)
   const [saisie, setSaisie] = useState('')
   const [erreur, setErreur] = useState<ErreurNom | null>(null)
+  // A11Y-011 : répartition annoncée après un −/+ seulement (région muette au premier affichage).
+  const [repartitionAnnoncee, setRepartitionAnnoncee] = useState<{
+    civils: number
+    undercover: number
+    mrWhite: number
+  } | null>(null)
   const id = useId()
   const ids = {
     champ: `${id}-champ`,
@@ -124,6 +131,20 @@ export function Preparation({
   }
 
   const { joueurs, configuration, rolesSpeciaux } = etat
+
+  const regler = (
+    action: Extract<ActionPreparation, { type: 'reglerUndercover' | 'reglerMrWhite' }>,
+  ) => {
+    const suivante = reduirePreparation(etat, action).configuration
+    envoyer(action)
+    if (suivante) {
+      setRepartitionAnnoncee({
+        civils: nombreDeCivils(joueurs.length, suivante),
+        undercover: suivante.undercover,
+        mrWhite: suivante.mrWhite,
+      })
+    }
+  }
 
   // F-016 Req-2 : banque de la langue chargée dès l'ouverture, rechargée au changement de langue.
   // Résultat du chargement par langue : celui d'une autre langue vaut « en cours de chargement ».
@@ -319,7 +340,7 @@ export function Preparation({
             libelle="preparation.role.undercover"
             configuration={configuration}
             plusPossible={peutAjouterInfiltre(joueurs.length, configuration)}
-            surReglage={(valeur) => envoyer({ type: 'reglerUndercover', valeur })}
+            surReglage={(valeur) => regler({ type: 'reglerUndercover', valeur })}
           />
           <Reglage
             id={`${id}-mrwhite`}
@@ -327,8 +348,26 @@ export function Preparation({
             libelle="preparation.role.mrWhite"
             configuration={configuration}
             plusPossible={peutAjouterInfiltre(joueurs.length, configuration)}
-            surReglage={(valeur) => envoyer({ type: 'reglerMrWhite', valeur })}
+            surReglage={(valeur) => regler({ type: 'reglerMrWhite', valeur })}
           />
+          {/* A11Y-011 : région présente dès le rendu, remplie au premier −/+. */}
+          <p className="visuellement-masque" role="status" aria-live="polite">
+            {repartitionAnnoncee &&
+              t('preparation.repartition.annonce', {
+                civils: t('preparation.repartition.annonce.role', {
+                  role: t('preparation.role.civils'),
+                  valeur: String(repartitionAnnoncee.civils),
+                }),
+                undercover: t('preparation.repartition.annonce.role', {
+                  role: t('preparation.role.undercover'),
+                  valeur: String(repartitionAnnoncee.undercover),
+                }),
+                mrWhite: t('preparation.repartition.annonce.role', {
+                  role: t('preparation.role.mrWhite'),
+                  valeur: String(repartitionAnnoncee.mrWhite),
+                }),
+              })}
+          </p>
           {/* F-008 : conseil seulement, « Lancer » reste actif. */}
           {repartitionDesequilibree(joueurs.length, configuration) && (
             <p className="repartition__conseil">{t('preparation.conseil.desequilibre')}</p>

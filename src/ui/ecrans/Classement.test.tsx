@@ -332,7 +332,7 @@ describe('bilan de soirée : onglets « Ce soir » / « Depuis toujours »', () 
       'Mr. White devin : Cid, 2 devinettes réussies',
     ])
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
     expect(faits('Highlights')).toEqual([
       'Best infiltrator: Cid, 4 wins',
       'Longest streak: Cid, 4 wins in a row',
@@ -368,7 +368,7 @@ describe('bilan de soirée : onglets « Ce soir » / « Depuis toujours »', () 
     await userEvent.click(onglet('Depuis toujours'))
     await userEvent.click(onglet('Ce soir'))
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(screen.getByRole('tab', { name: 'Tonight' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'All time' })).toBeInTheDocument()

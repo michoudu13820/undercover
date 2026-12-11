@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { creerPaire } from './paireDeMots'
 import {
   ajouterPairePerso,
+  champsEnFaute,
   estListePairesPerso,
   fusionnerCandidates,
   MAX_PAIRES_PERSO,
@@ -72,5 +73,20 @@ describe('paires perso', () => {
     expect(estListePairesPerso([{ id: 'a|b', mots: ['a'] }])).toBe(false)
     expect(estListePairesPerso([{ id: 1, mots: ['a', 'b'] }])).toBe(false)
     expect(estListePairesPerso([null])).toBe(false)
+  })
+})
+
+describe('champs en faute d’un refus (A11Y-012)', () => {
+  // bug:A11Y-012
+  it.each([
+    ['vide', '', ' ', ['motA', 'motB']],
+    ['vide', 'pizza', '  ', ['motB']],
+    ['tropLong', 'x'.repeat(31), 'pizza', ['motA']],
+    ['tropLong', 'pizza', 'x'.repeat(30), []],
+    ['identiques', 'pizza', 'Pizza', ['motA', 'motB']],
+    ['dejaPresente', 'pizza', 'quiche', ['motA', 'motB']],
+    ['limite', 'pizza', 'quiche', []],
+  ] as const)('%s (« %s », « %s ») : %j', (erreur, motA, motB, attendus) => {
+    expect(champsEnFaute(erreur, motA, motB)).toEqual(attendus)
   })
 })

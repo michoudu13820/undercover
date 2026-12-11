@@ -6,10 +6,12 @@ export { tirerPaire, type DependancesTirage } from './application/tirerPaire'
 export { chargerBanqueIntegree } from './infrastructure/banqueIntegree'
 export {
   ajouterPairePerso,
+  champsEnFaute,
   retirerPairePerso,
   estListePairesPerso,
   MAX_PAIRES_PERSO,
   NB_MAX_CARACTERES_MOT,
+  type ChampPairePerso,
   type ErreurPairePerso,
 } from './domain/pairesPerso'
 export { creerChargeurCandidates } from './application/chargerCandidates'

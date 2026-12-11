@@ -148,6 +148,8 @@ vocale « appuyer sur EN » sans effet). En anglais, « FR » / « French » pas
 `lang` sur le bouton (`lang="en"` pour English), ou retirer l'`aria-label` et ajouter
 l'autonyme en texte masqué.
 
+> ✅ **Traité le 2026-12-11 (A11Y-010)** : noms « FR - Français » / « EN - Anglais » (« FR - French » / « EN - English » en anglais), commençant par le texte visible ; test `bug:A11Y-010` (`docs/done.md`).
+
 **🟡 src/ui/composants/TuilesJoueurs.tsx:70** - Critère WCAG 1.3.1 - L'`aria-label` des tuiles
 du tour de parole (« 1. Alice ») masque le rôle spécial déjà révélé affiché dessous (Justicier
 qui a tranché, `carte__aide` ligne 84) ; un joueur au lecteur d'écran ne le connaît pas, les
@@ -181,11 +183,15 @@ d'écran, appuyer sur « Plus d'Undercover » ne dit pas le nouveau nombre.
 → `aria-live="polite"` sur un résumé de la répartition, ou `aria-describedby` du bouton vers la
 valeur (relue au focus), ou message `role="status"` « 2 Undercover ».
 
+> ✅ **Traité le 2026-12-11 (A11Y-011)** : région `role="status"` polie présente dès le rendu, remplie à chaque −/+ par la répartition (Civils compris) ; test `bug:A11Y-011` (`docs/done.md`).
+
 **🟡 src/ui/ecrans/MesPaires.tsx:77** - Critères WCAG 3.3.1, 4.1.2 - En erreur (« Les deux mots
 sont obligatoires », « …doivent être différents »), les deux champs restent sans
 `aria-invalid` (lignes 71-90) et le caractère obligatoire des deux mots n'est dit qu'après coup.
 → `aria-invalid` sur le ou les champs fautifs selon l'erreur, focus sur le premier d'entre eux à
 la soumission ; `aria-required="true"` (ou mention « obligatoire ») sur les deux.
+
+> ✅ **Traité le 2026-12-11 (A11Y-012)** : `aria-required` sur les deux champs, `aria-invalid` et focus sur le ou les fautifs selon l'erreur ; test `bug:A11Y-012` (`docs/done.md`).
 
 ✅ Bonnes pratiques en place : `<label htmlFor>` sur tous les champs (préparation, devinette,
 renommer, mes paires) ; `aria-invalid` + `aria-describedby` + `role="alert"` sur la saisie d'un
@@ -274,6 +280,8 @@ position du curseur, mais son curseur (`::after`, fond seul) peut disparaître.
 → Sous `@media (forced-colors: active)` : `forced-color-adjust: none` ou fond `Highlight` /
 texte `HighlightText` pour `[aria-pressed='true']` et `[aria-checked='true']`, bordure
 `CanvasText` au curseur ; ou un indicateur non coloré (soulignement, coche).
+
+> ✅ **Traité le 2026-12-11 (A11Y-013)** : bloc `@media (forced-colors: active)`, états pressé / sélectionné / coché en `Highlight`, curseur en `CanvasText` ; test `bug:A11Y-013` et e2e en couleurs forcées écrit, non exécuté (`docs/done.md`).
 
 ✅ Ombres jamais seules : le focus est un `outline` (conservé par les couleurs forcées), les
 contrôles ont une `border` ; SVG en `currentColor`.
