@@ -225,7 +225,7 @@ describe('écran « désigné » (F-015)', () => {
   // req: F-015.Req-6
   it('en anglais : « has been chosen », « Reveal role », « Cancel »', async () => {
     ouvrir(partieAuVote())
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     await userEvent.click(
       within(screen.getByRole('list', { name: 'Pick the eliminated player' })).getByRole('button', {

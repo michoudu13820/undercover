@@ -40,6 +40,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test/setup.ts'],
+    // A11Y-013 : la feuille de style est lue telle quelle (`?raw`) par un test des couleurs forcées.
+    css: { include: [/styles\/app\.css\?raw$/] },
     coverage: {
       provider: 'v8',
       // Tous les fichiers de src sont mesurés, même sans test (équivalent de coverage.all).

@@ -371,7 +371,7 @@ describe('fiche joueur : actions de réécriture (F-023)', () => {
     enregistrer(...partiesDe('Max', 1), ...partiesDe('Maxime', 1))
     await ouvrirFiche('Max')
 
-    await userEvent.click(bouton('Anglais'))
+    await userEvent.click(bouton('EN - Anglais'))
 
     expect(bouton('Rename')).toBeInTheDocument()
     await userEvent.click(bouton('Merge with…'))

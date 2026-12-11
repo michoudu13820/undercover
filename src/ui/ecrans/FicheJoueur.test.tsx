@@ -171,7 +171,7 @@ describe('fiche joueur : statistiques et titres (F-021)', () => {
     enregistrer(victoireInfiltre(), victoireInfiltre())
     await ouvrirFiche('Alice')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Alice' })).toBeInTheDocument()
     expect(statistiques('Statistics')[2]).toEqual(['Wins', '2 (100%)'])

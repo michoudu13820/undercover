@@ -12,11 +12,11 @@ describe('App', () => {
     const topbar = screen.getByRole('banner')
     expect(within(topbar).getByText('Undercover')).toBeInTheDocument()
     const groupe = within(topbar).getByRole('group', { name: 'Langue' })
-    expect(within(groupe).getByRole('button', { name: 'Français' })).toHaveAttribute(
+    expect(within(groupe).getByRole('button', { name: 'FR - Français' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    expect(within(groupe).getByRole('button', { name: 'Anglais' })).toHaveAttribute(
+    expect(within(groupe).getByRole('button', { name: 'EN - Anglais' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
@@ -60,7 +60,7 @@ describe('App', () => {
   it('passe en anglais au choix de EN, et la langue persiste après rechargement', async () => {
     const premier = demarrer()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(screen.getByRole('button', { name: en['accueil.nouvellePartie'] })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: en['topbar.langue.groupe'] })).toBeInTheDocument()
@@ -109,7 +109,7 @@ describe('App', () => {
   // source: NF-001 ux-ui « i18n » (sélecteur FR/EN)
   it('revient au français depuis l’anglais', async () => {
     demarrer()
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     await userEvent.click(screen.getByRole('button', { name: en['topbar.langue.frNom'] }))
 

@@ -33,6 +33,31 @@ export function ajouterPairePerso(
   return { ok: true, paires: [paire, ...paires] }
 }
 
+export type ChampPairePerso = 'motA' | 'motB'
+
+/** Champs en cause dans un refus d'ajout (A11Y-012) ; aucun pour un refus qui tient à la liste. */
+export function champsEnFaute(
+  erreur: ErreurPairePerso,
+  motA: string,
+  motB: string,
+): ChampPairePerso[] {
+  const mots: [ChampPairePerso, string][] = [
+    ['motA', nettoyer(motA)],
+    ['motB', nettoyer(motB)],
+  ]
+  switch (erreur) {
+    case 'vide':
+      return mots.filter(([, mot]) => mot === '').map(([champ]) => champ)
+    case 'tropLong':
+      return mots.filter(([, mot]) => longueur(mot) > NB_MAX_CARACTERES_MOT).map(([champ]) => champ)
+    case 'identiques':
+    case 'dejaPresente':
+      return ['motA', 'motB']
+    case 'limite':
+      return []
+  }
+}
+
 export function retirerPairePerso(paires: readonly PaireDeMots[], id: string): PaireDeMots[] {
   return paires.filter((paire) => paire.id !== id)
 }

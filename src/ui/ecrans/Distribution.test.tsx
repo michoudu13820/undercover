@@ -125,7 +125,7 @@ describe('pop-up « C’est ton tour » avant le choix de la carte (UX-011)', ()
   it('en anglais : « Your turn » et « It’s me »', async () => {
     dependancesDeTest().depotJoueursMemorises.memoriser(NOMS)
     demarrerApp()
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
     await userEvent.click(screen.getByRole('button', { name: 'New game' }))
     await userEvent.click(screen.getByRole('button', { name: 'Start' }))
 

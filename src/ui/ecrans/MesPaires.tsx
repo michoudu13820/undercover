@@ -2,7 +2,9 @@ import { useId, useRef, useState, type FormEvent } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import {
   ajouterPairePerso,
+  champsEnFaute,
   retirerPairePerso,
+  type ChampPairePerso,
   type DepotPairesPerso,
   type ErreurPairePerso,
   type PaireDeMots,
@@ -23,10 +25,13 @@ export function MesPaires({ depot, surRetour }: Props) {
   const [motA, setMotA] = useState('')
   const [motB, setMotB] = useState('')
   const [erreur, setErreur] = useState<Erreur | null>(null)
+  // A11Y-012 : champs en cause dans le refus affiché, marqués aria-invalid.
+  const [fautifs, setFautifs] = useState<ChampPairePerso[]>([])
   // Audit UX du 2026-12-10, constat 11 : retrait immédiat (F-002), annulable jusqu'à l'action
   // suivante ; « Annuler » réenregistre la liste d'avant le retrait.
   const [retrait, setRetrait] = useState<{ avant: PaireDeMots[]; libelle: string } | null>(null)
   const premierChamp = useRef<HTMLInputElement>(null)
+  const secondChamp = useRef<HTMLInputElement>(null)
   const idA = useId()
   const idB = useId()
   const idErreur = useId()
@@ -35,10 +40,12 @@ export function MesPaires({ depot, surRetour }: Props) {
     const issue = depot.enregistrer(suivantes)
     if (!issue.ok) {
       setErreur(issue.raison)
+      setFautifs([])
       return false
     }
     setPaires(suivantes)
     setErreur(null)
+    setFautifs([])
     setRetrait(null)
     return true
   }
@@ -52,7 +59,10 @@ export function MesPaires({ depot, surRetour }: Props) {
     evenement.preventDefault()
     const resultat = ajouterPairePerso(paires, motA, motB)
     if (!resultat.ok) {
+      const enFaute = champsEnFaute(resultat.erreur, motA, motB)
       setErreur(resultat.erreur)
+      setFautifs(enFaute)
+      if (enFaute[0]) (enFaute[0] === 'motA' ? premierChamp : secondChamp).current?.focus()
       return
     }
     if (enregistrer(resultat.paires)) {
@@ -74,6 +84,8 @@ export function MesPaires({ depot, surRetour }: Props) {
             className="champ__saisie"
             value={motA}
             autoComplete="off"
+            aria-required="true"
+            aria-invalid={fautifs.includes('motA') || undefined}
             aria-describedby={erreur ? idErreur : undefined}
             onChange={(e) => setMotA(e.target.value)}
           />
@@ -82,9 +94,12 @@ export function MesPaires({ depot, surRetour }: Props) {
           <span className="champ__libelle">{t('mesPaires.motB')}</span>
           <input
             id={idB}
+            ref={secondChamp}
             className="champ__saisie"
             value={motB}
             autoComplete="off"
+            aria-required="true"
+            aria-invalid={fautifs.includes('motB') || undefined}
             aria-describedby={erreur ? idErreur : undefined}
             onChange={(e) => setMotB(e.target.value)}
           />

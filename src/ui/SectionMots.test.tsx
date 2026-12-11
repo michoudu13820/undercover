@@ -232,7 +232,7 @@ describe('section « Mots » : catégories et niveau (F-016)', () => {
     await userEvent.click(categorie('Animaux'))
     await userEvent.click(niveau('Facile'))
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(await screen.findByTestId('paires-disponibles')).toHaveTextContent('1 pair available')
     expect(screen.getByRole('checkbox', { name: 'Animals' })).toBeChecked()

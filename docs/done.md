@@ -475,3 +475,34 @@ Rapport : `docs/audits/2026-12-11-accessibility.md` (5 constats 🟠, WCAG 2.2 A
 - Limites : annonces non vérifiées avec un vrai lecteur d'écran (VoiceOver iOS, TalkBack) ;
   « Retirer » et les vues qui disparaissent focalisent le titre de l'écran, pas le contrôle
   logique suivant.
+
+## A11Y-010 à A11Y-013 - Constats moyens de l'audit d'accessibilité du 2026-12-11 (corrigés le 2026-12-11)
+
+Rapport : `docs/audits/2026-12-11-accessibility.md` (constats 🟡, WCAG 2.2 AA).
+
+- **A11Y-010** (2.5.3) : les boutons FR / EN de la topbar ont un nom qui commence par leur texte
+  visible : « FR - Français » / « EN - Anglais » en français, « FR - French » / « EN - English » en
+  anglais (clés `topbar.langue.frNom` / `enNom`, FR et EN).
+- **A11Y-011** (4.1.3) : la section « Répartition » de la préparation porte une région
+  `role="status"` / `aria-live="polite"` masquée visuellement (`.visuellement-masque`), présente
+  dès le rendu et vide ; chaque −/+ y écrit la nouvelle répartition (« Civils : 2, Undercover : 2,
+  Mr. White : 1 », clés `preparation.repartition.annonce` et `.annonce.role`, FR et EN)
+  (`src/ui/ecrans/Preparation.tsx`).
+- **A11Y-012** (3.3.1, 4.1.2) : « Mes paires » : les deux champs sont `aria-required` dès
+  l'affichage ; un refus marque `aria-invalid` le ou les champs en cause (vide ou trop long : le
+  champ concerné ; identiques ou déjà présente : les deux) et y met le focus, premier fautif
+  d'abord (`champsEnFaute`, `src/mots/domain/pairesPerso.ts` ; `src/ui/ecrans/MesPaires.tsx`).
+- **A11Y-013** (1.4.11) : bloc `@media (forced-colors: active)` (`src/styles/app.css`) : langue
+  choisie, bouton de thème et cartes choisies (`aria-pressed`) en `Highlight` / `HighlightText`,
+  onglet sélectionné souligné en `Highlight`, interrupteur coché en `Highlight` et curseur en
+  `CanvasText`, radio cochée cernée en `Highlight`. Le test lit la feuille en `?raw`
+  (`test.css.include` dans `vite.config.ts`).
+- Tests de non-régression (`bug:A11Y-010` à `bug:A11Y-013`) : `src/ui/AccessibiliteMoyens.test.tsx`
+  (11 tests, vus rouges avant leur correctif) ; e2e `e2e/accessibilite.spec.ts` (couleurs forcées
+  émulées : langue choisie et thème sombre distincts) écrit, non exécuté à la livraison.
+- Tests existants adaptés : les boutons de langue se cherchent par « FR - Français » /
+  « EN - Anglais » (12 fichiers de tests unitaires) ; le gabarit d'annonce rejoint les textes neutres de
+  `src/i18n/I18nProvider.test.tsx` ; les e2e (nom en sous-chaîne) sont inchangés.
+- Limites : annonces non vérifiées avec un vrai lecteur d'écran ; rendu en couleurs forcées non
+  vérifié sur un vrai mode Contraste élevé (Windows) ; l'annonce de la répartition est relue si la
+  langue change après un −/+.

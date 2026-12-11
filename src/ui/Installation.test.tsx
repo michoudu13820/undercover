@@ -190,7 +190,7 @@ describe('bouton « Installer l’app » (F-024)', () => {
     demarrerApp()
     await userEvent.click(boutonInstaller())
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(screen.getByRole('dialog', { name: 'Install Undercover' })).toHaveTextContent(
       'Open the browser menu and choose “Install app” or “Add to Home screen”, if your browser offers it.',

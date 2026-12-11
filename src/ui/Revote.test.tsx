@@ -292,7 +292,7 @@ describe('revote entre les ex aequo (F-019)', () => {
     auVote()
     await revoterEntre('Alice', 'Bob', 'Chloé')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anglais' }))
+    await userEvent.click(screen.getByRole('button', { name: 'EN - Anglais' }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Revote')
     expect(screen.getByText(/^Tie between Alice, Bob and Chloé: /)).toBeInTheDocument()
