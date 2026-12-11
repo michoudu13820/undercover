@@ -72,7 +72,8 @@ test('réglages : texte très grand et thème sombre, rien ne défile à 320 px,
 
   const html = page.locator('html')
   await expect(html).toHaveAttribute('data-theme', 'dark')
-  await expect(html).toHaveCSS('font-size', '20.8px')
+  // 130 % de 16 px ; WebKit arrondit (20.799999px).
+  expect(await html.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(20.8, 1)
   expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
   await page.getByRole('button', { name: 'Retour' }).click()
 
@@ -94,10 +95,12 @@ test('réglages : texte très grand et thème sombre, rien ne défile à 320 px,
   await page.reload()
 
   await expect(page.getByRole('button', { name: 'Nouvelle partie' })).toBeVisible()
-  expect(await page.evaluate(() => Reflect.get(window, 'premierRendu'))).toEqual({
-    theme: 'dark',
-    taille: '20.8px',
-  })
+  const premierRendu = (await page.evaluate(() => Reflect.get(window, 'premierRendu'))) as {
+    theme: string
+    taille: string
+  }
+  expect(premierRendu.theme).toBe('dark')
+  expect(parseFloat(premierRendu.taille)).toBeCloseTo(20.8, 1)
 })
 
 // req: F-022.Req-3

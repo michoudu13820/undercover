@@ -576,9 +576,14 @@
 
 /* Un prénom courant (« Mathilde ») tient sur une ligne dans une carte de ~100 px. */
 .cible {
-  padding: var(--space-2);
+  /* F-022 Req-4 : le prénom prend toute la largeur intérieure de la carte (sans marge latérale,
+     la place qu'il prenait déjà en débordant sur le padding), jamais sa largeur min-content ; un
+     mot plus long que la carte (texte « Très grande ») se coupe dedans au lieu d'en sortir. */
+  padding: var(--space-2) 0;
   font-size: 1rem;
   font-weight: 700;
+  align-items: stretch;
+  text-align: center;
 }
 
 /* Vote (UX-008) : cartes carrées, pour que « Égalité » tienne à l'écran dès 6 joueurs. */
