@@ -1,4 +1,4 @@
-import type { Historique } from '../../historique'
+import { cleDeJoueur, type Historique } from '../../historique'
 import { pointsDe } from './bareme'
 
 export interface LigneClassement {
@@ -12,10 +12,8 @@ export interface LigneClassement {
   victoires: number
 }
 
-/** Même joueur d'une partie à l'autre : même nom, sans casse ni accents (F-001 Req-1). */
-export function cleDuJoueur(nom: string): string {
-  return nom.trim().replace(/\s+/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-}
+/** Même joueur d'une partie à l'autre : la clé de joueur partagée de `historique` (ADR 003). */
+export const cleDuJoueur = cleDeJoueur
 
 /** Classement cumulé, dérivé de l'historique (F-004 Req-1) : les points ne sont jamais stockés. */
 export function calculerClassement(historique: Historique): LigneClassement[] {

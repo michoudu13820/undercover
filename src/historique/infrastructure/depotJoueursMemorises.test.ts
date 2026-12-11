@@ -45,6 +45,22 @@ describe('dépôt de la liste de joueurs mémorisée (undercover:joueursMemorise
     expect(creer().lire()).toEqual(['David', 'Emma', 'Farid'])
   })
 
+  // req: F-023.Req-4
+  it('rend l’issue de l’écriture : succès, ou échec typé quand le stockage refuse', () => {
+    expect(creer().memoriser(['Alice'])).toEqual({ ok: true })
+
+    const plein = new DOMException('plein', 'QuotaExceededError')
+    const ecrire = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw plein
+    })
+    try {
+      expect(creer().memoriser(['Bruno'])).toEqual({ ok: false, raison: 'quota', cause: plein })
+    } finally {
+      ecrire.mockRestore()
+    }
+    expect(creer().lire()).toEqual(['Alice'])
+  })
+
   // req: F-001.Req-1
   // req: F-001.Req-11
   it.each([

@@ -4,7 +4,7 @@ title: Renommer ou fusionner un joueur du classement (réécriture de l'historiq
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: TODO
+status: DONE
 depends_on: [F-003, F-004, NF-005]
 ---
 
@@ -30,11 +30,11 @@ depends_on: [F-003, F-004, NF-005]
 
 ## Objectifs
 
-- ⏳ Ouvrir la fiche d'un joueur en le touchant dans le classement
-- ⏳ Renommer un joueur dans tout l'historique
-- ⏳ Fusionner deux lignes du classement en une
-- ⏳ Refuser une fusion entre deux personnes qui ont joué la même partie
-- ⏳ Proposer un export avant toute réécriture, et confirmer
+- ✅ Ouvrir la fiche d'un joueur en le touchant dans le classement
+- ✅ Renommer un joueur dans tout l'historique
+- ✅ Fusionner deux lignes du classement en une
+- ✅ Refuser une fusion entre deux personnes qui ont joué la même partie
+- ✅ Proposer un export avant toute réécriture, et confirmer
 - 🚫 Hors périmètre : annuler une fusion (seul l'import d'un export antérieur la défait) ;
   séparer après coup deux homonymes ; profils de joueurs, avatars ; renommer la partie en cours ;
   modifier les paires perso
@@ -275,18 +275,14 @@ Feature: Renommer ou fusionner un joueur
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Domaine : renommer (même clé, autre clé), fusionner, refus même partie, nombre de parties
-  modifiées, identifiants intacts, 200 parties (Req-2, Req-3)
-- [ ] Liste mémorisée réécrite et dédoublonnée (Req-2, Req-3)
-- [ ] Cas d'usage : écriture tout ou rien, quota, échec de la liste non bloquant, journal sans nom
-  (Req-4)
-- [ ] UI : fiche joueur, actions masquées depuis le raccourci F-020, champ, liste de fusion,
-  confirmation avec « Exporter d'abord » (Req-1 à Req-4)
-- [ ] Clés FR / EN, accords (Req-6)
+- [x] Domaine : renommer (même clé, autre clé), fusionner, refus même partie, nombre de parties modifiées, identifiants intacts, 200 parties (Req-2, Req-3) - `src/historique/domain/renommage.test.ts::renommerJoueur`, `src/historique/domain/cleDeJoueur.test.ts::cleDeJoueur`
+- [x] Liste mémorisée réécrite et dédoublonnée (Req-2, Req-3) - `src/historique/domain/renommage.test.ts::renommerDansLaListe`
+- [x] Cas d'usage : écriture tout ou rien, quota, échec de la liste non bloquant, journal sans nom (Req-4) - `src/historique/application/appliquerRenommage.test.ts::appliquerRenommage`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::rend l’issue de l’écriture`
+- [x] UI : fiche joueur, actions masquées depuis le raccourci F-020, champ, liste de fusion, confirmation avec « Exporter d'abord » (Req-1 à Req-4) - `src/ui/ecrans/RenommerFusionner.test.tsx::fusionner un joueur (F-023)`, `src/ui/ecrans/RenommerFusionner.test.tsx::renommer un joueur (F-023)`, `src/ui/ecrans/RenommerFusionner.test.tsx::depuis le raccourci du bilan`, `src/ui/ecrans/FicheJoueur.test.tsx::« Retour » ramène au classement, sur l’onglet quitté`
+- [x] Clés FR / EN, accords (Req-6) - `src/ui/ecrans/RenommerFusionner.test.tsx::en anglais`, `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`
 
 ### E2E UI (`/e2e`)
-- [ ] Deux parties avec « Max » puis « Maxime », fusion confirmée, classement et historique
-  vérifiés (Chromium, WebKit)
+- [x] Deux parties avec « Max » puis « Maxime », fusion confirmée, classement et historique vérifiés (Chromium, WebKit) - `e2e/fiche-joueur.spec.ts::fusion de « Max » avec « Maxime » confirmée`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -302,8 +298,8 @@ Coverage attendue : 80 % des lignes modifiées.
     « même partie » suffisant pour ne jamais créer de doublon dans un résultat.
   - Amender F-004 (cartes cliquables, renvoi vers F-023) et NF-005 (noms réécrits) à la livraison.
 - **Flux critique : oui** — réécrit la seule donnée conservée (historique) de façon irréversible ;
-  à déclarer dans `docs/specs/critical-flows.md` à l'implémentation (non ajouté ici pour ne pas
-  bloquer la gate de la branche F-020 en cours), avec l'e2e de la section Tests.
+  déclaré dans `docs/specs/critical-flows.md` à la livraison (2026-12-11), avec l'e2e de la
+  section Tests.
 - Décision de l'utilisateur (2026-12-10) : réécriture, confirmée, export proposé avant (ADR 003).
 - **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
   1. **Fusion interdite** entre deux joueurs présents dans une même partie, raison et date
@@ -318,3 +314,10 @@ Coverage attendue : 80 % des lignes modifiées.
      F-021) ; actions masquées quand le classement est ouvert par le raccourci du bilan (F-020).
   7. **Écriture** : historique en une seule écriture (tout ou rien), puis liste mémorisée (échec
      non bloquant).
+- Livré le 2026-12-11 (choix d'implémentation : `docs/arbitrages-autonomes.md`, « Implémentation ») :
+  clé de joueur unique `cleDeJoueur` (`src/historique/domain/cleDeJoueur.ts`, reprise par
+  `cleDuJoueur` du classement et `cleDeComparaison` de la partie) ; domaine
+  `src/historique/domain/renommage.ts` (`renommerJoueur`, `renommerDansLaListe`) : une fusion est
+  un renommage vers le nom affiché de la cible ; cas d'usage
+  `src/historique/application/appliquerRenommage.ts` ; actions
+  `src/ui/composants/ReecritureJoueur.tsx` sur la fiche de F-021.

@@ -34,6 +34,9 @@ depends_on: [F-001, F-003]
 - Tri : points décroissants, puis victoires décroissantes, puis nom ; ex aequo de points et de
   victoires = même rang (1, 1, 3).
 - Historique vide : « Aucune partie jouée pour l'instant. ».
+- Amendement F-021 / F-023 (2026-12-11) : chaque carte est un bouton (« Fiche d’Alice ») qui ouvre
+  la **fiche joueur** (statistiques et titres F-021 ; renommer / fusionner F-023), « Depuis
+  toujours » comme « Ce soir » (F-020).
 
 ## Architecture
 

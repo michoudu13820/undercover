@@ -1,4 +1,8 @@
-import type { DefinitionCle, StockageCleValeur } from '../../partage/stockage/stockageVersionne'
+import type {
+  DefinitionCle,
+  ResultatEcriture,
+  StockageCleValeur,
+} from '../../partage/stockage/stockageVersionne'
 import {
   estListeDeJoueursMemorisee,
   type ListeDeJoueursMemorisee,
@@ -19,8 +23,8 @@ const definitionReglages: DefinitionCle<ReglagesMemorises> = {
 export interface DepotJoueursMemorises {
   /** Liste vide si absente ou illisible (mise de côté par le stockage versionné, Req-11). */
   lire(): ListeDeJoueursMemorisee
-  /** Remplace la liste précédente. */
-  memoriser(joueurs: ListeDeJoueursMemorisee): void
+  /** Remplace la liste précédente ; échec typé (`quota`) si le stockage refuse l'écriture. */
+  memoriser(joueurs: ListeDeJoueursMemorisee): ResultatEcriture
   /** Réglages de la dernière partie lancée ; null si absents ou illisibles. */
   lireReglages(): ReglagesMemorises | null
   /** Remplace les réglages précédents. */
@@ -35,7 +39,7 @@ export function creerDepotJoueursMemorises(stockage: StockageCleValeur): DepotJo
     },
     memoriser(joueurs) {
       // Un échec d'écriture est journalisé par le stockage ; il ne bloque pas le lancement.
-      stockage.ecrire(definition, [...joueurs])
+      return stockage.ecrire(definition, [...joueurs])
     },
     lireReglages() {
       const lecture = stockage.lire(definitionReglages)

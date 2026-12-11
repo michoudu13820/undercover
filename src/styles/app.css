@@ -1054,6 +1054,101 @@
   overflow-wrap: anywhere;
 }
 
+/* Cartes du classement et joueurs du podium : boutons qui ouvrent la fiche joueur (F-021, F-023). */
+.carte-classement {
+  cursor: pointer;
+}
+
+.podium__joueur {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Fiche joueur (F-021, F-023) : statistiques (libellé puis valeur), titres, actions. */
+.fiche__section {
+  margin-bottom: var(--space-4);
+}
+
+.fiche__titre-section {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.fiche__statistiques {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.fiche__statistique {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.fiche__statistique dt {
+  color: var(--color-text-secondary);
+}
+
+.fiche__statistique dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.fiche__portee {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.fiche__titres {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+/* Actions de la fiche (F-023) : Renommer, Fusionner avec…, liste des cibles. */
+.fiche__actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fiche__boutons {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fiche__fusion {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fiche__cible {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.fiche__annonce {
+  margin: 0;
+  font-weight: 600;
+}
+
 /* Mes paires (F-002) : formulaire en haut, une ligne par paire, « Retirer » à droite. */
 .paires__formulaire {
   display: grid;

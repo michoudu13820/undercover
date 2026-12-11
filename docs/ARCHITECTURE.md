@@ -31,12 +31,14 @@ src/
     infrastructure/  banques intégrées FR et EN (JSON étiqueté catégorie + niveau, > 400 paires,
                      chargées en lazy selon la langue) + DepotPairesPerso
   historique/        Contexte « Historique »
-    domain/          ResultatDePartie, ListeDeJoueursMemorisee
-    application/     enregistrerResultat, consulterHistorique, effacerHistorique
+    domain/          ResultatDePartie, ListeDeJoueursMemorisee, clé de joueur partagée (cleDeJoueur),
+                     renommage / fusion d'un joueur (F-023, ADR 003)
+    application/     enregistrerResultat, consulterHistorique, effacerHistorique, appliquerRenommage
     infrastructure/  DepotHistorique (localStorage)
   classement/        Contexte « Classement »
     domain/          Bareme de points, calcul des points d'un ResultatDePartie, Classement cumulé,
                      bilan de la soirée en cours (F-020 : découpage par pause de 6 h, faits marquants)
+                     statistiques et titres d'un joueur (F-021 : statistiquesDe, titres)
     application/     (aucun : le classement est dérivé de l'historique, réinitialisé en
                      effaçant l'historique ; pas de stockage propre)
   sauvegarde/        Contexte « Sauvegarde » (NF-005) : export / import JSON de l'historique et
@@ -70,7 +72,8 @@ tirage, Justicier) passe par `Designation` (rôle caché, « Révéler » ou « 
 l'écran correspondant à l'état courant : **pas de routeur, pas d'URL par écran**. Les écrans hors
 partie (Accueil, Joueurs, Historique, Classement, Mes paires) sont une navigation locale simple
 gérée par un état d'interface. Le bilan de soirée ouvert par raccourci (F-020) se superpose à la
-fin ou à la préparation, masquée sans être démontée : « Retour à la partie » la retrouve intacte.
+fin ou à la préparation, masquée sans être démontée : « Retour à la partie » la retrouve intacte. La
+fiche joueur (F-021, F-023) remplace l'écran Classement, qui garde l'onglet quitté pour « Retour ».
 
 ## Flux de données
 

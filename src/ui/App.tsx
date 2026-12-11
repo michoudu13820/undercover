@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { partiesDeLaSoireeEnCours } from '../classement'
-import type { DepotHistorique, DepotJoueursMemorises, ResultatDePartie } from '../historique'
+import {
+  appliquerRenommage,
+  type DepotHistorique,
+  type DepotJoueursMemorises,
+  type ResultatDePartie,
+} from '../historique'
 import type { Langue } from '../i18n/catalogues'
 import {
   CATEGORIES,
@@ -167,6 +172,21 @@ export function App({
     const { nom, contenu } = exporterDonnees({ historique, pairesPerso: depotPairesPerso, horloge })
     telecharger(nom, contenu)
     setProtection(memoriserExport(depotProtection, horloge, journal))
+  }
+
+  // Renommer / fusionner un joueur (F-023) : l'historique réécrit est relu au rendu suivant.
+  const [, setVersionHistorique] = useState(0)
+  const reecriture = {
+    surReecrire: (cleSource: string, nouveauNom: string) => {
+      const issue = appliquerRenommage(cleSource, nouveauNom, {
+        historique: dependancesPartie.historique,
+        joueursMemorises: depotJoueursMemorises,
+        journal: dependancesPartie.journal,
+      })
+      if (issue.ok) setVersionHistorique((version) => version + 1)
+      return issue
+    },
+    surExporter: exporter,
   }
 
   // Échec de chargement journalisé (F-016 Req-2) ; la préparation affiche « Banque indisponible ».
@@ -524,6 +544,7 @@ export function App({
               <Classement
                 historique={dependancesPartie.historique.lire()}
                 horloge={dependancesPartie.horloge}
+                reecriture={reecriture}
                 surRetour={() => allerA({ nom: 'accueil' })}
               />
             ) : (

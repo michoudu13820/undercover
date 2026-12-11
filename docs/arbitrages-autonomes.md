@@ -88,6 +88,38 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Double appui : un 2e appui arrivé sur « Révéler son rôle » ou « Annuler » est ignoré (comme
   « Continuer »).
 - EN : « Drawn at random among the tied players », « Chosen by the Judge ».
+### F-021 - livré le 2026-12-11 (branche `feat/f-021-f-023-fiche-joueur`)
+- La fiche joueur (F-023 Req-1) est livrée avec F-021 : cartes « Depuis toujours », suite du
+  classement et joueurs du podium « Ce soir » sont des boutons « Fiche d’Alice » (EN « Profile of
+  Alice »), qui gardent leur contenu visible ; la fiche remplace l'écran Classement, « Retour » le
+  retrouve sur l'onglet quitté.
+- Statistiques en liste « libellé : valeur » : Parties, Points, Victoires « 2 (67 %) », Victoires en
+  Civil, Victoires en infiltré, Rôles tenus « Civil : 2 · Undercover : 1 · Mr. White : 0 »,
+  Éliminé au 1er tour, Parties finies en vie, Devinettes réussies, Rôles spéciaux tenus « Fantôme :
+  1 · Vengeur : 2 » (ordre fixe Fantôme, Vengeur, Justicier, Cupidon).
+- Rôles spéciaux cumulés (F-012) : chaque rôle tenu dans une partie compte une fois.
+- Mention : « Sur 1 partie enregistrée… » au singulier ; la complétion « Les plus anciennes… »
+  s'affiche dès que l'historique compte 200 parties (plafond).
+- Titres dans l'ordre du tableau de la spec ; le nombre affiché est celui du détenteur.
+
+### F-023 - livré le 2026-12-11 (branche `feat/f-021-f-023-fiche-joueur`)
+- Une fusion est un renommage vers le nom affiché de la cible (orthographe de sa partie la plus
+  récente) : une seule fonction de domaine, `renommerJoueur`, et un seul cas d'usage.
+- Clé de joueur : une seule implémentation `cleDeJoueur` dans `historique` (contexte amont de
+  `partie` et `classement`), reprise sous leurs anciens noms.
+- Renommer vers le nom d'un autre joueur : la proposition et la confirmation ne font qu'une
+  fenêtre (« Maxime existe déjà : fusionner Max avec Maxime ? », effet, nombre de parties,
+  « Exporter d'abord », Oui / Non).
+- Le refus « même partie » s'affiche dans la fiche (alerte) dès le choix de la cible, avant toute
+  confirmation ; date au format court de la langue (« 08/12/2026 »).
+- « <n> parties modifiées » compte les parties dont un nom change vraiment (correction de casse :
+  parties déjà à la bonne orthographe exclues) ; rien à changer : aucune écriture.
+- Liste mémorisée non écrite : message « <n> parties mises à jour. La liste des joueurs de la
+  préparation garde l’ancien nom. » ; autre échec que le quota : message « stockage indisponible ».
+- Messages de nom invalide repris de la préparation (« Le nom ne peut pas être vide »,
+  « 20 caractères maximum ») ; « Annuler » ferme le champ ou la liste.
+- Après « Oui » ou « Non », la fiche revient à ses deux boutons ; le message de succès reste
+  affiché sur la fiche jusqu'à la sortie.
 
 ## F-017 - Seulement mes paires
 
