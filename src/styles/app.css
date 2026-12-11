@@ -744,7 +744,6 @@
   line-height: 1;
 }
 
-.vote__tirage,
 .elimination__annonce {
   font-size: var(--font-size-lg);
   font-weight: 600;
@@ -774,6 +773,28 @@
 /* Le camp décide de la suite ; le rôle spécial vient dessous, en plus petit (constat 14). */
 .elimination__role--special {
   font-size: var(--font-size-lg);
+}
+
+/* Désigné (F-015) : même gabarit que l'élimination, face cachée (couleur et filigrane du dos). */
+.carte--designee {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.carte--designee::before {
+  opacity: var(--opacity-filigrane);
+}
+
+.designation__role {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.designation__origine {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 /* Élimination par le destin (F-011) : le lien en contexte, sous le camp (audit 2026-12-07, constat 2). */

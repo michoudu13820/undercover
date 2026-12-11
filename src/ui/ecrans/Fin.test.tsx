@@ -46,7 +46,7 @@ async function jouer(noms: string[], elimines: string[], options: OptionsDemarra
       }),
     )
     await userEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+      screen.getByRole('button', { name: 'Révéler son rôle' }),
     )
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
   }
@@ -312,7 +312,7 @@ describe('actions de fin de partie', () => {
       }),
     )
     await userEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+      screen.getByRole('button', { name: 'Révéler son rôle' }),
     )
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
     const premiere = historique()[0].id
@@ -367,7 +367,7 @@ describe('actions de fin de partie', () => {
       }),
     )
     await userEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+      screen.getByRole('button', { name: 'Révéler son rôle' }),
     )
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 

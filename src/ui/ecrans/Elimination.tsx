@@ -28,7 +28,8 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
     <main className="ecran ecran--elimination">
       <h1 className="ecran__titre">{t('elimination.titre')}</h1>
       {/* UX-005 : le moment que tout le groupe regarde, sur une grande carte. */}
-      <section className="carte carte--annonce" aria-labelledby={idAnnonce}>
+      {/* F-015 Req-2 : l'annonce du rôle révélé est lue par les lecteurs d'écran. */}
+      <section className="carte carte--annonce" aria-labelledby={idAnnonce} aria-live="polite">
         <p id={idAnnonce} className="elimination__annonce">
           {t('elimination.annonce', { nom })}
         </p>

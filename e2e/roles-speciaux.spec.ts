@@ -15,7 +15,7 @@ const cibles = (page: Page) => page.getByRole('list', { name: 'Désigner l’él
 async function eliminer(page: Page, nom: string) {
   await page.getByRole('button', { name: 'Passer au vote' }).click()
   await cibles(page).getByRole('button', { name: nom }).click()
-  await oui(page).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
 }
 
 // req: F-007.Req-1
@@ -65,7 +65,7 @@ test('partie avec rôles spéciaux : Justicier, Fantôme et Vengeur jusqu’à l
     .getByRole('list', { name: 'Choix du Justicier' })
     .getByRole('button', { name: 'Alice' })
     .click()
-  await oui(page).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
 
   // Tour 2 : Emma (Mr. White, Fantôme) éliminée, devinette ratée.
@@ -79,7 +79,7 @@ test('partie avec rôles spéciaux : Justicier, Fantôme et Vengeur jusqu’à l
   await page.getByRole('button', { name: 'Passer au vote' }).click()
   await expect(page.getByText('Vote aussi : Emma (Fantôme)')).toBeVisible()
   await cibles(page).getByRole('button', { name: 'David' }).click()
-  await oui(page).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await expect(page.getByText('Rôle spécial : Vengeur')).toBeVisible()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByText('David, le Vengeur, peut éliminer un joueur.')).toBeVisible()

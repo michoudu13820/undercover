@@ -19,8 +19,12 @@ function enDiscussion(roles: Role[], tour = 1): Partie {
   }
 }
 
-function jouer(depart: Partie, aleatoire: Aleatoire, ...actions: ActionPartie[]): Partie {
-  return actions.reduce((courante, action) => {
+function jouer(
+  depart: Partie,
+  aleatoire: Aleatoire,
+  ...actions: (ActionPartie | ActionPartie[])[]
+): Partie {
+  return actions.flat().reduce((courante, action) => {
     const resultat = transition(courante, action, aleatoire)
     if (!resultat.ok) throw new Error(`refusée : ${action.type} (${resultat.raison})`)
     return resultat.partie
@@ -29,12 +33,16 @@ function jouer(depart: Partie, aleatoire: Aleatoire, ...actions: ActionPartie[])
 
 const CINQ: Role[] = ['civil', 'civil', 'civil', 'undercover', 'mrWhite']
 const voter: ActionPartie = { type: 'passerAuVote' }
-const eliminer = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
+/** Élimination au vote : désigner puis révéler (F-015). */
+const eliminer = (joueurId: string): ActionPartie[] => [designer(joueurId), { type: 'reveler' }]
+const designer = (joueurId: string): ActionPartie => ({ type: 'designer', joueurId })
+/** Cible du Vengeur (F-007 Req-7) : élimination directe, confirmée. */
+const venger = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
 const continuer: ActionPartie = { type: 'continuer' }
 
 describe('premier à parler après une élimination : voisin de gauche (F-009)', () => {
   // Alice, Bruno, Chloé (Civils), David (Undercover), Emma (Mr. White).
-  const premierApres = (depart: Partie, ...actions: ActionPartie[]) => {
+  const premierApres = (depart: Partie, ...actions: (ActionPartie | ActionPartie[])[]) => {
     const apres = jouer(depart, fixe(0.99), ...actions)
     return apres.etat.nom === 'discussion' ? apres.joueurs[apres.etat.premier].nom : apres.etat.nom
   }
@@ -87,7 +95,7 @@ describe('premier à parler après une élimination : voisin de gauche (F-009)',
       rolesSpeciaux: ['vengeur'],
     }
     expect(
-      premierApres(avecVengeur, voter, eliminer('j3'), continuer, eliminer('j4'), continuer),
+      premierApres(avecVengeur, voter, eliminer('j3'), continuer, venger('j4'), continuer),
     ).toBe('Emma')
     expect(
       premierApres(avecVengeur, voter, eliminer('j3'), continuer, { type: 'renoncerVengeance' }),
@@ -112,7 +120,7 @@ describe('tour de parole, vote, élimination et victoire', () => {
 
   // req: F-001.Req-5
   it('« Passer au vote » mène au vote, sans tirage en cours', () => {
-    expect(jouer(enDiscussion(CINQ), fixe(0), voter).etat).toEqual({ nom: 'vote', tirage: null })
+    expect(jouer(enDiscussion(CINQ), fixe(0), voter).etat).toEqual({ nom: 'vote' })
   })
 
   // req: F-001.Req-6
@@ -132,31 +140,29 @@ describe('tour de parole, vote, élimination et victoire', () => {
       joueurs: vote.joueurs.map((j, i) => ({ ...j, elimine: i === 0 })),
     }
 
-    expect(transition(avecElimine, eliminer('j1'), fixe(0))).toEqual({
+    expect(transition(avecElimine, designer('j1'), fixe(0))).toEqual({
       ok: false,
       raison: 'joueurIndisponible',
     })
-    expect(transition(vote, eliminer('j9'), fixe(0))).toEqual({
+    expect(transition(vote, designer('j9'), fixe(0))).toEqual({
       ok: false,
       raison: 'joueurIndisponible',
     })
   })
 
   // req: F-001.Req-6
-  it('égalité : tire l’éliminé parmi les ex aequo ; seul lui peut être éliminé ; NON annule le tirage', () => {
+  // req: F-015.Req-4
+  it('égalité : tire l’éliminé parmi les ex aequo et le désigne ; annuler revient au vote ; révéler l’élimine', () => {
     const vote = jouer(enDiscussion(CINQ), fixe(0), voter)
     const tire = jouer(vote, fixe(0.8), { type: 'tirerEgalite', joueurIds: ['j1', 'j3'] })
 
-    expect(tire.etat).toEqual({ nom: 'vote', tirage: 'j3' })
-    expect(transition(tire, eliminer('j1'), fixe(0))).toEqual({
+    expect(tire.etat).toEqual({ nom: 'designation', joueurId: 'j3', origine: 'tirage' })
+    expect(transition(tire, designer('j1'), fixe(0))).toEqual({
       ok: false,
-      raison: 'joueurIndisponible',
+      raison: 'etatIncompatible',
     })
-    expect(jouer(tire, fixe(0), { type: 'annulerTirage' }).etat).toEqual({
-      nom: 'vote',
-      tirage: null,
-    })
-    expect(jouer(tire, fixe(0), eliminer('j3')).etat).toEqual({
+    expect(jouer(tire, fixe(0), { type: 'annulerDesignation' }).etat).toEqual({ nom: 'vote' })
+    expect(jouer(tire, fixe(0), { type: 'reveler' }).etat).toEqual({
       nom: 'elimination',
       joueurId: 'j3',
     })
@@ -177,11 +183,12 @@ describe('tour de parole, vote, élimination et victoire', () => {
   })
 
   // req: F-001.Req-6
-  it('refuse un second tirage ou une annulation sans tirage', () => {
+  it('refuse un second tirage ou une annulation sans désignation', () => {
     const vote = jouer(enDiscussion(CINQ), fixe(0), voter)
     const tire = jouer(vote, fixe(0), { type: 'tirerEgalite', joueurIds: ['j1', 'j2'] })
 
-    expect(transition(vote, { type: 'annulerTirage' }, fixe(0)).ok).toBe(false)
+    expect(transition(vote, { type: 'annulerDesignation' }, fixe(0)).ok).toBe(false)
+    expect(transition(vote, { type: 'retourAuVote' }, fixe(0)).ok).toBe(false)
     expect(transition(tire, { type: 'tirerEgalite', joueurIds: ['j1', 'j2'] }, fixe(0)).ok).toBe(
       false,
     )
@@ -292,7 +299,7 @@ describe('tour de parole, vote, élimination et victoire', () => {
       continuer,
     )
 
-    for (const action of [voter, continuer, eliminer('j1')]) {
+    for (const action of [voter, continuer, designer('j1')]) {
       expect(transition(fin, action, fixe(0))).toEqual({ ok: false, raison: 'etatIncompatible' })
     }
     expect(peutAbandonner(fin)).toBe(false)
@@ -305,7 +312,7 @@ describe('tour de parole, vote, élimination et victoire', () => {
     const vote = jouer(discussion, fixe(0), voter)
 
     expect(transition(vote, voter, fixe(0)).ok).toBe(false)
-    expect(transition(discussion, eliminer('j1'), fixe(0)).ok).toBe(false)
+    expect(transition(discussion, designer('j1'), fixe(0)).ok).toBe(false)
     expect(transition(vote, continuer, fixe(0)).ok).toBe(false)
     expect(transition(discussion, { type: 'recacher' }, fixe(0)).ok).toBe(false)
     const distribution: Partie = {

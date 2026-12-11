@@ -106,7 +106,7 @@ describe('rappel de sauvegarde sur l’accueil (F-024)', () => {
       }),
     )
     await userEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+      screen.getByRole('button', { name: 'Révéler son rôle' }),
     )
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
     expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()

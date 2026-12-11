@@ -316,3 +316,45 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `e2e/installation.spec.ts` (Chromium, WebKit ; invite native simulée).
 - Limites : l'invite native et la consigne iOS restent à vérifier sur un Android et un iPhone
   réels ; la date du dernier export marque l'appui, pas la conservation du fichier.
+
+## F-019 - Revote entre les ex aequo (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-019-revote-ex-aequo.spec.md` (ADR 001 amendée, RG-5 ; choix
+  de l'agent : `docs/arbitrages-autonomes.md`).
+- Domaine : `Partie.revoteExAequo?: true` (option fixée au lancement, `creerPartie`), état
+  `vote.revote` (ex aequo dans l'ordre de la liste) exclusif du tirage et du choix du Justicier ;
+  Justicier en vie prioritaire ; « Encore égalité » = tirage parmi les ex aequo du revote, jamais de
+  second revote ; « Retour au vote » = `annulerTirage` ; l'éliminé au revote est un éliminé au vote.
+- Gardes : partie en cours (option `true` ou absente ; ex aequo = au moins 2 joueurs en vie
+  distincts, sans autre attente) et `ReglagesMemorises.revoteExAequo?: true` ; « Rejouer » lit
+  l'option dans les réglages mémorisés ; historique inchangé.
+- Interface : section « Égalité au vote » de la préparation ; écran « Revote » (consigne « Égalité
+  entre A, B et C… », cartes des seuls ex aequo, « Retour au vote » et « Encore égalité » en barre
+  fixe) ; règles du jeu complétées. Textes FR / EN : 9 clés par catalogue, `bilan.et` devenu
+  `commun.et` (liste « A, B et C » partagée avec le bilan, `src/ui/enumeration.ts`).
+- Tests : `src/partie/domain/revote.test.ts`, `src/partie/domain/preparationRevote.test.ts`,
+  `src/partie/infrastructure/depotPartieEnCours.test.ts`,
+  `src/historique/infrastructure/depotJoueursMemorises.test.ts`,
+  `src/partie/application/creerPartie.test.ts`, `src/ui/Revote.test.tsx`,
+  `src/ui/enumeration.test.ts`, `src/ui/ecrans/Regles.test.tsx` ; e2e `e2e/revote.spec.ts`
+  (Chromium, WebKit), écrit mais exécuté à l'intégration de la branche.
+
+## F-015 - Désigner puis révéler (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-015-designer-puis-reveler.spec.md` (ADR 001 amendée, RG-5 ;
+  choix de l'agent : `docs/arbitrages-autonomes.md`).
+- Domaine : état persisté `designation { joueurId, origine: vote | revote | tirage | justicier,
+  revote? }` ; actions `designer`, `reveler` (élimination et tous ses effets), `annulerDesignation`
+  (retour au revote ou au vote complet selon l'origine) ; le tirage d'égalité désigne directement ;
+  `vote.tirage` supprimé ; `eliminer` réservé à la cible du Vengeur ; `retourAuVote` pour le revote.
+- Garde : désignation = joueur en vie, origine connue, ex aequo du revote seulement pour
+  l'origine `revote` ; partie d'avant F-015 en `vote.tirage` reprise sur la désignation « tirage ».
+- Interface : écran `src/ui/ecrans/Designation.tsx` (carte face cachée au gabarit de l'élimination,
+  « <nom> est désigné·e », rôle spécial déjà révélé seulement, mention de l'origine, focus sur
+  « Révéler son rôle », Échap et retour du système = « Annuler », double appui ignoré) ; annonce de
+  l'élimination en `aria-live` ; confirmation « Éliminer <nom> ? » du vote retirée. Textes FR / EN :
+  5 clés ajoutées, `vote.tirage` et `vote.confirmation` retirées ; règles du jeu complétées.
+- Tests : `src/partie/domain/designation.test.ts`, `src/partie/infrastructure/depotPartieEnCours.test.ts`,
+  `src/ui/Designation.test.tsx` ; tests du vote adaptés (domaine et interface) ; e2e
+  `e2e/distribution.spec.ts`, `e2e/roles-speciaux.spec.ts`, `e2e/ergonomie.spec.ts`,
+  `e2e/ecrans-hors-partie.spec.ts`, `e2e/revote.spec.ts` adaptés, exécutés à l'intégration.

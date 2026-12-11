@@ -115,7 +115,7 @@ describe('élimination par le destin (F-011)', () => {
         name: 'David',
       }),
     )
-    await userEvent.click(oui())
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
     expect(screen.getByText('David quitte la partie.')).toBeInTheDocument()
     expect(screen.getByText('Rôle spécial : Cupidon')).toBeInTheDocument()
 

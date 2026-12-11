@@ -62,6 +62,33 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Ligne « Stockage protégé » affichée une fois la réponse du navigateur reçue (pas d'état d'attente).
 - « Exporter d'abord » : bouton pleine largeur au-dessus de NON / OUI ; le focus reste sur NON à l'ouverture.
 
+### F-019 - livré le 2026-12-11 (branche `feat/f-019-f-015-vote`, commit local)
+- Case « Revote entre les ex aequo » dans sa propre section « Égalité au vote », sous les rôles
+  spéciaux et au-dessus de « Mots » ; la cocher compte comme une modification (« Retour » confirmé).
+- À la sélection des ex aequo, option cochée : consigne « Touchez les joueurs à égalité, puis lancez
+  le revote. » (au lieu de « … puis tirez au sort. »).
+- Ex aequo du revote rangés dans l'ordre de la liste, quel que soit l'ordre de sélection.
+- Écran « Revote » : titre « Revote » gardé pendant « Encore égalité » ; « Annuler » de la nouvelle
+  égalité ramène au revote ; « Retour au vote » et « Encore égalité » (principal) en barre fixe.
+- « Retour au vote » réutilise l'action `annulerTirage` (même effet : retour au vote complet).
+- EN : « Revote between them » (bouton de validation), « Tap the tied players, then start the
+  revote. » ; titre « Revote » identique dans les deux langues.
+- Clé `bilan.et` renommée `commun.et`, partagée par le bilan et le revote.
+
+### F-015 - livré le 2026-12-11 (branche `feat/f-019-f-015-vote`, commit local)
+- Écran « désigné » : titre « Vote », carte face cachée (couleur et filigrane du dos des cartes),
+  « Révéler son rôle » (principal) puis « Annuler » puis « Abandonner », dans la colonne d'actions
+  de l'élimination ; mention de l'origine sous la carte.
+- Sans animation de retournement (rien à couper avec `prefers-reduced-motion`).
+- `vote.tirage` supprimé du modèle : une partie enregistrée avec `tirage: null` reprend au vote,
+  avec un tiré au sort en attente reprend sur sa désignation « tirage » (tiré au sort éliminé entre
+  temps : partie mise de côté).
+- Au vote, l'action `eliminer` est refusée : seule la cible du Vengeur l'utilise ; « Retour au vote »
+  du revote devient l'action `retourAuVote` (au lieu de `annulerTirage`, supprimée).
+- Double appui : un 2e appui arrivé sur « Révéler son rôle » ou « Annuler » est ignoré (comme
+  « Continuer »).
+- EN : « Drawn at random among the tied players », « Chosen by the Judge ».
+
 ## F-017 - Seulement mes paires
 
 Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md`

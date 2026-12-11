@@ -86,7 +86,7 @@ describe('actions sur la partie en cours', () => {
 
   // req: F-001.Req-6
   it('transmet l’aléatoire injecté aux transitions (tirage d’égalité)', () => {
-    const vote: Partie = { ...PARTIE, etat: { nom: 'vote', tirage: null } }
+    const vote: Partie = { ...PARTIE, etat: { nom: 'vote' } }
     const depot = depotEnMemoire(vote)
 
     const tiree = appliquerAction(
@@ -95,7 +95,7 @@ describe('actions sur la partie en cours', () => {
       { depot, journal: journal(), aleatoire: { suivant: () => 0.9 } },
     )
 
-    expect(tiree.etat).toEqual({ nom: 'vote', tirage: 'j3' })
+    expect(tiree.etat).toEqual({ nom: 'designation', joueurId: 'j3', origine: 'tirage' })
   })
 
   // req: F-001.Req-11

@@ -84,7 +84,7 @@ function auVote(cartes: [Role, ...RoleSpecial[]][]): Partie {
       ...(autres.length ? { autresRolesSpeciaux: autres } : {}),
     })),
     paire: { motCivils: 'chat', motUndercover: 'tigre' },
-    etat: { nom: 'vote', tirage: null },
+    etat: { nom: 'vote' },
     tour: 1,
     eliminations: [],
     rolesSpeciaux: [...new Set(cartes.flatMap(([, ...r]) => r))],
@@ -92,15 +92,23 @@ function auVote(cartes: [Role, ...RoleSpecial[]][]): Partie {
   }
 }
 
-function jouer(depart: Partie, aleatoire: Aleatoire, ...actions: ActionPartie[]): Partie {
-  return actions.reduce((courante, action) => {
+function jouer(
+  depart: Partie,
+  aleatoire: Aleatoire,
+  ...actions: (ActionPartie | ActionPartie[])[]
+): Partie {
+  return actions.flat().reduce((courante, action) => {
     const resultat = transition(courante, action, aleatoire)
     if (!resultat.ok) throw new Error(`refusée : ${action.type} (${resultat.raison})`)
     return resultat.partie
   }, depart)
 }
 
-const eliminer = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
+/** Élimination au vote : désigner puis révéler (F-015). */
+const eliminer = (joueurId: string): ActionPartie[] => [designer(joueurId), { type: 'reveler' }]
+const designer = (joueurId: string): ActionPartie => ({ type: 'designer', joueurId })
+/** Cible du Vengeur (F-007 Req-7) : élimination directe, confirmée. */
+const venger = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
 const continuer: ActionPartie = { type: 'continuer' }
 const renoncer: ActionPartie = { type: 'renoncerVengeance' }
 const egalite = (...joueurIds: string[]): ActionPartie => ({ type: 'tirerEgalite', joueurIds })
@@ -120,7 +128,8 @@ describe('rôles cumulés d’un joueur (F-012)', () => {
     const depart = auVote([['civil', 'justicier', 'fantome'], ['civil'], ['civil'], ['undercover']])
     const tranche = jouer(depart, interdit, egalite('j2', 'j3'))
     expect(rolesSpeciauxReveles(tranche, 'j1')).toEqual(['justicier'])
-    const elimine = jouer(tranche, interdit, { type: 'annulerTirage' }, eliminer('j1'))
+    const annule = jouer(tranche, interdit, designer('j2'), { type: 'annulerDesignation' })
+    const elimine = jouer(annule, interdit, eliminer('j1'))
     expect(rolesSpeciauxReveles(elimine, 'j1')).toEqual(['justicier', 'fantome'])
   })
 
@@ -131,7 +140,7 @@ describe('rôles cumulés d’un joueur (F-012)', () => {
       interdit,
       egalite('j2', 'j3'),
     )
-    expect(partie.etat).toEqual({ nom: 'vote', tirage: null, exAequo: ['j2', 'j3'] })
+    expect(partie.etat).toEqual({ nom: 'vote', exAequo: ['j2', 'j3'] })
   })
 })
 
@@ -166,7 +175,7 @@ describe('enchaînement Vengeur et Cupidon (F-012)', () => {
       ['undercover'],
       ['civil'],
     ])
-    const cible = jouer(depart, interdit, eliminer('j1'), continuer, eliminer('j4'))
+    const cible = jouer(depart, interdit, eliminer('j1'), continuer, venger('j4'))
     expect(cible.etat).toEqual({ nom: 'elimination', joueurId: 'j4' })
     const lie = jouer(cible, interdit, continuer)
     expect(lie.etat).toEqual({ nom: 'elimination', joueurId: 'j2' })
@@ -200,7 +209,7 @@ describe('enchaînement Vengeur et Cupidon (F-012)', () => {
       ['civil'],
       ['undercover'],
     ])
-    const partie = jouer(depart, fixe(0), eliminer('j1'), continuer, eliminer('j2'), continuer)
+    const partie = jouer(depart, fixe(0), eliminer('j1'), continuer, venger('j2'), continuer)
     expect(partie.etat.nom).toBe('discussion')
     expect(partie.eliminations).toHaveLength(2)
   })

@@ -39,6 +39,7 @@ function identifiantDePartie(aleatoire: Aleatoire): string {
  * répartition ont été validées par la préparation. Les rôles spéciaux retenus (F-007 Req-2) sont posés
  * sur les cartes en dernier : sans eux, l'aléatoire est consommé comme avant F-007. La paire est
  * tirée dans la source choisie à la préparation (filtres F-016, « Seulement mes paires » F-017).
+ * L'option « Revote entre les ex aequo » (F-019) vaut pour toute la partie.
  */
 export async function creerPartie(
   noms: readonly string[],
@@ -47,6 +48,7 @@ export async function creerPartie(
   rolesSpeciaux: readonly RoleSpecial[] = [],
   cumul = false,
   reglagesTirage: ReglagesDuTirage = TIRAGE_PAR_DEFAUT,
+  revoteExAequo = false,
 ): Promise<ResultatCreation> {
   const resultat = await tirerPaire({ ...tirage, pairesRecentes, aleatoire }, reglagesTirage)
   if (!resultat.ok) return { ok: false, raison: 'aucunePaire' }
@@ -65,6 +67,7 @@ export async function creerPartie(
     rolesSpeciaux,
     ordreDistribution,
     cumul && rolesSpeciaux.length > 0,
+    revoteExAequo,
   )
   // Un échec d'écriture est journalisé par le stockage ; la partie continue en mémoire.
   depot.enregistrer(partie)

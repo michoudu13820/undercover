@@ -49,6 +49,7 @@ import { MesPaires } from './ecrans/MesPaires'
 import { Sauvegarde } from './ecrans/Sauvegarde'
 import { telechargerFichier, type Telecharger } from './telechargement'
 import { Discussion } from './ecrans/Discussion'
+import { Designation } from './ecrans/Designation'
 import { Devinette } from './ecrans/Devinette'
 import { Distribution } from './ecrans/Distribution'
 import { Elimination } from './ecrans/Elimination'
@@ -202,6 +203,7 @@ export function App({
     rolesSpeciaux: readonly RoleSpecial[],
     cumul = false,
     mots: ReglagesDuTirage = TIRAGE_PAR_DEFAUT,
+    revote = false,
   ) => {
     if (lancementEnCours.current) return
     lancementEnCours.current = true
@@ -214,7 +216,7 @@ export function App({
           : {
               nom: 'preparation',
               nomsMemorises: joueurs,
-              reglages: { configuration, rolesSpeciaux, cumul, mots },
+              reglages: { configuration, rolesSpeciaux, cumul, mots, revote },
               lancementRefuse,
             },
       )
@@ -226,6 +228,7 @@ export function App({
         rolesSpeciaux,
         cumul,
         mots,
+        revote,
       )
       if (ecranCourant.current !== depart) {
         // Écran quitté pendant le chargement : la partie créée n'est pas reprise.
@@ -239,6 +242,7 @@ export function App({
           rolesSpeciaux: rolesSpeciaux.length ? [...rolesSpeciaux] : null,
           ...(cumul && rolesSpeciaux.length ? { cumulRolesSpeciaux: true } : {}),
           ...reglagesDeMotsAMemoriser(mots),
+          ...(revote ? { revoteExAequo: true as const } : {}),
         })
         allerA(ecranDePartie(resultat.partie, dependancesPartie))
       } else {
@@ -381,18 +385,22 @@ export function App({
       const courant = ecranCourant.current
       if (courant.nom === 'accueil') return
       if (courant.nom === 'partie' || courant.nom === 'fin' || courant.nom === 'preparation') {
-        // En partie et à la fin : sans effet (l'abandon reste confirmé) ; à la préparation : comme
-        // « Retour », confirmé si la liste a changé.
+        // En partie et à la fin : sans effet (l'abandon reste confirmé), sauf sur l'écran « désigné »
+        // où il vaut « Annuler » (F-015 Req-3) ; à la préparation : comme « Retour », confirmé si
+        // la liste a changé.
         history.pushState({ undercover: true }, '')
         entreePoussee.current = true
         if (courant.nom === 'preparation') setDemandeRetourPreparation((n) => n + 1)
+        if (courant.nom === 'partie' && courant.partie.etat.nom === 'designation') {
+          agir({ type: 'annulerDesignation' })
+        }
         return
       }
       allerA({ nom: 'accueil' })
     }
     window.addEventListener('popstate', surRetourSysteme)
     return () => window.removeEventListener('popstate', surRetourSysteme)
-  }, [allerA, basculerBilan])
+  }, [allerA, basculerBilan, agir])
 
   // F-020 Req-6 : raccourci « Bilan de la soirée » sur la fin (résultat enregistré) et la
   // préparation, seulement s'il y a une soirée en cours.
@@ -464,9 +472,17 @@ export function App({
                 surContinuerSansEnregistrer={quitterLaPartie}
                 surRejouer={() => {
                   const { noms, configuration, rolesSpeciaux, cumul } = pourRejouer(ecran.resultat)
-                  // Source du tirage lue dans les réglages de la dernière partie lancée (ADR 004).
-                  const mots = reglagesMemorises(depotJoueursMemorises)?.mots
-                  void lancer(noms, configuration, rolesSpeciaux, cumul, mots)
+                  // Source du tirage (ADR 004) et option de revote (F-019 Req-6) lues dans les
+                  // réglages de la dernière partie lancée.
+                  const reglages = reglagesMemorises(depotJoueursMemorises)
+                  void lancer(
+                    noms,
+                    configuration,
+                    rolesSpeciaux,
+                    cumul,
+                    reglages?.mots,
+                    reglages?.revote,
+                  )
                 }}
                 surAccueil={() => allerA({ nom: 'accueil' })}
                 {...raccourciBilan}
@@ -566,6 +582,7 @@ function reglagesMemorises(depot: DepotJoueursMemorises): ReglagesDePreparation 
       filtre: lireFiltre(reglages.categories, reglages.niveau),
       seulementMesPaires: reglages.seulementMesPaires === true,
     },
+    revote: reglages.revoteExAequo === true,
   }
 }
 
@@ -593,7 +610,11 @@ function EcranDePartie({ partie, surAction, surAbandon }: PropsEcranDePartie) {
     case 'discussion':
       return <Discussion {...commun} premier={etat.premier} />
     case 'vote':
-      return <Vote {...commun} tirage={etat.tirage} exAequo={etat.exAequo ?? null} />
+      return (
+        <Vote {...commun} exAequo={etat.exAequo ?? null} revote={etat.revote ?? null} />
+      )
+    case 'designation':
+      return <Designation {...commun} joueurId={etat.joueurId} origine={etat.origine} />
     case 'elimination':
       return <Elimination {...commun} joueurId={etat.joueurId} />
     case 'devinette':

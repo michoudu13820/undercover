@@ -106,7 +106,7 @@ test('élimination : grande carte, rôle en très grand', async ({ page }) => {
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: 'Alice' })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
 
   const annonce = page.getByRole('region', { name: 'Alice quitte la partie.' })
   const boite = (await annonce.boundingBox())!
@@ -208,6 +208,28 @@ test('élimination : aucun défilement horizontal à 360 px', async ({ page }) =
   expect(await largeurDocument(page)).toBeLessThanOrEqual(360)
 })
 
+// req: F-015.Req-6
+test('écran « désigné » à 320 px : prénom de 20 caractères dans la carte, sans défilement horizontal', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await stocker(
+    page,
+    'partieEnCours',
+    partieStockee(['Marie-Charlotte Dupo', 'Bruno', 'Chloé', 'David'], {
+      nom: 'designation',
+      joueurId: 'j1',
+      origine: 'vote',
+    }),
+  )
+  await page.goto('/')
+  const carte = page.getByRole('region', { name: 'Marie-Charlotte Dupo est désigné·e' })
+  await expect(carte).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Révéler son rôle' })).toBeFocused()
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
+  expect(await carte.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true)
+})
+
 // source: audit 2026-12-04, constat 4
 test('classement : aucun défilement horizontal à 360 px', async ({ page }) => {
   // Hasard figé : cartes non mélangées, Chloé est l'Undercover.
@@ -221,7 +243,7 @@ test('classement : aucun défilement horizontal à 360 px', async ({ page }) => 
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: 'Chloé' })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByRole('button', { name: 'Accueil' }).click()
   await page.getByRole('button', { name: 'Classement' }).click()
@@ -255,7 +277,7 @@ for (const theme of ['light', 'dark'] as const) {
       'partieEnCours',
       partieStockee(
         ['Alice', 'Bruno', 'Chloé', 'David'],
-        { nom: 'vote', tirage: null },
+        { nom: 'vote' },
         { roles: { 0: 'justicier' }, justicierRevele: true },
       ),
     )
@@ -335,7 +357,7 @@ test('choix du Justicier : cartes d’action, pas des cases à cocher', async ({
     'partieEnCours',
     partieStockee(
       ['Alice', 'Bruno', 'Chloé', 'David'],
-      { nom: 'vote', tirage: null, exAequo: ['j2', 'j3'] },
+      { nom: 'vote', exAequo: ['j2', 'j3'] },
       { roles: { 0: 'justicier' }, justicierRevele: true },
     ),
   )
@@ -547,7 +569,7 @@ test('historique : le camp gagnant en tête de carte, la date d’un seul tenant
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: 'Chloé' })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByRole('button', { name: 'Accueil' }).click()
   await page.getByRole('button', { name: 'Historique' }).click()
@@ -659,7 +681,7 @@ test('finitions de l’audit du 2026-12-07 : cumul séparé, prénom long lisibl
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: 'Bruno' })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByText('Tour 2')).toBeVisible()
   const camp = page
@@ -692,11 +714,7 @@ for (const justicier of [false, true]) {
     await stocker(
       page,
       'partieEnCours',
-      partieStockee(
-        NEUF,
-        { nom: 'vote', tirage: null },
-        justicier ? { roles: { 0: 'justicier' } } : {},
-      ),
+      partieStockee(NEUF, { nom: 'vote' }, justicier ? { roles: { 0: 'justicier' } } : {}),
     )
     await page.goto('/')
     await page.getByRole('button', { name: 'Égalité' }).click()
@@ -714,7 +732,7 @@ for (const justicier of [false, true]) {
 
 // source: audit 2026-12-10, constat 2
 test('vote à 9 joueurs : « Égalité » visible sans défiler', async ({ page }) => {
-  await stocker(page, 'partieEnCours', partieStockee(NEUF, { nom: 'vote', tirage: null }))
+  await stocker(page, 'partieEnCours', partieStockee(NEUF, { nom: 'vote' }))
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Égalité' })).toBeInViewport({ ratio: 1 })
 })
@@ -749,7 +767,7 @@ const PRENOMS_LONGS = ['Bérénice-Gwendoline', 'Maximilien-Alexandre', 'Anne-Ch
 
 for (const [ecran, etat, selecteur] of [
   ['tour de parole', { nom: 'discussion', premier: 0 }, '.tuile__nom'],
-  ['vote', { nom: 'vote', tirage: null }, '.cible'],
+  ['vote', { nom: 'vote' }, '.cible'],
   ['fin', { nom: 'terminee', vainqueur: 'civils' }, '.carte-fin__nom'],
 ] as const) {
   // source: audit 2026-12-10, constat 3

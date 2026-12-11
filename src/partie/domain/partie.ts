@@ -10,7 +10,10 @@ import { aLeRoleSpecial, lieDe, type RoleSpecial } from './roleSpecial'
  * non persistée. Le test de victoire n'est pas un état : il se calcule en sortant de l'élimination.
  * - distribution : `carte` = carte choisie par le joueur courant (null avant son choix) ;
  * - discussion : `premier` = index du premier à parler (tiré au début du tour) ;
- * - vote : `tirage` = joueur tiré au sort après « Égalité », en attente de confirmation ;
+ * - vote : `exAequo` = choix du Justicier en attente ; `revote` = revote entre les ex aequo en
+ *   cours (F-019). Ces deux attentes s'excluent ;
+ * - designation : l'éliminé du vote est désigné, rôle encore caché, en attente de « Révéler » ou
+ *   « Annuler » (F-015) ;
  * - elimination : rôle de l'éliminé révélé à tous ;
  * - devinette : le Mr. White éliminé tente de deviner le mot des Civils (Req-7) ;
  * - terminee : camp gagnant, ou Mr. White seul (`gagnantId`) après une devinette juste.
@@ -19,13 +22,26 @@ export type EtatPartie =
   | { nom: 'distribution'; joueur: number; carte: number | null; retournee: boolean }
   | { nom: 'discussion'; premier: number }
   /** `exAequo` : égalité que le Justicier en vie tranche (F-007 Req-6), choix en attente. */
-  | { nom: 'vote'; tirage: string | null; exAequo?: readonly string[] }
+  | { nom: 'vote'; exAequo?: readonly string[]; revote?: readonly string[] }
+  /** `revote` : ex aequo du revote d'où vient la désignation (origine `revote` seulement). */
+  | {
+      nom: 'designation'
+      joueurId: string
+      origine: OrigineDesignation
+      revote?: readonly string[]
+    }
   | { nom: 'elimination'; joueurId: string }
   | { nom: 'devinette'; joueurId: string }
   /** Le Vengeur éliminé peut éliminer un joueur en vie (F-007 Req-7). */
   | { nom: 'vengeance'; vengeurId: string }
   | { nom: 'terminee'; vainqueur: Camp }
   | { nom: 'terminee'; vainqueur: 'mrWhite'; gagnantId: string }
+
+/**
+ * D'où vient la désignation (F-015) : carte touchée au vote ou au revote (F-019), tirage d'une
+ * égalité, choix du Justicier. Elle décide du retour d'« Annuler ».
+ */
+export type OrigineDesignation = 'vote' | 'revote' | 'tirage' | 'justicier'
 
 export interface Elimination {
   tour: number
@@ -55,6 +71,8 @@ export interface Partie {
   ordreDistribution?: readonly number[]
   /** Option de cumul des rôles spéciaux (F-012) ; absente : un rôle par carte. */
   cumulRolesSpeciaux?: true
+  /** Option « Revote entre les ex aequo » (F-019) ; absente : tirage au sort à l'égalité. */
+  revoteExAequo?: true
 }
 
 /** Partie à l'état `terminee` : celle dont on publie le résultat. */
@@ -70,11 +88,20 @@ export type ActionPartie =
   /** Page passée en arrière-plan (TM-02) : recacher sans changer de joueur. */
   | { type: 'masquerAutomatiquement' }
   | { type: 'passerAuVote' }
-  /** « Égalité » : l'éliminé est tiré au sort parmi au moins 2 joueurs en vie. */
+  /**
+   * « Égalité » : l'éliminé est tiré au sort parmi au moins 2 joueurs en vie (au revote : parmi ses
+   * ex aequo) ; Justicier en vie : il choisit ; option de revote : revote entre eux (F-019).
+   */
   | { type: 'tirerEgalite'; joueurIds: readonly string[] }
-  /** NON à la confirmation après un tirage d'égalité : retour au vote. */
-  | { type: 'annulerTirage' }
-  /** Élimination confirmée par OUI. */
+  /** « Retour au vote » pendant un revote (F-019) : retour au vote complet. */
+  | { type: 'retourAuVote' }
+  /** Carte touchée au vote, au revote ou par le Justicier : l'éliminé est désigné (F-015). */
+  | { type: 'designer'; joueurId: string }
+  /** « Révéler son rôle » : le désigné est éliminé, avec tous les effets (F-015 Req-2). */
+  | { type: 'reveler' }
+  /** « Annuler » la désignation, sans aucun effet (F-015 Req-3). */
+  | { type: 'annulerDesignation' }
+  /** Cible du Vengeur confirmée par OUI (F-007 Req-7). */
   | { type: 'eliminer'; joueurId: string }
   /** Après l'annonce de l'élimination : devinette (Mr. White) ou test de victoire. */
   | { type: 'continuer' }
@@ -100,6 +127,7 @@ export function nouvellePartie(
   rolesSpeciaux: readonly RoleSpecial[] = [],
   ordreDistribution?: readonly number[],
   cumulRolesSpeciaux = false,
+  revoteExAequo = false,
 ): Partie {
   return {
     id,
@@ -118,6 +146,7 @@ export function nouvellePartie(
     ...(rolesSpeciaux.length > 0 ? { rolesSpeciaux } : {}),
     ...(ordreDistribution ? { ordreDistribution } : {}),
     ...(cumulRolesSpeciaux ? { cumulRolesSpeciaux: true as const } : {}),
+    ...(revoteExAequo ? { revoteExAequo: true as const } : {}),
   }
 }
 
@@ -156,10 +185,20 @@ export function transition(
       return transitionDistribution(partie, etat, action, aleatoire)
     case 'discussion':
       return action.type === 'passerAuVote'
-        ? vers(partie, { nom: 'vote', tirage: null })
+        ? vers(partie, { nom: 'vote' })
         : refus('etatIncompatible')
     case 'vote':
       return transitionVote(partie, etat, action, aleatoire)
+    case 'designation':
+      if (action.type === 'reveler') return eliminerJoueur(partie, etat.joueurId, 'vote')
+      if (action.type !== 'annulerDesignation') return refus('etatIncompatible')
+      // Retour selon l'origine : au revote, mêmes ex aequo ; sinon au vote complet (F-015 Req-3).
+      return vers(
+        partie,
+        etat.origine === 'revote' && etat.revote
+          ? { nom: 'vote', revote: etat.revote }
+          : { nom: 'vote' },
+      )
     case 'elimination':
       if (action.type !== 'continuer') return refus('etatIncompatible')
       if (roleDe(partie, etat.joueurId) === 'mrWhite') {
@@ -288,14 +327,25 @@ function transitionVote(
   action: ActionPartie,
   aleatoire: Aleatoire,
 ): ResultatTransition {
-  const enAttente = etat.tirage !== null || etat.exAequo !== undefined
+  const { revote, exAequo } = etat
+  const designer = (joueurId: string, origine: OrigineDesignation) =>
+    vers(partie, {
+      nom: 'designation',
+      joueurId,
+      origine,
+      ...(origine === 'revote' && revote ? { revote } : {}),
+    })
   switch (action.type) {
     case 'tirerEgalite': {
-      if (enAttente) return refus('etatIncompatible')
+      if (exAequo !== undefined) return refus('etatIncompatible')
       const ids = action.joueurIds
       const valide =
-        ids.length >= 2 && new Set(ids).size === ids.length && ids.every((id) => enVie(partie, id))
+        ids.length >= 2 &&
+        new Set(ids).size === ids.length &&
+        ids.every((id) => enVie(partie, id) && (revote === undefined || revote.includes(id)))
       if (!valide) return refus('egaliteInvalide')
+      // Nouvelle égalité au revote : tirage parmi ses ex aequo, jamais de second revote (F-019).
+      if (revote) return designer(tirerParmi(ids, aleatoire), 'tirage')
       // Justicier en vie : il choisit parmi les ex aequo, et se révèle (F-007 Req-6, Req-4).
       if (justicierEnVie(partie)) {
         return {
@@ -303,21 +353,28 @@ function transitionVote(
           partie: {
             ...partie,
             justicierRevele: true,
-            etat: { nom: 'vote', tirage: null, exAequo: ids },
+            etat: { nom: 'vote', exAequo: ids },
           },
         }
       }
-      return vers(partie, { nom: 'vote', tirage: tirerParmi(ids, aleatoire) })
+      // Option de revote : les ex aequo se défendent, puis le groupe revote entre eux (F-019).
+      if (partie.revoteExAequo) {
+        // Rangés dans l'ordre de la liste : l'ordre de défense (F-019 Req-2).
+        const entreEux = partie.joueurs.filter(({ id }) => ids.includes(id)).map(({ id }) => id)
+        return vers(partie, { nom: 'vote', revote: entreEux })
+      }
+      // Le tiré au sort est désigné directement (F-015 Req-4).
+      return designer(tirerParmi(ids, aleatoire), 'tirage')
     }
-    case 'annulerTirage':
-      if (!enAttente) return refus('etatIncompatible')
-      return vers(partie, { nom: 'vote', tirage: null })
-    case 'eliminer': {
+    case 'retourAuVote':
+      if (revote === undefined) return refus('etatIncompatible')
+      return vers(partie, { nom: 'vote' })
+    case 'designer': {
       const { joueurId } = action
       if (!enVie(partie, joueurId)) return refus('joueurIndisponible')
-      if (etat.tirage !== null && etat.tirage !== joueurId) return refus('joueurIndisponible')
-      if (etat.exAequo && !etat.exAequo.includes(joueurId)) return refus('joueurIndisponible')
-      return eliminerJoueur(partie, joueurId, 'vote')
+      if (exAequo && !exAequo.includes(joueurId)) return refus('joueurIndisponible')
+      if (revote && !revote.includes(joueurId)) return refus('joueurIndisponible')
+      return designer(joueurId, exAequo ? 'justicier' : revote ? 'revote' : 'vote')
     }
     default:
       return refus('etatIncompatible')

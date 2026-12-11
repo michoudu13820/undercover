@@ -133,8 +133,8 @@ describe('dépôt de la partie en cours (undercover:partieEnCours)', () => {
 
   // req: F-001.Req-11
   it.each<[string, Partie['etat']]>([
-    ['vote sans tirage', { nom: 'vote', tirage: null }],
-    ['vote avec tirage', { nom: 'vote', tirage: 'j2' }],
+    ['vote', { nom: 'vote' }],
+    ['désignation', { nom: 'designation', joueurId: 'j2', origine: 'tirage' }],
     ['élimination', { nom: 'elimination', joueurId: 'j3' }],
     ['fin', { nom: 'terminee', vainqueur: 'infiltres' }],
     ['devinette', { nom: 'devinette', joueurId: 'j2' }],
@@ -197,7 +197,7 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
 
   // req: F-007.Req-10
   it.each([
-    ['choix du Justicier', { nom: 'vote', tirage: null, exAequo: ['j1', 'j3'] }],
+    ['choix du Justicier', { nom: 'vote', exAequo: ['j1', 'j3'] }],
     ['vengeance', { nom: 'vengeance', vengeurId: 'j1' }],
   ] as const)('restitue à l’identique une partie au %s', (_cas, etat) => {
     const { depot } = creer()
@@ -290,11 +290,140 @@ describe('partie en cours avec rôles spéciaux (F-007)', () => {
       'marque du destin invalide',
       { ...AVEC_ROLES, eliminations: [{ tour: 1, joueurId: 'j1', parDestin: 'oui' }] },
     ],
-    ['ex aequo invalides', { ...AVEC_ROLES, etat: { nom: 'vote', tirage: null, exAequo: 'j1' } }],
+    ['ex aequo invalides', { ...AVEC_ROLES, etat: { nom: 'vote', exAequo: 'j1' } }],
     ['vengeance sans Vengeur', { ...AVEC_ROLES, etat: { nom: 'vengeance' } }],
   ])('met de côté une partie illisible (%s)', (_cas, donnee) => {
     const { depot } = creer()
     stocker(donnee)
+
+    expect(depot.lire()).toBeNull()
+  })
+})
+
+describe('partie en cours avec le revote entre les ex aequo (F-019)', () => {
+  const AU_REVOTE: Partie = {
+    ...PARTIE,
+    revoteExAequo: true,
+    etat: { nom: 'vote', revote: ['j1', 'j3'] },
+  }
+
+  // req: F-019.Req-2
+  it('restitue à l’identique une partie au revote, mêmes ex aequo', () => {
+    const { depot } = creer()
+
+    depot.enregistrer(AU_REVOTE)
+
+    expect(depot.lire()).toEqual(AU_REVOTE)
+  })
+
+  // req: F-019.Req-1
+  it('lit une partie enregistrée avant F-019, sans l’option', () => {
+    const { depot } = creer()
+    stocker(PARTIE)
+
+    expect(depot.lire()).not.toHaveProperty('revoteExAequo')
+  })
+
+  // req: F-019.Req-2
+  it.each([
+    ['option invalide', { ...AU_REVOTE, revoteExAequo: false }],
+    ['ex aequo du revote non listés', { ...AU_REVOTE, etat: { ...AU_REVOTE.etat, revote: 'j1' } }],
+    ['ex aequo du revote inconnu', { ...AU_REVOTE, etat: { nom: 'vote', revote: ['j1', 'j9'] } }],
+    [
+      'ex aequo du revote éliminé',
+      {
+        ...AU_REVOTE,
+        joueurs: AU_REVOTE.joueurs.map((j) => (j.id === 'j1' ? { ...j, elimine: true } : j)),
+      },
+    ],
+    ['revote d’un seul ex aequo', { ...AU_REVOTE, etat: { nom: 'vote', revote: ['j1'] } }],
+    [
+      'revote et tirage à la fois',
+      { ...AU_REVOTE, etat: { nom: 'vote', tirage: 'j1', revote: ['j1', 'j3'] } },
+    ],
+    [
+      'revote et choix du Justicier à la fois',
+      { ...AU_REVOTE, etat: { nom: 'vote', exAequo: ['j1'], revote: ['j1', 'j3'] } },
+    ],
+  ])('met de côté une partie illisible (%s)', (_cas, donnee) => {
+    const { depot } = creer()
+    stocker(donnee)
+
+    expect(depot.lire()).toBeNull()
+  })
+})
+
+describe('partie en cours avec une désignation (F-015)', () => {
+  // req: F-015.Req-1
+  it.each<[string, Partie['etat']]>([
+    ['au vote', { nom: 'designation', joueurId: 'j2', origine: 'vote' }],
+    ['par le Justicier', { nom: 'designation', joueurId: 'j1', origine: 'justicier' }],
+    ['au revote', { nom: 'designation', joueurId: 'j3', origine: 'revote', revote: ['j1', 'j3'] }],
+  ])('restitue à l’identique une désignation %s', (_cas, etat) => {
+    const { depot } = creer()
+    const partie: Partie = { ...PARTIE, etat }
+
+    depot.enregistrer(partie)
+
+    expect(depot.lire()).toEqual(partie)
+  })
+
+  // req: F-015.Req-1
+  it('partie d’avant F-015 en attente de confirmation du tirage : reprise sur la désignation « tirage »', () => {
+    const { depot } = creer()
+    stocker({ ...PARTIE, etat: { nom: 'vote', tirage: 'j2' } })
+
+    expect(depot.lire()).toEqual({
+      ...PARTIE,
+      etat: { nom: 'designation', joueurId: 'j2', origine: 'tirage' },
+    })
+  })
+
+  // req: F-015.Req-1
+  it.each([
+    ['au vote sans tirage', { nom: 'vote', tirage: null }, { nom: 'vote' }],
+    [
+      'au choix du Justicier',
+      { nom: 'vote', tirage: null, exAequo: ['j1', 'j3'] },
+      { nom: 'vote', exAequo: ['j1', 'j3'] },
+    ],
+  ])('partie d’avant F-015 %s : reprise au même vote', (_cas, ancien, etat) => {
+    const { depot } = creer()
+    stocker({ ...PARTIE, etat: ancien })
+
+    expect(depot.lire()).toEqual({ ...PARTIE, etat })
+  })
+
+  // req: F-015.Req-1
+  it.each([
+    ['désigné inconnu', { nom: 'designation', joueurId: 'j9', origine: 'vote' }],
+    ['désigné non textuel', { nom: 'designation', joueurId: 2, origine: 'vote' }],
+    ['origine inconnue', { nom: 'designation', joueurId: 'j1', origine: 'hasard' }],
+    ['revote sans ses ex aequo', { nom: 'designation', joueurId: 'j1', origine: 'revote' }],
+    [
+      'désigné hors des ex aequo du revote',
+      { nom: 'designation', joueurId: 'j2', origine: 'revote', revote: ['j1', 'j3'] },
+    ],
+    [
+      'ex aequo hors revote',
+      { nom: 'designation', joueurId: 'j1', origine: 'vote', revote: ['j1', 'j3'] },
+    ],
+    ['tirage d’avant F-015 inconnu', { nom: 'vote', tirage: 'j9' }],
+  ])('met de côté une désignation illisible (%s)', (_cas, etat) => {
+    const { depot } = creer()
+    stocker({ ...PARTIE, etat })
+
+    expect(depot.lire()).toBeNull()
+  })
+
+  // req: F-015.Req-1
+  it('désigné éliminé : partie mise de côté', () => {
+    const { depot } = creer()
+    stocker({
+      ...PARTIE,
+      joueurs: PARTIE.joueurs.map((j) => (j.id === 'j2' ? { ...j, elimine: true } : j)),
+      etat: { nom: 'designation', joueurId: 'j2', origine: 'vote' },
+    })
 
     expect(depot.lire()).toBeNull()
   })

@@ -38,7 +38,7 @@ async function eliminer(nom: string) {
     }),
   )
   await userEvent.click(
-    within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+    screen.getByRole('button', { name: 'Révéler son rôle' }),
   )
 }
 

@@ -118,6 +118,14 @@ describe('réglages de la dernière partie lancée (undercover:reglagesMemorises
     expect(creer().lireReglages()).toEqual(reglages)
   })
 
+  // req: F-019.Req-6
+  it('l’option « Revote entre les ex aequo » est mémorisée', () => {
+    const reglages = { undercover: 1, mrWhite: 0, rolesSpeciaux: null, revoteExAequo: true as const }
+    creer().memoriserReglages(reglages)
+
+    expect(creer().lireReglages()).toEqual(reglages)
+  })
+
   // req: F-011
   it('Cupidon fait partie des rôles mémorisés', () => {
     const reglages = { undercover: 1, mrWhite: 0, rolesSpeciaux: ['cupidon'] as const }
@@ -158,6 +166,10 @@ describe('réglages de la dernière partie lancée (undercover:reglagesMemorises
       { undercover: 1, mrWhite: 0, rolesSpeciaux: null, categories: 'animaux' },
     ],
     ['niveau non textuel', { undercover: 1, mrWhite: 0, rolesSpeciaux: null, niveau: 2 }],
+    [
+      'option de revote autre que vraie',
+      { undercover: 1, mrWhite: 0, rolesSpeciaux: null, revoteExAequo: false },
+    ],
   ])('corrompus (%s) : null, valeur mise de côté', (_cas, donnee) => {
     // req: F-017.Req-3 (valeur illisible : réglages mis de côté, option décochée)
     localStorage.setItem(

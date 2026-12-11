@@ -102,7 +102,7 @@ describe('mise à jour automatique hors partie', () => {
       }),
     )
     await userEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+      screen.getByRole('button', { name: 'Révéler son rôle' }),
     )
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
     expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()

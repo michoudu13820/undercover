@@ -22,7 +22,7 @@ async function jouerJusquALaVictoire(page: Page, noms: string[], saisir = true) 
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: intrus })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByRole('heading', { name: 'Victoire des Civils' })).toBeVisible()
   return { mots, intrus }

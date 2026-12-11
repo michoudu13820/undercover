@@ -14,6 +14,7 @@ const CINQ = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma']
 const oui = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' })
 const non = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' })
 const interrupteur = () => screen.getByRole('switch', { name: 'Ajouter des rôles spéciaux' })
+const sectionRoles = () => screen.getByRole('region', { name: 'Rôles spéciaux' })
 const caseRole = (nom: string) => screen.getByRole('checkbox', { name: new RegExp(`^${nom}`) })
 const carte = (numero: number) =>
   within(screen.getByRole('list', { name: 'Cartes' })).getByRole('button', {
@@ -61,7 +62,7 @@ async function auVote(noms: string[]) {
 
 async function eliminer(nom: string) {
   await userEvent.click(within(cibles()).getByRole('button', { name: nom }))
-  await userEvent.click(oui())
+  await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
 }
 
 describe('rôles spéciaux à la préparation', () => {
@@ -71,7 +72,8 @@ describe('rôles spéciaux à la préparation', () => {
     await preparer(CINQ, false)
 
     expect(interrupteur()).not.toBeChecked()
-    expect(screen.queryByRole('checkbox')).toBeNull()
+    // F-019 : la case du revote vit dans sa propre section.
+    expect(within(sectionRoles()).queryByRole('checkbox')).toBeNull()
 
     await userEvent.click(interrupteur())
 
@@ -181,7 +183,7 @@ describe('Justicier', () => {
     ).toEqual(['Alice', 'Bruno'])
 
     await userEvent.click(within(choix).getByRole('button', { name: 'Alice' }))
-    await userEvent.click(oui())
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
 
     expect(screen.getByText('Alice quitte la partie.')).toBeInTheDocument()
     await continuer()
@@ -191,7 +193,8 @@ describe('Justicier', () => {
   })
 
   // req: F-007.Req-6
-  it('NON au choix du Justicier : retour au vote, personne n’est éliminé', async () => {
+  // req: F-015.Req-3
+  it('choix du Justicier annulé : retour au vote, personne n’est éliminé', async () => {
     await auVote(CINQ)
     await egaliteEntre('Alice', 'Bruno')
     await userEvent.click(screen.getByRole('button', { name: 'Le Justicier tranche' }))
@@ -201,7 +204,7 @@ describe('Justicier', () => {
       }),
     )
 
-    await userEvent.click(non())
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
 
     expect(within(cibles()).getAllByRole('button')).toHaveLength(5)
   })

@@ -10,6 +10,7 @@ import { useI18n } from '../../i18n/useI18n'
 import type { Horloge } from '../../partage/horloge'
 import { Bouton } from '../composants/Bouton'
 import { pluriel } from '../pluriel'
+import { enumerer } from '../enumeration'
 
 interface Props {
   historique: Historique
@@ -144,8 +145,7 @@ function CeSoir({
   }
   const { classement, faits } = bilan
   const suite = classement.filter((ligne) => ligne.rang > MARCHES.length)
-  const enumerer = (noms: readonly string[]) =>
-    noms.length === 1 ? noms[0] : `${noms.slice(0, -1).join(', ')} ${t('bilan.et')} ${noms.at(-1)}`
+  const enumererNoms = (noms: readonly string[]) => enumerer(noms, t('commun.et'))
   return (
     <>
       <ol className="podium" aria-label={t('bilan.podium')}>
@@ -192,7 +192,7 @@ function CeSoir({
               <li key={type} className="fait">
                 {t('bilan.fait', {
                   titre: t(`bilan.fait.${type}`),
-                  noms: enumerer(noms),
+                  noms: enumererNoms(noms),
                   nombre: t(`bilan.nombre.${type}.${pluriel(lang, nombre)}`, {
                     nombre: String(nombre),
                   }),

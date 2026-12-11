@@ -35,6 +35,7 @@ export {
   peutAbandonner,
   type ActionPartie,
   type EtatPartie,
+  type OrigineDesignation,
   type Partie,
   type PartieEnJeu,
 } from './domain/partie'
