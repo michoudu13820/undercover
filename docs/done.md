@@ -441,3 +441,32 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   flèche.
 - Test de non-régression `src/ui/ecrans/Preparation.test.tsx` (`bug:A11Y-FOCUS-MONTER`) : montée
   jusqu'en tête puis descente jusqu'en fin, focus vérifié à chaque pas.
+
+## A11Y-001 à A11Y-005 - Constats élevés de l'audit d'accessibilité du 2026-12-11 (corrigés le 2026-12-11)
+
+Rapport : `docs/audits/2026-12-11-accessibility.md` (5 constats 🟠, WCAG 2.2 AA).
+
+- **A11Y-001** (2.4.3, 2.1.1) : la confirmation et la pop-up « C'est ton tour » piègent le focus
+  (Tab / Maj+Tab tournent entre leurs boutons et y ramènent un focus sorti), Échap ferme la
+  confirmation où que soit le focus (`src/ui/composants/usePiegeDuFocus.ts`, utilisé par
+  `Confirmation.tsx` et `AnnonceJoueur.tsx`) ; l'Échap de l'écran « désigné » s'efface devant
+  une confirmation ouverte (`src/ui/ecrans/Designation.tsx`).
+- **A11Y-002** (2.4.3, 2.4.2) : quand l'élément focalisé disparaît (changement d'écran ou de vue,
+  « Retirer », « Renommer »…) et que rien d'autre ne prend le focus, il va au `<h1>` de l'écran
+  visible ; le titre du document suit ce `<h1>` (« Règles du jeu - Undercover », marque seule sur
+  l'accueil, clé `app.titreDocument` FR / EN) (`src/ui/FocusEtTitre.tsx`, monté par `App.tsx`) ;
+  une confirmation fermée rend le focus à son déclencheur (`Confirmation.tsx`).
+- **A11Y-003** (2.4.11) : un focus clavier hors de la barre d'actions fixe est amené au-dessus
+  d'elle à l'image suivante (`src/ui/useFocusAuDessusDeLaBarre.ts`, via `amenerAuDessusDe`).
+- **A11Y-004** (4.1.3) : à l'élimination, le focus va sur la carte d'annonce (`tabIndex=-1`),
+  nommée par « Bob quitte la partie. » et décrite par son rôle, son lien et ses rôles spéciaux
+  (`src/ui/ecrans/Elimination.tsx`).
+- **A11Y-005** (1.3.1) : les cartes du classement et du podium gardent le nom « Fiche d'Alice » et
+  ont rang, points et détail en description (`aria-describedby`, `src/ui/ecrans/Classement.tsx`).
+- Tests de non-régression (`bug:A11Y-001` à `bug:A11Y-005`) : `src/ui/Accessibilite.test.tsx`
+  (15 tests, chacun vu rouge avant son correctif ou au canary) ; e2e `e2e/accessibilite.spec.ts`
+  (préparation à 12 joueurs, 320 × 568 : aucun arrêt de tabulation sous la barre, Chromium et
+  WebKit).
+- Limites : annonces non vérifiées avec un vrai lecteur d'écran (VoiceOver iOS, TalkBack) ;
+  « Retirer » et les vues qui disparaissent focalisent le titre de l'écran, pas le contrôle
+  logique suivant.

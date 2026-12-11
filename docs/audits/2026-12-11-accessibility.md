@@ -72,6 +72,8 @@ au clavier (une carte du vote, « Lancer »…). Même défaut pour la pop-up «
 qui est hors de la modale (topbar et écran) tant qu'elle est ouverte ; écouter Échap au niveau
 du document pendant l'ouverture.
 
+> ✅ **Traité le 2026-12-11 (A11Y-001)** : piège de focus et Échap sur le document (`usePiegeDuFocus.ts`) ; test `bug:A11Y-001` (`docs/done.md`).
+
 **🟠 src/ui/App.tsx:241** - Critères WCAG 2.4.3, 2.4.2 - Le focus tombe sur `<body>` chaque fois
 que le contrôle activé disparaît : changement d'écran (`allerA`, aucun focus posé sur le nouvel
 écran - mesuré : « Règles du jeu » + Entrée → focus `BODY`), fermeture d'une confirmation par NON
@@ -91,6 +93,8 @@ le nouvel écran ; au clavier, la tabulation repart d'un point imprévisible.
 quand le contrôle activé disparaît (Retirer, Renommer, Annuler), focaliser le contrôle logique
 suivant (ligne suivante, champ de saisie, bouton d'origine).
 
+> ✅ **Traité le 2026-12-11 (A11Y-002)** : focus sur le `<h1>` quand le focalisé disparaît, déclencheur refocalisé, titre du document (`FocusEtTitre.tsx`) ; test `bug:A11Y-002` (`docs/done.md`).
+
 **🟠 src/styles/app.css:137** - Critère WCAG 2.4.11 (Focus non masqué, minimum) - La barre
 d'actions fixe (`position: sticky; bottom: 0`) recouvre les éléments que le navigateur fait
 défiler juste au-dessus du bord bas : rien ne réserve sa hauteur (`scroll-padding-bottom` absent
@@ -101,6 +105,8 @@ gabarit sert au classement, à l'historique, aux règles, à la fiche, aux régl
 → `html { scroll-padding-bottom: <hauteur de la barre> }` (custom property mise à jour par un
 `ResizeObserver` sur `.ecran__actions--fixes`, ou valeur majorée en rem), ou, au focus d'un
 élément hors barre, `amenerAuDessusDe(element, barre)` (déjà dans `src/ui/defilement.ts:16`).
+
+> ✅ **Traité le 2026-12-11 (A11Y-003)** : focus clavier amené au-dessus de la barre (`useFocusAuDessusDeLaBarre.ts`), e2e à 320 × 568 ; test `bug:A11Y-003` (`docs/done.md`).
 
 **🟡 src/ui/ecrans/Classement.tsx:107** - Critère WCAG 2.1.1 (motif ARIA « tabs ») - Les onglets
 « Ce soir » / « Depuis toujours » ont les bons rôles (`tablist`, `tab`, `aria-selected`,
@@ -132,6 +138,8 @@ C'est le contenu même de l'écran (F-004, F-020).
 → Retirer l'`aria-label` et laisser le contenu nommer le bouton, en ajoutant « Fiche » par un
 texte visuellement masqué, ou garder le nom court et relier le détail par `aria-describedby` vers
 les spans rang / points / détail (ids `useId`).
+
+> ✅ **Traité le 2026-12-11 (A11Y-005)** : nom « Fiche de … » gardé, rang / points / détail en `aria-describedby` ; test `bug:A11Y-005` (`docs/done.md`).
 
 **🟡 src/ui/Topbar.tsx:29** - Critère WCAG 2.5.3 - En interface française, le bouton visible
 « EN » s'appelle « Anglais » : le nom accessible ne contient pas le texte visible (commande
@@ -199,6 +207,8 @@ tout le groupe attend n'est pas lu.
 → Porter le focus sur la carte d'annonce (`tabIndex={-1}`, focus au montage, `aria-labelledby`
 déjà en place) ou sur le `<h1>` ; à défaut, une région live persistante dans `App` alimentée
 après le rendu. À vérifier avec VoiceOver iOS et TalkBack.
+
+> ✅ **Traité le 2026-12-11 (A11Y-004)** : focus sur la carte d'annonce, rôle en description ; test `bug:A11Y-004` (`docs/done.md`).
 
 **🔵 src/ui/composants/SectionMots.tsx:86** - Critère WCAG 4.1.2 - `aria-controls` pointe vers un
 id absent du DOM tant que la section est repliée (contenu non rendu).
@@ -331,6 +341,8 @@ sur 2.4.3.
 ## Items de backlog
 
 Ajoutés à `docs/backlog.md`, section 🔧 Technique : A11Y-001 à A11Y-005 (P2, un par 🟠).
+Les cinq sont traités le 2026-12-11 (branche `fix/a11y-001-005`, détail dans `docs/done.md`) ;
+restent ouverts les constats 🟡 et 🔵.
 
 ---
 

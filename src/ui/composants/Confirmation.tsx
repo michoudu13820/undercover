@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import { Bouton } from './Bouton'
+import { usePiegeDuFocus } from './usePiegeDuFocus'
 
 interface Props {
   question: string
@@ -14,29 +15,34 @@ interface Props {
 
 /**
  * Fenêtre de confirmation OUI / NON (modale de référence de la famille « confirmations ») :
- * focalisée sur NON à l'ouverture, Échap = NON (F-001, exigences d'accessibilité).
+ * focalisée sur NON à l'ouverture, Échap = NON (F-001, exigences d'accessibilité). Le focus y
+ * reste piégé (A11Y-001) et revient à son déclencheur à la fermeture, s'il existe encore (A11Y-002).
  */
 export function Confirmation({ question, detail, surOui, surNon, autreAction }: Props) {
   const { t } = useI18n()
   const idQuestion = useId()
   const idDetail = useId()
   const boutonNon = useRef<HTMLButtonElement>(null)
+  const fenetre = useRef<HTMLDivElement>(null)
+  usePiegeDuFocus(fenetre, surNon)
 
   useEffect(() => {
+    const declencheur = document.activeElement
     boutonNon.current?.focus()
+    return () => {
+      if (declencheur instanceof HTMLElement && declencheur.isConnected) declencheur.focus()
+    }
   }, [])
 
   return (
     <div className="confirmation__fond">
       <div
+        ref={fenetre}
         className="confirmation"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={idQuestion}
         aria-describedby={detail ? idDetail : undefined}
-        onKeyDown={(evenement) => {
-          if (evenement.key === 'Escape') surNon()
-        }}
       >
         <p id={idQuestion} className="confirmation__question">
           {question}

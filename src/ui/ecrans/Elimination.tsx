@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import { lieDe, roleDe, rolesSpeciauxDe, type ActionPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
@@ -24,25 +24,52 @@ export function Elimination({ partie, joueurId, surAction, surAbandon }: Props) 
   const parDestin = partie.eliminations.some((e) => e.joueurId === joueurId && e.parDestin)
   const nomDuLie = partie.joueurs.find((joueur) => joueur.id === lieDe(partie, joueurId))?.nom
   const idAnnonce = useId()
+  const idRole = useId()
+  const idDestin = useId()
+  const idSpeciaux = useId()
+  // A11Y-004 : le focus va sur la carte, lue avec son rôle (une région live montée avec son
+  // contenu n'est pas annoncée de façon fiable).
+  const carte = useRef<HTMLElement>(null)
+  useEffect(() => {
+    carte.current?.focus()
+  }, [])
+  const description = [
+    role && idRole,
+    parDestin && nomDuLie && idDestin,
+    rolesSpeciaux.length > 0 && idSpeciaux,
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
     <main className="ecran ecran--elimination">
       <h1 className="ecran__titre">{t('elimination.titre')}</h1>
       {/* UX-005 : le moment que tout le groupe regarde, sur une grande carte. */}
       {/* F-015 Req-2 : l'annonce du rôle révélé est lue par les lecteurs d'écran. */}
-      <section className="carte carte--annonce" aria-labelledby={idAnnonce} aria-live="polite">
+      <section
+        ref={carte}
+        tabIndex={-1}
+        className="carte carte--annonce"
+        aria-labelledby={idAnnonce}
+        aria-describedby={description || undefined}
+        aria-live="polite"
+      >
         <p id={idAnnonce} className="elimination__annonce">
           {t('elimination.annonce', { nom })}
         </p>
         {role && (
-          <p className="elimination__role">{t('elimination.role', { role: t(`role.${role}`) })}</p>
+          <p id={idRole} className="elimination__role">
+            {t('elimination.role', { role: t(`role.${role}`) })}
+          </p>
         )}
         {/* Audit 2026-12-07, constat 2 : le lien en contexte, sous le camp qui décide de la suite. */}
         {parDestin && nomDuLie && (
-          <p className="elimination__destin">{t('elimination.parDestin', { nom: nomDuLie })}</p>
+          <p id={idDestin} className="elimination__destin">
+            {t('elimination.parDestin', { nom: nomDuLie })}
+          </p>
         )}
         {/* F-012, audit 2026-12-07 constat 3 : tous ses rôles spéciaux, sur une seule ligne. */}
         {rolesSpeciaux.length > 0 && (
-          <p className="elimination__role elimination__role--special">
+          <p id={idSpeciaux} className="elimination__role elimination__role--special">
             {t(rolesSpeciaux.length > 1 ? 'elimination.rolesSpeciaux' : 'elimination.roleSpecial', {
               role: rolesSpeciaux.map((r) => t(`roleSpecial.${r}`)).join(', '),
             })}
