@@ -344,7 +344,7 @@ describe('A11Y-006 : l’élimination ne passe pas que par le barré', () => {
   it('en anglais : texte traduit', async () => {
     dependancesDeTest().dependancesPartie.historique.enregistrer([unResultat()])
     demarrerApp()
-    await userEvent.click(bouton('Anglais'))
+    await userEvent.click(bouton('EN - Anglais'))
     await userEvent.click(bouton(en['accueil.historique']))
     await userEvent.click(screen.getByRole('button', { name: new RegExp(en['fin.titre.civils']) }))
 
