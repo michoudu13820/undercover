@@ -7,6 +7,8 @@ l'app, sur l'accueil et dans Réglages → À propos.
 
 ## [Non publié]
 
+## [1.7.0] - 2026-12-11
+
 ### Ajouté
 
 - Numéro de version de l'app affiché en bas de l'accueil et dans Réglages → À propos, avec un lien
@@ -14,6 +16,12 @@ l'app, sur l'accueil et dans Réglages → À propos.
 - Ambiance « enquête » : titres, mot secret et rôle révélé en police pochoir Black Ops One,
   mentions « Gagnant », « Éliminé » et rôles spéciaux façon tampon (Stardos Stencil) ; polices
   intégrées à l'app, disponibles hors ligne (F-026)
+
+### Corrigé
+
+- Barre du haut : avec un texte « Très grande » et une police large, le nom de l'app et les
+  boutons passent à la ligne au lieu de déborder de l'écran ; le focus clavier n'est plus caché
+  sous la barre d'actions
 
 ## [1.6.0] - 2026-12-11
 
