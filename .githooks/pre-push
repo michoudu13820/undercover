@@ -1,4 +1,13 @@
 #!/bin/sh
 # Hook git versionné (core.hooksPath = .githooks, posé par `npm install` via le script « prepare »).
 # Refuse le push si un contrôle de la CI échoue en local. Urgence : git push --no-verify.
+# Une suppression de branche distante seule (sha local nul sur chaque ligne) ne pousse aucun code :
+# rien à vérifier.
+code=0
+while read -r _ref_locale sha_local _ref_distante _sha_distant; do
+  case "$sha_local" in
+    *[!0]*) code=1 ;;
+  esac
+done
+[ "$code" = 0 ] && exit 0
 exec sh scripts/verifier_avant_push.sh
