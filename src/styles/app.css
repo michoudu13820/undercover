@@ -893,6 +893,16 @@
   text-align: right;
 }
 
+/* Audit 2026-12-10, constat 6 : nombre de joueurs à droite de la date, mots sur toute la ligne. */
+.carte-historique__mots {
+  grid-column: 1 / -1;
+}
+
+.carte-historique__joueurs {
+  grid-column: 2;
+  grid-row: 2;
+}
+
 .carte-classement {
   box-shadow: var(--shadow-card);
   display: grid;
@@ -1400,4 +1410,42 @@
   font-size: var(--font-size-3xl);
   font-weight: 700;
   line-height: 1;
+}
+
+/* Audit 2026-12-10, constat 9 : l'icône d'espion (décorative) au centre du vide de l'accueil ;
+   les boutons restent en bas. */
+.accueil__illustration {
+  display: block;
+  flex: none;
+  width: clamp(72px, 30vw, 128px);
+  aspect-ratio: 1;
+  margin: auto;
+  background-color: currentColor;
+  -webkit-mask: url('/icone-espion.svg') center / contain no-repeat;
+  mask: url('/icone-espion.svg') center / contain no-repeat;
+}
+
+.accueil__illustration + .ecran__actions {
+  margin-top: 0;
+}
+
+/* Audit 2026-12-10, constat 11 : « Paire retirée » et « Annuler », dans la barre fixe. */
+.paires__retrait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.paires__retrait p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+.paires__retrait .bouton {
+  flex: none;
+  overflow-wrap: normal;
 }

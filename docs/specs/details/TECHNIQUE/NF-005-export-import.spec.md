@@ -37,6 +37,9 @@ depends_on: [F-002, F-003]
   « Exporter d'abord » de l'historique) mémorise sa date sous `undercover:protection`, hors du
   fichier (format inchangé) ; l'écran affiche au-dessus des boutons l'état de protection
   (dernière sauvegarde, app installée, stockage protégé) - F-024 Req-4.
+- Amendement audit UX/UI du 2026-12-10, constat 10 (2026-12-11) : après l'export depuis l'écran
+  Sauvegarde, un message `role="status"` dit « Fichier <nom> enregistré dans tes
+  téléchargements. » (le téléchargement est souvent discret dans une PWA, invisible sur iOS).
 
 ### Req-2 — Import
 

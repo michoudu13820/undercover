@@ -48,6 +48,41 @@ describe('mes paires', () => {
     expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
   })
 
+  // req: F-002.Req-2
+  // Audit UX/UI du 2026-12-10, constat 11 : retrait immédiat, mais annulable.
+  it('retrait : « Paire retirée » avec « Annuler », qui la remet à sa place et l’enregistre', async () => {
+    const { depotPairesPerso } = demarrerApp()
+    await ouvrirMesPaires()
+    await ajouter('pizza', 'quiche')
+    await ajouter('crêpe', 'gaufre')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer pizza / quiche' }))
+
+    expect(pairesAffichees()).toEqual(['crêpe / gaufre'])
+    expect(screen.getByRole('status')).toHaveTextContent('Paire « pizza / quiche » retirée.')
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    expect(pairesAffichees()).toEqual(['crêpe / gaufre', 'pizza / quiche'])
+    expect(depotPairesPerso.lire().map(({ mots }) => mots.join(' / '))).toEqual([
+      'crêpe / gaufre',
+      'pizza / quiche',
+    ])
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  // req: F-002.Req-2
+  it('l’annulation du retrait disparaît dès l’action suivante (ajout)', async () => {
+    demarrerApp()
+    await ouvrirMesPaires()
+    await ajouter('pizza', 'quiche')
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer pizza / quiche' }))
+
+    await ajouter('crêpe', 'gaufre')
+
+    expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
+    expect(pairesAffichees()).toEqual(['crêpe / gaufre'])
+  })
+
   // req: F-002.Req-1
   it.each([
     ['', 'flan', 'Les deux mots sont obligatoires'],

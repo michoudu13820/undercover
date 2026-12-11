@@ -318,5 +318,8 @@
   "reglages.vibrations.indisponible": "Non disponible sur cet appareil.",
   "reglages.erreur.quota": "Réglage non enregistré : espace de stockage plein.",
   "reglages.erreur.autre": "Réglage non enregistré : le stockage du navigateur est indisponible.",
-  "reglages.retour": "Retour"
+  "reglages.retour": "Retour",
+  "sauvegarde.exporte": "Fichier {nom} enregistré dans tes téléchargements.",
+  "mesPaires.retiree": "Paire « {paire} » retirée.",
+  "mesPaires.annuler": "Annuler"
 }

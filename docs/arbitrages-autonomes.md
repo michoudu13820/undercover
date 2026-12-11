@@ -81,6 +81,17 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Aperçu « Aa » unique sous les crans (il suit la taille choisie) ; noms de langue écrits dans
   leur langue (« Français », « English ») dans les deux catalogues.
 
+### Audit UX/UI du 2026-12-10, constats 6, 9, 10, 11, 12 - traités le 2026-12-11 (même branche)
+- 9 : icône d'espion en masque CSS (couleur du texte) plutôt qu'en image (SVG noir, invisible en
+  sombre) ; bouton orphelin devenu sans objet avec « Réglages ».
+- 10 : message après l'export de l'écran Sauvegarde seulement (le rappel de l'accueil disparaît
+  déjà à l'export ; « Exporter d'abord » garde la confirmation ouverte) ; tutoiement, comme le
+  reste de l'écran Sauvegarde.
+- 11 : « Annuler » dans la barre fixe, sans minuterie : il reste jusqu'à l'action suivante (ajout,
+  retrait) ou jusqu'à la sortie de l'écran ; le focus n'est pas déplacé.
+- 12 : corrigé par l'application des préférences avant le premier rendu (F-022), sans script en
+  ligne dans `index.html`.
+
 ## F-017 - Seulement mes paires
 
 Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md`

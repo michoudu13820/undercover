@@ -60,6 +60,13 @@ export function Accueil({
           </div>
         </section>
       )}
+      {/* Audit UX du 2026-12-10, constat 9 : l'icône d'espion (F-006), décorative, au centre ;
+          masque CSS dans la couleur du texte (lisible en clair et en sombre). */}
+      <span
+        className="accueil__illustration"
+        aria-hidden="true"
+        data-testid="accueil-illustration"
+      />
       <div className="ecran__actions">
         <Bouton variante="primaire" onClick={surNouvellePartie}>
           {t('accueil.nouvellePartie')}

@@ -153,6 +153,23 @@ describe('constat 27 : accueil', () => {
   })
 })
 
+// Audit UX/UI du 2026-12-10, constat 9 : l'icône d'espion, décorative, occupe le vide central.
+describe('audit 2026-12-10, constat 9 : accueil', () => {
+  it('montre l’icône d’espion, décorative, entre le titre et les boutons', () => {
+    demarrerApp()
+
+    const main = screen.getByRole('main')
+    const illustration = within(main).getByTestId('accueil-illustration')
+    expect(illustration).toHaveAttribute('aria-hidden', 'true')
+    expect(illustration.compareDocumentPosition(screen.getByRole('heading', { level: 1 }))).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    )
+    expect(
+      illustration.compareDocumentPosition(screen.getByRole('button', { name: 'Nouvelle partie' })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+})
+
 describe('constat 28 : écran gardé allumé pendant la partie', () => {
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'wakeLock')

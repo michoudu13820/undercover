@@ -318,5 +318,8 @@
   "reglages.vibrations.indisponible": "Not available on this device.",
   "reglages.erreur.quota": "Setting not saved: storage is full.",
   "reglages.erreur.autre": "Setting not saved: the browser storage is unavailable.",
-  "reglages.retour": "Back"
+  "reglages.retour": "Back",
+  "sauvegarde.exporte": "File {nom} saved to your downloads.",
+  "mesPaires.retiree": "Pair “{paire}” removed.",
+  "mesPaires.annuler": "Undo"
 }

@@ -44,6 +44,10 @@ depends_on: [F-001, NF-006]
 **Critères d'acceptation**
 - Chaque paire a un bouton « Retirer <mot 1> / <mot 2> » ; la paire disparaît aussitôt (action
   réversible : il suffit de la ressaisir, sans confirmation).
+- Amendement audit UX/UI du 2026-12-10, constat 11 (2026-12-11) : après un retrait, la barre fixe
+  affiche « Paire « <mot 1> / <mot 2> » retirée. » (`role="status"`) et « Annuler », qui
+  réenregistre la paire à sa place ; l'annulation disparaît à l'action suivante (ajout, retrait)
+  ou en quittant l'écran. Toujours sans confirmation.
 - Aucune paire : « Aucune paire perso. Les parties utilisent la banque intégrée. »
 
 ### Req-3 — Tirage avec la banque

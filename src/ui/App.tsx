@@ -190,12 +190,16 @@ export function App({
   // Protection des données (F-024) : date du dernier export et report du rappel.
   const depotProtection = useMemo(() => creerDepotProtection(stockage), [stockage])
   const [protection, setProtection] = useState(() => depotProtection.lire())
-  /** Export de NF-005, d'où qu'il parte (Sauvegarde, rappel, historique) : sa date est mémorisée. */
+  /**
+   * Export de NF-005, d'où qu'il parte (Sauvegarde, rappel, historique) : sa date est mémorisée ;
+   * rend le nom du fichier téléchargé (audit UX du 2026-12-10, constat 10).
+   */
   const exporter = () => {
     const { historique, horloge, journal } = dependancesPartie
     const { nom, contenu } = exporterDonnees({ historique, pairesPerso: depotPairesPerso, horloge })
     telecharger(nom, contenu)
     setProtection(memoriserExport(depotProtection, horloge, journal))
+    return nom
   }
 
   // Échec de chargement journalisé (F-016 Req-2) ; la préparation affiche « Banque indisponible ».

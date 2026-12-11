@@ -32,6 +32,20 @@ describe('écran sauvegarde', () => {
     expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeInTheDocument()
   })
 
+  // req: NF-005.Req-1
+  // Audit UX/UI du 2026-12-10, constat 10 : le téléchargement est souvent discret (PWA, iOS).
+  it('après l’export, un message dit le nom du fichier et où le trouver', async () => {
+    demarrerApp({ telecharger: vi.fn() })
+    await ouvrirSauvegarde()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter mes données' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Fichier undercover-sauvegarde-2026-12-02.json enregistré dans tes téléchargements.',
+    )
+  })
+
   // req: NF-005.Req-2
   it('importe un fichier exporté : données fusionnées, message de succès', async () => {
     let contenu = ''
