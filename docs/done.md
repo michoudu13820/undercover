@@ -506,3 +506,27 @@ Rapport : `docs/audits/2026-12-11-accessibility.md` (constats 🟡, WCAG 2.2 AA)
 - Limites : annonces non vérifiées avec un vrai lecteur d'écran ; rendu en couleurs forcées non
   vérifié sur un vrai mode Contraste élevé (Windows) ; l'annonce de la répartition est relue si la
   langue change après un −/+.
+## A11Y-006 à A11Y-009 - Constats moyens de l'audit d'accessibilité du 2026-12-11 (corrigés le 2026-12-11)
+
+Rapport : `docs/audits/2026-12-11-accessibility.md` (constats 🟡, WCAG 2.2 AA).
+
+- **A11Y-006** (1.3.1) : sur l'écran de fin et le détail de l'historique, la carte d'un joueur
+  éliminé par le vote dit « Éliminé » (clé `fin.elimine` FR / EN, texte visible, style
+  `carte-fin__detail`) ; « Éliminé par le Vengeur » / « par le destin » restent seuls quand ils
+  s'appliquent (`src/ui/composants/DetailResultat.tsx`).
+- **A11Y-007** (2.1.1, motif ARIA « tabs ») : onglets « Ce soir » / « Depuis toujours » à
+  tabindex itinérant (seul l'onglet actif dans l'ordre de tabulation) ; flèches gauche / droite
+  (en boucle), Origine et Fin focalisent et activent l'onglet voisin
+  (`src/ui/ecrans/Classement.tsx`, `ongletVoisin`).
+- **A11Y-008** (1.3.1) : la tuile du tour de parole garde son nom « 1. Alice » et reçoit le rôle
+  spécial révélé (Justicier qui a tranché) en description (`aria-describedby`,
+  `src/ui/composants/TuilesJoueurs.tsx`).
+- **A11Y-009** (1.3.1, 2.4.6) : « Révéler son rôle » est décrit par la carte « Alice est
+  désigné·e » (`aria-describedby`, `src/ui/ecrans/Designation.tsx`).
+- Tests de non-régression (`bug:A11Y-006` à `bug:A11Y-009`) : `src/ui/Accessibilite.test.tsx`
+  (5 tests, chacun vu rouge avant son correctif) ; attentes des cartes de fin mises à jour
+  (« · Éliminé ») dans `src/ui/ecrans/Fin.test.tsx` et `src/ui/ecrans/TourDeVote.test.tsx` ;
+  test ajouté pour le repli sans `:focus-visible` de A11Y-003 (`useFocusAuDessusDeLaBarre.ts`,
+  branche non couverte qui abaissait la couverture globale sous 100 %).
+- Limites : annonces non vérifiées avec un vrai lecteur d'écran (VoiceOver iOS, TalkBack) ;
+  pas d'e2e ajouté (comportements couverts au niveau composant).

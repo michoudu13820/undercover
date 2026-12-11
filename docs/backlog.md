@@ -90,9 +90,9 @@ de `docs/done.md`) :
   UX-012, F-007 à F-010), vérifiés seulement au format téléphone en navigateur.
 - Étiquetage des banques (catégorie, niveau) à relire
   (`docs/audits/2026-12-11-etiquetage-banques.md`) ; banque EN non relue par un anglophone (NF-004).
-- Constats moyens et faibles de l'audit d'accessibilité du 2026-12-11 non traités (détail dans
-  `docs/audits/2026-12-11-accessibility.md`) ; traités : A11Y-010 à A11Y-013. Rendu en couleurs
-  forcées (A11Y-013) non vérifié sur un vrai mode Contraste élevé.
+- Constats faibles (🔵) de l'audit d'accessibilité du 2026-12-11 non traités (détail dans
+  `docs/audits/2026-12-11-accessibility.md`) ; tous les élevés et moyens sont traités (A11Y-001 à
+  A11Y-013). Rendu en couleurs forcées (A11Y-013) non vérifié sur un vrai mode Contraste élevé.
 - `source-image/` (aperçu sous trame, hors dépôt) à supprimer ou ignorer.
 - Permissions des commandes de la stack absentes de `.claude/settings.json`.
 - Résolu le 2026-12-11 : formatage Prettier (`be553d6`, banques exclues par `.prettierignore`) ;
@@ -120,6 +120,10 @@ de `docs/done.md`) :
 | A11Y-003 | Accessibilité - 2.4.11 - Élément focalisé amené au-dessus de la barre d'actions fixe - corrigé, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
 | A11Y-004 | Accessibilité - 4.1.3 - Focus sur la carte d'annonce de l'élimination, rôle en description - corrigé, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
 | A11Y-005 | Accessibilité - 1.3.1 - Rang, points et détail des cartes du classement et du podium en description du bouton - corrigé, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
+| A11Y-006 | Accessibilité - 1.3.1 - Élimination dite en texte (« Éliminé ») sur les cartes de fin et du détail de l'historique, pas seulement par le barré - corrigé, détail dans `docs/done.md` | P3 | S | Done (2026-12-11) | post-v1 | - |
+| A11Y-007 | Accessibilité - 2.1.1 (motif ARIA « tabs ») - Onglets du classement au clavier : flèches, Origine / Fin, tabindex itinérant - corrigé, détail dans `docs/done.md` | P3 | S | Done (2026-12-11) | post-v1 | - |
+| A11Y-008 | Accessibilité - 1.3.1 - Tuiles du tour de parole : rôle spécial révélé lu en description - corrigé, détail dans `docs/done.md` | P3 | S | Done (2026-12-11) | post-v1 | - |
+| A11Y-009 | Accessibilité - 1.3.1, 2.4.6 - « Révéler son rôle » décrit par la carte du joueur désigné - corrigé, détail dans `docs/done.md` | P3 | S | Done (2026-12-11) | post-v1 | - |
 | A11Y-010 | Accessibilité - 2.5.3 - Nom accessible des boutons FR / EN commençant par le texte visible (« EN - Anglais », « EN - English ») - corrigé, détail dans `docs/done.md` | P3 | S | Done (2026-12-11) | post-v1 | - |
 | A11Y-011 | Accessibilité - 4.1.3 - Compteurs −/+ de la répartition : nouvelle répartition annoncée (région polie) - corrigé, détail dans `docs/done.md` | P3 | S | Done (2026-12-11) | post-v1 | - |
 | A11Y-012 | Accessibilité - 3.3.1, 4.1.2 - Mes paires : champs obligatoires, `aria-invalid` sur le ou les fautifs, focus sur le premier - corrigé, détail dans `docs/done.md` | P3 | S | Done (2026-12-11) | post-v1 | - |

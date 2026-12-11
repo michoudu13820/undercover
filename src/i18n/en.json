@@ -226,6 +226,7 @@
   "vengeance.renoncer.question": "Give up revenge?",
   "fin.parVengeur": "Eliminated by the Avenger",
   "fin.parDestin": "Eliminated by fate",
+  "fin.elimine": "Eliminated",
   "regles.rolesSpeciaux.titre": "Special roles (optional)",
   "regles.rolesSpeciaux.texte": "When starting a game, you can add special roles. Each one comes on top of a player’s side (Civilian, Undercover or Mr. White) without replacing it, and is revealed to the player along with their word. With the “Combine special roles” option, one player can receive several; otherwise, each player has at most one special role. It stays secret until it is needed; an eliminated player reveals their special role along with their side. Special roles score no points.",
   "regles.fantome.titre": "The Ghost",

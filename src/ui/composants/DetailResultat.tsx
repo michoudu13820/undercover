@@ -54,6 +54,10 @@ export function DetailResultat({ resultat }: Props) {
               {vengees.has(id) && <span className="carte-fin__detail">{t('fin.parVengeur')}</span>}
               {/* F-011 : lié emporté par le destin. */}
               {emportes.has(id) && <span className="carte-fin__detail">{t('fin.parDestin')}</span>}
+              {/* A11Y-006 : l'élimination dite en texte, pas seulement par le nom barré. */}
+              {elimineAuTour !== null && !vengees.has(id) && !emportes.has(id) && (
+                <span className="carte-fin__detail">{t('fin.elimine')}</span>
+              )}
               {points > 0 && <span className="carte-fin__badge">{t('fin.gagnant')}</span>}
             </li>
           ),
