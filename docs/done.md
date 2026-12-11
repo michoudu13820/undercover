@@ -530,3 +530,11 @@ Rapport : `docs/audits/2026-12-11-accessibility.md` (constats 🟡, WCAG 2.2 AA)
   branche non couverte qui abaissait la couverture globale sous 100 %).
 - Limites : annonces non vérifiées avec un vrai lecteur d'écran (VoiceOver iOS, TalkBack) ;
   pas d'e2e ajouté (comportements couverts au niveau composant).
+
+## CI-LINUX-POLICES - E2E rouges sous Ubuntu, polices plus larges (corrigé le 2026-12-11)
+
+- Topbar qui débordait de 10 px à 320 px en « Très grande » avec une police plus large que Segoe
+  UI (actions passées à la ligne, `src/styles/app.css` ; e2e police large dans
+  `e2e/reglages.spec.ts`) ; focus clavier amené au-dessus de la barre fixe sans animation et
+  revérifié une fois à l'image suivante (`src/ui/defilement.ts`,
+  `src/ui/useFocusAuDessusDeLaBarre.ts`).

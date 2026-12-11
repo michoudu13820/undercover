@@ -202,7 +202,25 @@ describe('A11Y-003 : un élément focalisé n’est jamais caché sous la barre 
 
     retirer.focus()
 
-    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'smooth' }))
+    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'auto' }))
+  })
+
+  // CI Linux (WebKit) : le navigateur révèle le focus après notre image et le ramène sous la barre.
+  it('focus encore sous la barre à l’image suivante : nouvelle correction, une seule', async () => {
+    dependancesDeTest().depotJoueursMemorises.memoriser(CINQ)
+    demarrerApp()
+    await userEvent.click(bouton('Nouvelle partie'))
+    const defiler = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    placer(bouton('Lancer').parentElement!, 495, 568)
+    const retirer = bouton('Retirer Eve')
+    placer(retirer, 494, 538)
+    const imageSuivante = () => new Promise((fini) => requestAnimationFrame(() => fini(null)))
+
+    retirer.focus()
+    for (let image = 0; image < 5; image++) await imageSuivante()
+
+    expect(defiler).toHaveBeenCalledTimes(2)
+    expect(defiler).toHaveBeenLastCalledWith({ top: 51, behavior: 'auto' })
   })
 
   it('navigateur sans `:focus-visible` : le focus sous la barre est quand même amené au-dessus', async () => {
@@ -222,7 +240,7 @@ describe('A11Y-003 : un élément focalisé n’est jamais caché sous la barre 
 
     retirer.focus()
 
-    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'smooth' }))
+    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'auto' }))
   })
 
   // bug:A11Y-003
@@ -266,7 +284,7 @@ describe('A11Y-003 : un élément focalisé n’est jamais caché sous la barre 
 
     retirer.focus()
 
-    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'smooth' }))
+    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'auto' }))
   })
 })
 

@@ -103,6 +103,36 @@ test('réglages : texte très grand et thème sombre, rien ne défile à 320 px,
   expect(parseFloat(premierRendu.taille)).toBeCloseTo(20.8, 1)
 })
 
+// req: F-022.Req-4
+// Polices plus larges que Segoe UI (Linux : DejaVu Sans, CI) : la topbar débordait de 10 px.
+test('réglages : texte très grand avec une police large, rien ne défile à 320 px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await figerLeHasard(page)
+  await page.goto('/')
+  await page.addStyleTag({
+    content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }',
+  })
+  await ouvrirReglages(page)
+
+  await radio(page, 'Très grande').check()
+
+  await expect(page.locator('html')).toHaveAttribute('data-taille-texte', 'tresGrande')
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
+  await page.getByRole('button', { name: 'Retour' }).click()
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
+  await preparer(page)
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
+  await jusquAuVote(page)
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
+  await eliminerChloe(page)
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await expect(page.getByRole('heading', { name: 'Victoire des Civils' })).toBeVisible()
+  expect(await largeurDocument(page)).toBeLessThanOrEqual(320)
+})
+
 // req: F-022.Req-3
 test('réglages : « Système » par défaut, l’app suit le système sans recharger', async ({
   page,

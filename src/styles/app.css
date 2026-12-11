@@ -29,6 +29,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  /* Police large (Linux : DejaVu Sans) et texte « Très grande » à 320 px : les actions passent
+     sous la marque plutôt que de déborder. */
+  flex-wrap: wrap;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
@@ -37,12 +40,15 @@
 
 .topbar__marque {
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .topbar__actions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin-left: auto;
 }
 
 /* Groupe pill (sélecteur de langue, aria-pressed). */
