@@ -49,6 +49,16 @@ describe('amenerAuDessusDe (audit 2026-12-10, constat 8)', () => {
     expect(defiler).toHaveBeenCalledWith({ top: 108, behavior: 'auto' })
   })
 
+  // CI Linux (WebKit) : un défilement doux n'avait pas fini quand le focus clavier était mesuré.
+  it('défilement immédiat demandé (focus clavier, WCAG 2.4.11) : sans animation même sans préférence', () => {
+    mouvementReduit(false)
+    const defiler = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+
+    amenerAuDessusDe(boite(520, 600), boite(500, 640), { immediat: true })
+
+    expect(defiler).toHaveBeenCalledWith({ top: 108, behavior: 'auto' })
+  })
+
   it('cible déjà au-dessus de la barre (bord contre bord compris) : ne défile pas', () => {
     mouvementReduit(false)
     const defiler = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})

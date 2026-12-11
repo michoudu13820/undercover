@@ -10,15 +10,22 @@ export function remonterEnHaut(): void {
 /**
  * Fait défiler la page juste assez pour que `cible` apparaisse au-dessus de `barre` (barre
  * d'actions fixe en bas de l'écran), sans bouger si elle est déjà visible. Défilement doux, sauf
- * sous `prefers-reduced-motion: reduce` ou avec les animations « Réduites » des réglages (F-022).
- * Sans effet là où la mise en page n'existe pas (jsdom).
+ * sous `prefers-reduced-motion: reduce`, avec les animations « Réduites » des réglages (F-022) ou
+ * si `immediat` est demandé (focus clavier : visible tout de suite, WCAG 2.4.11).
+ * Rend `true` s'il a défilé. Sans effet là où la mise en page n'existe pas (jsdom).
  */
-export function amenerAuDessusDe(cible: Element | null, barre: Element | null): void {
-  if (!cible || !barre) return
+export function amenerAuDessusDe(
+  cible: Element | null,
+  barre: Element | null,
+  { immediat = false }: { immediat?: boolean } = {},
+): boolean {
+  if (!cible || !barre) return false
   const depassement = cible.getBoundingClientRect().bottom - barre.getBoundingClientRect().top
-  if (depassement <= 0) return
-  const reduit =
+  if (depassement <= 0) return false
+  const sansAnimation =
+    immediat ||
     document.documentElement.dataset.animations === 'reduites' ||
     (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
-  window.scrollBy?.({ top: depassement + 8, behavior: reduit ? 'auto' : 'smooth' })
+  window.scrollBy?.({ top: depassement + 8, behavior: sansAnimation ? 'auto' : 'smooth' })
+  return true
 }
