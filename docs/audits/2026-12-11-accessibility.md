@@ -46,6 +46,8 @@ Un lecteur d'écran ne lit pas le barré : « éliminé » n'existe pas dans le 
 (`<span className="carte-fin__detail">{t('fin.elimine')}</span>` quand `elimineAuTour !== null`),
 clé i18n FR/EN.
 
+> ✅ **Traité le 2026-12-11 (A11Y-006)** : texte « Éliminé » visible sur la carte (clé `fin.elimine` FR / EN) ; test `bug:A11Y-006` (`docs/done.md`).
+
 ✅ Bonnes pratiques en place : `<header>` (bannière) puis un `<main>` par écran, un seul visible
 (l'écran sous le bilan est `hidden`, `src/ui/App.tsx:526`) ; un `<h1>` par écran, `<h2>` pour les
 sections (préparation, fiche, faits marquants, règles), `<h3>` pour les sous-sections des règles,
@@ -116,6 +118,8 @@ lecteur d'écran à qui l'on annonce « onglet 1 sur 2 » essaiera les flèches.
 → Tabindex itinérant (`tabIndex={onglet === o ? 0 : -1}`), `onKeyDown` flèches / Début / Fin qui
 focalisent et activent l'onglet voisin.
 
+> ✅ **Traité le 2026-12-11 (A11Y-007)** : tabindex itinérant, flèches / Origine / Fin (`ongletVoisin`) ; test `bug:A11Y-007` (`docs/done.md`).
+
 ✅ Bonnes pratiques en place : focus visible global (`src/styles/tokens.css:119`, contour 2 px
 `--color-accent`, décalé de 2 px, ≥ 3:1 sur fond clair et sombre), repris sur l'import de fichier
 (`:focus-within`, `src/styles/app.css:1224`) ; aucun `tabindex` positif ; contenu masqué non
@@ -155,10 +159,14 @@ autres le voient.
 → Inclure les rôles révélés dans le libellé, ou retirer l'`aria-label` (le numéro est déjà
 `aria-hidden`) et laisser le contenu nommer le bouton.
 
+> ✅ **Traité le 2026-12-11 (A11Y-008)** : rôle spécial révélé en `aria-describedby` de la tuile ; test `bug:A11Y-008` (`docs/done.md`).
+
 **🟡 src/ui/ecrans/Designation.tsx:74** - Critère WCAG 1.3.1 / 2.4.6 - Le focus arrive sur
 « Révéler son rôle » sans que le nom du joueur désigné soit lu (le paragraphe « Alice est
 désigné·e » n'est ni le nom ni la description du bouton).
 → `aria-describedby={idCarte}` sur le bouton « Révéler son rôle ».
+
+> ✅ **Traité le 2026-12-11 (A11Y-009)** : `aria-describedby` vers la carte du joueur désigné ; test `bug:A11Y-009` (`docs/done.md`).
 
 **🔵 src/ui/ecrans/Reglages.tsx:47** - Critère WCAG 3.1.2 - L'autonyme « English » (radio de la
 langue) est lu avec la prononciation française en interface FR, et réciproquement.
@@ -342,7 +350,8 @@ sur 2.4.3.
 
 Ajoutés à `docs/backlog.md`, section 🔧 Technique : A11Y-001 à A11Y-005 (P2, un par 🟠).
 Les cinq sont traités le 2026-12-11 (branche `fix/a11y-001-005`, détail dans `docs/done.md`) ;
-restent ouverts les constats 🟡 et 🔵.
+restent ouverts les constats 🟡 et 🔵. Constats 🟡 suivants ajoutés et traités le 2026-12-11 :
+A11Y-006 à A11Y-009 (P3, branche `fix/a11y-moyens-1`).
 
 ---
 

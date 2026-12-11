@@ -81,11 +81,11 @@ describe('points et enregistrement du résultat', () => {
 
     expect(screen.getByRole('heading', { name: 'Victoire des Civils' })).toBeInTheDocument()
     expect(lignes()).toEqual([
-      'Alice · 2 pts · Civil · Gagnant',
+      'Alice · 2 pts · Civil · Éliminé · Gagnant',
       'Bruno · 2 pts · Civil · Gagnant',
       'Chloé · 2 pts · Civil · Gagnant',
-      'David · 0 pts · Undercover',
-      'Emma · 0 pts · Mr. White',
+      'David · 0 pts · Undercover · Éliminé',
+      'Emma · 0 pts · Mr. White · Éliminé',
     ])
   })
 
@@ -114,8 +114,8 @@ describe('points et enregistrement du résultat', () => {
     expect(lignes()).toEqual([
       'David · 10 pts · Undercover · Gagnant',
       'Emma · 6 pts · Mr. White · Gagnant',
-      'Alice · 0 pts · Civil',
-      'Bruno · 0 pts · Civil',
+      'Alice · 0 pts · Civil · Éliminé',
+      'Bruno · 0 pts · Civil · Éliminé',
       'Chloé · 0 pts · Civil',
     ])
   })
@@ -127,7 +127,7 @@ describe('points et enregistrement du résultat', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
 
     expect(lignes()).toEqual([
-      'Emma · 6 pts · Mr. White · Gagnant',
+      'Emma · 6 pts · Mr. White · Éliminé · Gagnant',
       'Alice · 0 pts · Civil',
       'Bruno · 0 pts · Civil',
       'Chloé · 0 pts · Civil',

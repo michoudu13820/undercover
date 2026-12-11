@@ -205,6 +205,26 @@ describe('A11Y-003 : un élément focalisé n’est jamais caché sous la barre 
     await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'smooth' }))
   })
 
+  it('navigateur sans `:focus-visible` : le focus sous la barre est quand même amené au-dessus', async () => {
+    dependancesDeTest().depotJoueursMemorises.memoriser(CINQ)
+    demarrerApp()
+    await userEvent.click(bouton('Nouvelle partie'))
+    const defiler = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    placer(bouton('Lancer').parentElement!, 495, 568)
+    const retirer = bouton('Retirer Eve')
+    placer(retirer, 494, 538)
+    Object.defineProperty(retirer, 'matches', {
+      value: (selecteur: string) => {
+        if (selecteur === ':focus-visible') throw new SyntaxError('sélecteur inconnu')
+        return Element.prototype.matches.call(retirer, selecteur)
+      },
+    })
+
+    retirer.focus()
+
+    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ top: 51, behavior: 'smooth' }))
+  })
+
   // bug:A11Y-003
   it('focus au-dessus de la barre, ou dans la barre : aucun défilement', async () => {
     dependancesDeTest().depotJoueursMemorises.memoriser(CINQ)
@@ -273,5 +293,111 @@ describe('A11Y-005 : les cartes du classement gardent leur contenu pour les lect
 
     expect(bouton('Fiche d’Alice')).toHaveAccessibleDescription('2 pts 1 partie · 1 victoire')
     expect(bouton('Fiche de Chloé')).toHaveAccessibleDescription('4 0 pts 1 partie · 0 victoire')
+  })
+})
+
+// Constats 🟡 du même audit.
+
+describe('A11Y-006 : l’élimination ne passe pas que par le barré', () => {
+  const carteDe = (liste: string, nom: string) =>
+    within(screen.getByRole('list', { name: liste }))
+      .getAllByRole('listitem')
+      .find((carte) => within(carte).queryByText(nom) !== null)!
+
+  // bug:A11Y-006
+  it('détail d’une partie : la carte d’un éliminé dit « Éliminé », pas celle d’un survivant', async () => {
+    dependancesDeTest().dependancesPartie.historique.enregistrer([unResultat()])
+    demarrerApp()
+    await userEvent.click(bouton('Historique'))
+    await userEvent.click(screen.getByRole('button', { name: /Victoire des Civils/ }))
+
+    expect(within(carteDe('Joueurs et rôles', 'Chloé')).getByText('Éliminé')).toBeInTheDocument()
+    expect(
+      within(carteDe('Joueurs et rôles', 'Alice')).queryByText('Éliminé'),
+    ).not.toBeInTheDocument()
+  })
+
+  // bug:A11Y-006
+  it('en anglais : texte traduit', async () => {
+    dependancesDeTest().dependancesPartie.historique.enregistrer([unResultat()])
+    demarrerApp()
+    await userEvent.click(bouton('Anglais'))
+    await userEvent.click(bouton(en['accueil.historique']))
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(en['fin.titre.civils']) }))
+
+    expect(
+      within(carteDe(en['fin.joueurs'], 'Chloé')).getByText(en['fin.elimine']),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('A11Y-007 : onglets du classement au clavier (motif ARIA « tabs »)', () => {
+  const onglet = (nom: string) => screen.getByRole('tab', { name: nom })
+
+  // bug:A11Y-007
+  it('seul l’onglet actif est dans l’ordre de tabulation ; flèches, Origine et Fin changent d’onglet', async () => {
+    dependancesDeTest().dependancesPartie.historique.enregistrer([unResultat()])
+    demarrerApp()
+    await userEvent.click(bouton('Classement'))
+    await userEvent.click(onglet('Ce soir'))
+    expect(onglet('Ce soir')).toHaveAttribute('tabindex', '0')
+    expect(onglet('Depuis toujours')).toHaveAttribute('tabindex', '-1')
+
+    await userEvent.keyboard('{ArrowRight}')
+    expect(onglet('Depuis toujours')).toHaveFocus()
+    expect(onglet('Depuis toujours')).toHaveAttribute('aria-selected', 'true')
+    expect(onglet('Depuis toujours')).toHaveAttribute('tabindex', '0')
+    expect(onglet('Ce soir')).toHaveAttribute('tabindex', '-1')
+
+    await userEvent.keyboard('{ArrowRight}')
+    expect(onglet('Ce soir')).toHaveFocus()
+    expect(onglet('Ce soir')).toHaveAttribute('aria-selected', 'true')
+
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(onglet('Depuis toujours')).toHaveFocus()
+    await userEvent.keyboard('{Home}')
+    expect(onglet('Ce soir')).toHaveFocus()
+    expect(onglet('Ce soir')).toHaveAttribute('aria-selected', 'true')
+    await userEvent.keyboard('{End}')
+    expect(onglet('Depuis toujours')).toHaveFocus()
+    expect(onglet('Depuis toujours')).toHaveAttribute('aria-selected', 'true')
+
+    // Autre touche (flèche verticale) : aucun changement d'onglet.
+    await userEvent.keyboard('{ArrowDown}')
+    expect(onglet('Depuis toujours')).toHaveFocus()
+    expect(onglet('Depuis toujours')).toHaveAttribute('aria-selected', 'true')
+  })
+})
+
+describe('A11Y-008 : tuiles du tour de parole, rôle spécial révélé lisible', () => {
+  // bug:A11Y-008
+  it('Justicier qui a tranché : sa tuile garde son nom et décrit le rôle révélé', () => {
+    const partie = partieAuVote()
+    ouvrirPartie({
+      ...partie,
+      cartes: partie.cartes.map((carte) =>
+        carte.joueurId === 'j3' ? { ...carte, roleSpecial: 'justicier' as const } : carte,
+      ),
+      rolesSpeciaux: ['justicier'],
+      justicierRevele: true,
+      etat: { nom: 'discussion', premier: 0 },
+    })
+
+    const tuile = within(screen.getByRole('list', { name: 'Ordre de parole' })).getByRole(
+      'button',
+      { name: '3. Chloé' },
+    )
+    expect(tuile).toHaveAccessibleDescription('Justicier')
+  })
+})
+
+describe('A11Y-009 : « Révéler son rôle » dit qui est désigné', () => {
+  // bug:A11Y-009
+  it('le bouton focalisé est décrit par la carte du joueur désigné', async () => {
+    ouvrirPartie(partieAuVote())
+    await designer('Bob')
+
+    expect(bouton('Révéler son rôle')).toHaveFocus()
+    expect(bouton('Révéler son rôle')).toHaveAccessibleDescription('Bob est désigné·e')
   })
 })

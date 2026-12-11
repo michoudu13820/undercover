@@ -224,6 +224,7 @@
   "vengeance.renoncer.question": "Renoncer à la vengeance ?",
   "fin.parVengeur": "Éliminé par le Vengeur",
   "fin.parDestin": "Éliminé par le destin",
+  "fin.elimine": "Éliminé",
   "regles.rolesSpeciaux.titre": "Rôles spéciaux (en option)",
   "regles.rolesSpeciaux.texte": "Au lancement, on peut ajouter des rôles spéciaux. Chacun s’ajoute au camp d’un joueur (Civil, Undercover ou Mr. White) sans le remplacer, et se découvre en même temps que son mot. Avec l’option « Cumuler les rôles spéciaux », un même joueur peut en recevoir plusieurs ; sinon, chacun a au plus un rôle spécial. Il reste secret tant qu’il ne sert pas ; un joueur éliminé révèle son rôle spécial avec son camp. Les rôles spéciaux ne rapportent aucun point.",
   "regles.fantome.titre": "Le Fantôme",

@@ -295,7 +295,7 @@ describe('fin de partie', () => {
     expect(lignes).toEqual([
       'Alice · 2 pts · Civil · Gagnant',
       'Bruno · 2 pts · Civil · Gagnant',
-      'Chloé · 0 pts · Undercover',
+      'Chloé · 0 pts · Undercover · Éliminé',
     ])
     expect(screen.getByText('Mot des Civils : zèbre')).toBeInTheDocument()
     expect(screen.getByText('Mot des Undercover : girafe')).toBeInTheDocument()

@@ -73,6 +73,8 @@ export function Designation({ partie, joueurId, origine, surAction, surAbandon }
         <Bouton
           ref={reveler}
           variante="primaire"
+          // A11Y-009 : au focus, le nom du joueur désigné est lu.
+          aria-describedby={idCarte}
           onClick={(evenement) => {
             // 2e appui d'un double tap arrivé ici depuis la carte du vote : ignoré.
             if (evenement.detail <= 1) surAction({ type: 'reveler' })

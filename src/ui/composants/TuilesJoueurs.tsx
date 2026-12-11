@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useId, useState, type MouseEvent } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import {
   lieDe,
@@ -27,6 +27,7 @@ interface Props {
  */
 export function TuilesJoueurs({ partie, premier }: Props) {
   const { t } = useI18n()
+  const idBase = useId()
   const [aConfirmer, setAConfirmer] = useState<string | null>(null)
   const [retournee, setRetournee] = useState<string | null>(null)
 
@@ -61,6 +62,9 @@ export function TuilesJoueurs({ partie, premier }: Props) {
           const role = roleDe(partie, id)
           // Rôle spécial connu de tous : éliminé, ou Justicier qui a tranché (F-007 Req-4).
           const reveles = rolesSpeciauxReveles(partie, id)
+          const decrits = reveles.length > 0 && !visible
+          // A11Y-008 : le libellé « 1. Alice » ne masque pas le rôle révélé, lu en description.
+          const idReveles = `${idBase}-${id}-reveles`
           return (
             <li key={id} className={visible ? 'cartes__retournee' : undefined}>
               <button
@@ -70,6 +74,7 @@ export function TuilesJoueurs({ partie, premier }: Props) {
                 aria-label={
                   numero !== null && !visible ? t('discussion.carte', { numero, nom }) : undefined
                 }
+                aria-describedby={decrits ? idReveles : undefined}
                 onClick={(evenement) => toucher(id, evenement)}
               >
                 {numero !== null && !visible && (
@@ -80,8 +85,8 @@ export function TuilesJoueurs({ partie, premier }: Props) {
                 <span className="tuile__nom">{nom}</span>
                 {/* Éliminé : rôle révélé à tous (Req-6), sans confirmation (Req-13). */}
                 {elimine && role && <span className="carte__aide">{t(`role.${role}`)}</span>}
-                {reveles.length > 0 && !visible && (
-                  <span className="carte__aide">
+                {decrits && (
+                  <span id={idReveles} className="carte__aide">
                     {reveles.map((role) => t(`roleSpecial.${role}`)).join(', ')}
                   </span>
                 )}

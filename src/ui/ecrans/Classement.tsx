@@ -36,6 +36,27 @@ type Onglet = 'ceSoir' | 'toujours'
 const ONGLETS: readonly Onglet[] = ['ceSoir', 'toujours']
 
 /**
+ * Motif ARIA « tabs » (A11Y-007) : flèches gauche / droite vers l'onglet voisin, en boucle ;
+ * Origine / Fin vers le premier / le dernier. Autre touche : null.
+ */
+function ongletVoisin(courant: Onglet, touche: string): Onglet | null {
+  const i = ONGLETS.indexOf(courant)
+  const n = ONGLETS.length
+  switch (touche) {
+    case 'ArrowRight':
+      return ONGLETS[(i + 1) % n]
+    case 'ArrowLeft':
+      return ONGLETS[(i - 1 + n) % n]
+    case 'Home':
+      return ONGLETS[0]
+    case 'End':
+      return ONGLETS[n - 1]
+    default:
+      return null
+  }
+}
+
+/**
  * Classement cumulé (F-004), dérivé de l'historique, et bilan de la soirée en cours (F-020) :
  * onglets « Ce soir » / « Depuis toujours », ouvert sur « Ce soir » s'il y a une soirée en cours.
  */
@@ -114,7 +135,15 @@ export function Classement({
             className="onglet"
             aria-selected={onglet === o}
             aria-controls={`${id}-panneau`}
+            tabIndex={onglet === o ? 0 : -1}
             onClick={() => choisir(o)}
+            onKeyDown={(evenement) => {
+              const voisin = ongletVoisin(o, evenement.key)
+              if (voisin === null) return
+              evenement.preventDefault()
+              choisir(voisin)
+              document.getElementById(idOnglet(voisin))?.focus()
+            }}
           >
             {t(o === 'ceSoir' ? 'classement.ceSoir' : 'classement.toujours')}
           </button>
