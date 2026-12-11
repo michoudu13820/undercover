@@ -1,3 +1,4 @@
+import { TIRAGE_PAR_DEFAUT } from '../../mots'
 import { describe, expect, it } from 'vitest'
 import {
   creerPreparation,
@@ -162,6 +163,7 @@ describe('préparation d’une partie', () => {
         configuration: null,
         rolesSpeciaux: null,
         cumul: false,
+        mots: TIRAGE_PAR_DEFAUT,
       }),
     ).toBe('joueursMaximum')
   })

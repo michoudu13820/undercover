@@ -104,6 +104,9 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
   ensuite abandonnée.
 - Une paire est identifiée par ses 2 mots normalisés et triés : la paire (« Chat », « tigre ») et
   (« tigre », « chat ») sont la même.
+- Amendé le 2026-12-11 (F-016, F-017, ADR 004) : les candidates dépendent de la section « Mots »
+  de la préparation (filtres de catégories et de niveau, ou « Seulement mes paires ») ; la règle
+  anti-répétition s'applique aux candidates retenues.
 
 **Cas limites**
 - Toutes les paires jouées récemment : tirage parmi toutes les paires.

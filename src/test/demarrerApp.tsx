@@ -15,7 +15,11 @@ import type { StockagePersistant } from '../partage/stockagePersistant'
 import type { Telecharger } from '../ui/telechargement'
 import { creerStockageVersionne } from '../partage/stockage/stockageVersionne'
 import { creerDepotPartieEnCours } from '../partie'
+import type { Langue } from '../i18n/catalogues'
 import { App } from '../ui/App'
+import { lirePreferences, type Preferences } from '../ui/preferences'
+
+const PREFERENCES: Preferences = { langue: 'fr', theme: 'clair' }
 
 export const HORODATAGE = '2026-12-02T10:15:30.000Z'
 
@@ -25,6 +29,8 @@ export interface OptionsDemarrage {
   /** Défaut : 0.99 - rôles non mélangés (Civils, puis Undercover, puis Mr. White, dans l'ordre de
    *  la liste) et mot des Civils = 2e mot de la paire (« zèbre »). */
   aleatoire?: Aleatoire
+  /** Remplace le chargement de la banque (échec, chargement lent, langue) ; défaut : `candidates`. */
+  chargerBanque?: (langue: Langue) => Promise<readonly PaireDeMots[]>
   /** Remplace le chargement des candidates (échec, chargement lent) ; prime sur `candidates`. */
   chargerCandidates?: () => Promise<readonly PaireDeMots[]>
   /** Faux service worker (NF-002) ; défaut : aucune nouvelle version. */
@@ -40,6 +46,7 @@ export function dependancesDeTest({
   candidates,
   aleatoire,
   chargerCandidates,
+  chargerBanque = async () => candidates ?? [creerPaire('girafe', 'zèbre')],
 }: OptionsDemarrage = {}) {
   const journal = { erreur: vi.fn<(entree: EntreeJournal) => void>() }
   const horloge = { maintenant: () => HORODATAGE }
@@ -50,6 +57,7 @@ export function dependancesDeTest({
     stockage,
     depotJoueursMemorises: creerDepotJoueursMemorises(stockage),
     depotPairesPerso,
+    chargerBanque,
     dependancesPartie: {
       depot: creerDepotPartieEnCours(stockage),
       pairesRecentes: creerDepotPairesRecentes(stockage),
@@ -57,7 +65,7 @@ export function dependancesDeTest({
       chargerCandidates:
         chargerCandidates ??
         creerChargeurCandidates({
-          chargerBanque: async () => candidates ?? [creerPaire('girafe', 'zèbre')],
+          chargerBanque: () => chargerBanque(lirePreferences(stockage, PREFERENCES).langue),
           pairesPerso: depotPairesPerso,
           journal,
         }),
@@ -78,7 +86,8 @@ export function demarrerApp(options: OptionsDemarrage = {}) {
       depotJoueursMemorises={deps.depotJoueursMemorises}
       depotPairesPerso={deps.depotPairesPerso}
       dependancesPartie={deps.dependancesPartie}
-      preferencesParDefaut={{ langue: 'fr', theme: 'clair' }}
+      chargerBanque={deps.chargerBanque}
+      preferencesParDefaut={PREFERENCES}
       miseAJour={options.miseAJour}
       persistance={options.persistance}
       telecharger={options.telecharger}

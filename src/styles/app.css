@@ -1198,6 +1198,56 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* F-016, F-017 : section « Mots » de la préparation, repliée par défaut. */
+.section-mots__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-mots__resume {
+  flex: 1;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.section-mots__groupe {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.section-mots__groupe:disabled {
+  opacity: 0.55;
+}
+
+.section-mots__legende {
+  padding: 0;
+  font-weight: 600;
+}
+
+.section-mots__boutons {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.section-mots__compte {
+  margin: var(--space-3) 0 0;
+  font-weight: 600;
+}
+
 /* Audit 2026-12-07, constat 11 : champs de Mes paires sur toute la largeur. */
 .paires__formulaire .champ__saisie {
   width: 100%;

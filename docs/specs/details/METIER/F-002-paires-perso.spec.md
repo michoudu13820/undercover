@@ -52,6 +52,9 @@ depends_on: [F-001, NF-006]
 - Les candidates du tirage = banque intégrée + paires perso ; une paire perso de même identifiant
   qu'une paire de la banque n'est comptée qu'une fois.
 - Banque indisponible ou vide et au moins une paire perso : la partie se lance avec une paire perso.
+- Amendé le 2026-12-11 (F-016, F-017, ADR 004) : règle par défaut, sans filtre ni option. Un
+  filtre de catégories ou de niveau actif exclut les paires perso (non classées, F-016 Req-3) ;
+  « Seulement mes paires » cochée, seules les paires perso sont candidates (F-017 Req-1).
 
 ## Architecture
 

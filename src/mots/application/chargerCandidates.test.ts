@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { FILTRE_AUCUN } from '../domain/filtreDePaires'
 import { creerPaire } from '../domain/paireDeMots'
 import { creerChargeurCandidates } from './chargerCandidates'
 
@@ -43,5 +44,57 @@ describe('chargerCandidates', () => {
       correlation: 'app',
     })
     await expect(sansPerso()).rejects.toThrow('chunk introuvable')
+  })
+
+  // req: F-017.Req-1
+  it('seulement mes paires : paires perso seules, banque jamais chargée', async () => {
+    const chargerBanque = vi.fn(async () => [creerPaire('chat', 'tigre')])
+    const charger = creerChargeurCandidates({
+      chargerBanque,
+      pairesPerso: { lire: () => [creerPaire('pizza', 'quiche')] },
+      journal: { erreur: vi.fn() },
+    })
+
+    const candidates = await charger({ filtre: FILTRE_AUCUN, seulementMesPaires: true })
+
+    expect(candidates.map((p) => p.id)).toEqual(['pizza|quiche'])
+    expect(chargerBanque).not.toHaveBeenCalled()
+  })
+
+  // req: F-016.Req-3
+  it('filtre actif : banque filtrée, paires perso exclues', async () => {
+    const charger = creerChargeurCandidates({
+      chargerBanque: async () => [
+        { ...creerPaire('chat', 'tigre'), categorie: 'animaux', niveau: 'facile' },
+        { ...creerPaire('hibou', 'chouette'), categorie: 'animaux', niveau: 'subtil' },
+      ],
+      pairesPerso: { lire: () => [creerPaire('pizza', 'quiche')] },
+      journal: { erreur: vi.fn() },
+    })
+
+    const candidates = await charger({
+      filtre: { categories: ['animaux'], niveau: 'subtil' },
+      seulementMesPaires: false,
+    })
+
+    expect(candidates.map((p) => p.id)).toEqual(['chouette|hibou'])
+  })
+
+  // req: F-016.Req-2
+  it('banque indisponible sous filtre actif : les paires perso sont jouées (F-002 Req-3)', async () => {
+    const charger = creerChargeurCandidates({
+      chargerBanque: async () => {
+        throw new Error('chunk introuvable')
+      },
+      pairesPerso: { lire: () => [creerPaire('pizza', 'quiche')] },
+      journal: { erreur: vi.fn() },
+    })
+
+    const candidates = await charger({
+      filtre: { categories: ['animaux'], niveau: 'subtil' },
+      seulementMesPaires: false,
+    })
+
+    expect(candidates.map((p) => p.id)).toEqual(['pizza|quiche'])
   })
 })

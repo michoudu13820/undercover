@@ -1,4 +1,10 @@
-import { tirerPaire, type DependancesTirage, type DepotPairesRecentes } from '../../mots'
+import {
+  tirerPaire,
+  TIRAGE_PAR_DEFAUT,
+  type DependancesTirage,
+  type DepotPairesRecentes,
+  type ReglagesDuTirage,
+} from '../../mots'
 import type { Aleatoire } from '../../partage/aleatoire'
 import {
   attribuerMots,
@@ -31,7 +37,8 @@ function identifiantDePartie(aleatoire: Aleatoire): string {
  * Cas d'usage « lancer » (F-001 Req-2, Req-3, Req-11) : tire la paire (comptée comme jouée dès
  * maintenant), mélange les cartes (aucun rôle attribué : chaque joueur choisira la sienne), enregistre la partie puis la rend. La liste et la
  * répartition ont été validées par la préparation. Les rôles spéciaux retenus (F-007 Req-2) sont posés
- * sur les cartes en dernier : sans eux, l'aléatoire est consommé comme avant F-007.
+ * sur les cartes en dernier : sans eux, l'aléatoire est consommé comme avant F-007. La paire est
+ * tirée dans la source choisie à la préparation (filtres F-016, « Seulement mes paires » F-017).
  */
 export async function creerPartie(
   noms: readonly string[],
@@ -39,8 +46,9 @@ export async function creerPartie(
   { pairesRecentes, aleatoire, depot, ...tirage }: DependancesCreation,
   rolesSpeciaux: readonly RoleSpecial[] = [],
   cumul = false,
+  reglagesTirage: ReglagesDuTirage = TIRAGE_PAR_DEFAUT,
 ): Promise<ResultatCreation> {
-  const resultat = await tirerPaire({ ...tirage, pairesRecentes, aleatoire })
+  const resultat = await tirerPaire({ ...tirage, pairesRecentes, aleatoire }, reglagesTirage)
   if (!resultat.ok) return { ok: false, raison: 'aucunePaire' }
   pairesRecentes.ajouter(resultat.paire.id)
   const cartes = melangerCartes(noms.length, configuration, aleatoire)

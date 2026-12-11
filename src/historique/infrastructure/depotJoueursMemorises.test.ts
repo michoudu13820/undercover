@@ -85,6 +85,39 @@ describe('réglages de la dernière partie lancée (undercover:reglagesMemorises
     expect(creer().lireReglages()).toBeNull()
   })
 
+  // req: F-017.Req-3
+  // req: F-016.Req-4
+  it('l’option « Seulement mes paires », les catégories et le niveau sont mémorisés', () => {
+    const reglages = {
+      undercover: 1,
+      mrWhite: 0,
+      rolesSpeciaux: null,
+      seulementMesPaires: true,
+      categories: ['animaux', 'lieux'],
+      niveau: 'facile',
+    }
+    creer().memoriserReglages(reglages)
+
+    expect(creer().lireReglages()).toEqual(reglages)
+  })
+
+  // req: F-016.Req-4
+  it('catégorie ou niveau inconnus (version future) : réglages gardés, interprétés par le contexte mots', () => {
+    const reglages = {
+      undercover: 1,
+      mrWhite: 0,
+      rolesSpeciaux: null,
+      categories: ['espace'],
+      niveau: 'extreme',
+    }
+    localStorage.setItem(
+      'undercover:reglagesMemorises',
+      JSON.stringify({ schemaVersion: 1, donnee: reglages }),
+    )
+
+    expect(creer().lireReglages()).toEqual(reglages)
+  })
+
   // req: F-011
   it('Cupidon fait partie des rôles mémorisés', () => {
     const reglages = { undercover: 1, mrWhite: 0, rolesSpeciaux: ['cupidon'] as const }
@@ -112,7 +145,21 @@ describe('réglages de la dernière partie lancée (undercover:reglagesMemorises
     ['rôle inconnu', { undercover: 1, mrWhite: 0, rolesSpeciaux: ['sorcière'] }],
     ['rôles absents', { undercover: 1, mrWhite: 0 }],
     ['pas un objet', 'chat'],
+    [
+      'option « Seulement mes paires » non booléenne',
+      { undercover: 1, mrWhite: 0, rolesSpeciaux: null, seulementMesPaires: 'oui' },
+    ],
+    [
+      'catégories non textuelles',
+      { undercover: 1, mrWhite: 0, rolesSpeciaux: null, categories: [1] },
+    ],
+    [
+      'catégories pas en liste',
+      { undercover: 1, mrWhite: 0, rolesSpeciaux: null, categories: 'animaux' },
+    ],
+    ['niveau non textuel', { undercover: 1, mrWhite: 0, rolesSpeciaux: null, niveau: 2 }],
   ])('corrompus (%s) : null, valeur mise de côté', (_cas, donnee) => {
+    // req: F-017.Req-3 (valeur illisible : réglages mis de côté, option décochée)
     localStorage.setItem(
       'undercover:reglagesMemorises',
       JSON.stringify({ schemaVersion: 1, donnee }),

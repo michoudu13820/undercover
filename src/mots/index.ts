@@ -20,3 +20,19 @@ export {
   type DepotPairesRecentes,
 } from './infrastructure/depotPairesRecentes'
 export type { LangueBanque } from './infrastructure/banqueIntegree'
+export {
+  CATEGORIES,
+  NIVEAUX,
+  FILTRE_AUCUN,
+  TIRAGE_PAR_DEFAUT,
+  candidatesDuTirage,
+  estFiltreActif,
+  lireFiltre,
+  raisonTirageImpossible,
+  toutesJoueesRecemment,
+  type Categorie,
+  type FiltreDePaires,
+  type Niveau,
+  type RaisonTirageImpossible,
+  type ReglagesDuTirage,
+} from './domain/filtreDePaires'

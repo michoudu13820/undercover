@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { FILTRE_AUCUN } from '../../mots'
 import { creerPaire } from '../../mots/domain/paireDeMots'
 import type { Aleatoire } from '../../partage/aleatoire'
 import type { EntreeJournal } from '../../partage/journal'
@@ -172,5 +173,18 @@ describe('créer une partie (lancement)', () => {
     const b = await creerPartie(NOMS, CONFIGURATION, deps)
 
     expect(a.ok && b.ok && a.partie.id !== b.partie.id).toBe(true)
+  })
+
+  // req: F-017.Req-1
+  // req: F-016.Req-3
+  it('tire la paire dans la source choisie à la préparation', async () => {
+    const chargerCandidates = vi.fn(async () => [creerPaire('pizza', 'quiche')])
+    const { deps } = dependances({ chargerCandidates })
+    const tirage = { filtre: FILTRE_AUCUN, seulementMesPaires: true }
+
+    const resultat = await creerPartie(NOMS, CONFIGURATION, deps, [], false, tirage)
+
+    expect(resultat.ok && resultat.partie.paire.motCivils).toBe('quiche')
+    expect(chargerCandidates).toHaveBeenCalledWith(tirage)
   })
 })

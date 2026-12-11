@@ -10,6 +10,14 @@ export interface ReglagesMemorises {
   rolesSpeciaux: readonly RoleSpecialJoueur[] | null
   /** Option de cumul (F-012) ; absente dans les réglages d'avant F-012. */
   cumulRolesSpeciaux?: boolean
+  /** « Seulement mes paires » (F-017) ; absente : non. */
+  seulementMesPaires?: boolean
+  /**
+   * Catégories cochées et niveau (F-016) ; absents : aucun filtre. Identifiants gardés tels quels,
+   * interprétés (valeurs inconnues ignorées) par le contexte `mots` (ADR 004).
+   */
+  categories?: readonly string[]
+  niveau?: string
 }
 
 const ROLES_SPECIAUX: readonly unknown[] = ['fantome', 'vengeur', 'justicier', 'cupidon']
@@ -25,6 +33,10 @@ export function estReglagesMemorises(valeur: unknown): valeur is ReglagesMemoris
     (v.rolesSpeciaux === null ||
       (Array.isArray(v.rolesSpeciaux) &&
         v.rolesSpeciaux.every((role) => ROLES_SPECIAUX.includes(role)))) &&
-    (v.cumulRolesSpeciaux === undefined || typeof v.cumulRolesSpeciaux === 'boolean')
+    (v.cumulRolesSpeciaux === undefined || typeof v.cumulRolesSpeciaux === 'boolean') &&
+    (v.seulementMesPaires === undefined || typeof v.seulementMesPaires === 'boolean') &&
+    (v.categories === undefined ||
+      (Array.isArray(v.categories) && v.categories.every((c) => typeof c === 'string'))) &&
+    (v.niveau === undefined || typeof v.niveau === 'string')
   )
 }

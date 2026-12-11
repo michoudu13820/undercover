@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { CATEGORIES, NIVEAUX } from '../domain/filtreDePaires'
 import { normaliserMot } from '../domain/paireDeMots'
+import enBrut from './banque-en.json?raw'
+import frBrut from './banque-fr.json?raw'
 import { chargerBanqueIntegree } from './banqueIntegree'
 
 // source: NF-006 backlog « > 200 paires, pas de doublon, 2 mots distincts » ; décisions utilisateur du 2026-12-02
@@ -47,5 +50,37 @@ describe('banque intégrée EN', () => {
     expect(paires.length).toBeGreaterThan(200)
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
     expect(invalides).toEqual([])
+  })
+})
+
+// req: F-016.Req-1
+describe.each(['fr', 'en'] as const)('étiquetage de la banque %s (ADR 004)', (langue) => {
+  it('chaque paire a exactement une catégorie parmi les 11 et un niveau parmi les 3', async () => {
+    const sansEtiquette = (await chargerBanqueIntegree(langue)).filter(
+      (p) =>
+        !(CATEGORIES as readonly unknown[]).includes(p.categorie) ||
+        !(NIVEAUX as readonly unknown[]).includes(p.niveau),
+    )
+
+    expect(sansEtiquette).toEqual([])
+  })
+
+  it('au moins 15 paires par catégorie et 60 par niveau', async () => {
+    const paires = await chargerBanqueIntegree(langue)
+    const compte = (cle: 'categorie' | 'niveau', valeur: string) =>
+      paires.filter((p) => p[cle] === valeur).length
+
+    for (const categorie of CATEGORIES) {
+      expect(compte('categorie', categorie), categorie).toBeGreaterThanOrEqual(15)
+    }
+    for (const niveau of NIVEAUX) {
+      expect(compte('niveau', niveau), niveau).toBeGreaterThanOrEqual(60)
+    }
+  })
+
+  it('le fichier reste sous 40 Ko non compressé', () => {
+    const octets = new TextEncoder().encode(langue === 'fr' ? frBrut : enBrut).length
+
+    expect(octets).toBeLessThan(40 * 1024)
   })
 })
