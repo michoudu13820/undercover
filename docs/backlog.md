@@ -47,18 +47,15 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-023 | Renommer / fusionner un joueur depuis sa fiche (réécriture de l'historique, ADR 003) - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-11) | post-v1 | - |
 | F-022 | Écran Réglages : langue, thème, taille du texte, animations, vibrations (aucun son) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
 
-F-015 à F-024 : améliorations proposées par `product-owner` et tranchées par l'utilisateur le
-2026-12-10 ; une fiche de proposition chacune, questions ouvertes à trancher au `/product-spec`
-de chaque item (F-020 spécifié puis livré le 2026-12-10, choix validés par l'utilisateur). F-017 et F-016
-(même section « Mots » de la préparation) livrés ensemble le 2026-12-11 ; étiquetage des banques à
-relire (`docs/audits/2026-12-11-etiquetage-banques.md`). F-024 livré le 2026-12-11 ; invite native
-et consigne iOS à vérifier sur un Android et un iPhone réels. F-021 et F-023 livrés le 2026-12-11 (fiche joueur partagée ; F-023 déclaré flux critique). F-022 livré le 2026-12-11 ;
-vibrations à vérifier sur un Android réel. F-019 amende
-l'ADR 001 et RG-5 (tirage au sort conservé par défaut) ; F-015 et F-019 touchent l'écran de vote,
-comme UX-012 (livré le 2026-12-10) : livrés ensemble le 2026-12-11 (branche
-`feat/f-019-f-015-vote`), e2e écrits à exécuter à l'intégration. F-023 demande un arbitrage `/architect` (alias ou
-réécriture de l'historique) ; F-021 en profite. **Proposés et écartés le 2026-12-10** (ne pas
-reproposer) : F-013 minuteur du tour de parole, F-014 plan de table, F-018 partage de paires par lien.
+F-015 à F-024 : améliorations proposées par `product-owner` et retenues par l'utilisateur le
+2026-12-10, une fiche de proposition chacune ; questions ouvertes tranchées au `/product-spec` de
+chaque item (F-020 par l'utilisateur ; les autres par l'agent sur délégation, choix validés par
+l'utilisateur le 2026-12-11 : `docs/arbitrages-autonomes.md`). Tous livrés : F-020 le 2026-12-10,
+F-015, F-016, F-017, F-019, F-021, F-022, F-023 et F-024 le 2026-12-11 (détail dans `docs/done.md`).
+F-019 et F-015 amendent l'ADR 001 et RG-5 ; F-023 suit l'ADR 003 (réécriture de l'historique) et
+partage la fiche joueur avec F-021 ; F-016 et F-017 suivent l'ADR 004. **Proposés et écartés le
+2026-12-10** (ne pas reproposer) : F-013 minuteur du tour de parole, F-014 plan de table, F-018
+partage de paires par lien.
 
 F-011, F-012 : demandes utilisateur du 2026-12-07, livrées le même jour. Cupidon livré d'abord
 avec un seul rôle spécial par joueur (Q-3 de F-007), puis le cumul (F-012) : option « Cumuler les
@@ -85,11 +82,21 @@ F-006 : fiche `docs/specs/proposals/icone-espion.md` ; icône originale dessiné
 de `source-image/spy-icon.png` ; icônes 192/512 du manifest faites avec NF-002
 (`public/pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, constaté le 2026-12-10).
 
-Points ouverts à la clôture de F-001 (2026-12-03), à trier : `source-image/` (aperçu sous trame,
-non committé) à supprimer ou ignorer ; focus clavier perdu quand « Monter » amène un joueur en tête
-(audit `/accessibility`) ; fichiers antérieurs à F-001-2 non formatés par Prettier (dette mineure) ;
-masquage sur `visibilitychange` à vérifier sur un vrai Safari iOS ; permissions des commandes de
-la stack absentes de `.claude/settings.json`.
+**Points ouverts** (liste unique, mise à jour le 2026-12-11 ; le détail reste dans les « Limites »
+de `docs/done.md`) :
+- Essais sur appareils réels : invite d'installation native et consigne iOS (F-024), vibrations
+  sur Android (F-022), masquage sur `visibilitychange` sur Safari iOS (F-001), ergonomie des
+  écrans (UX-001 à UX-012, F-007 à F-010), vérifiés seulement au format téléphone en navigateur.
+- Étiquetage des banques (catégorie, niveau) à relire
+  (`docs/audits/2026-12-11-etiquetage-banques.md`) ; banque EN non relue par un anglophone (NF-004).
+- e2e de F-015, F-019, F-021, F-022 et F-023 écrits sur leurs branches puis adaptés à l'intégration
+  (`57a94ed`) : leur passage vert, Chromium et WebKit, n'est pas consigné dans `docs/done.md`.
+- Focus clavier perdu quand « Monter » amène un joueur en tête (audit `/accessibility`) : correctif
+  sur la branche `fix/focus-monter`, non fusionné dans `main`.
+- `source-image/` (aperçu sous trame, hors dépôt) à supprimer ou ignorer.
+- Permissions des commandes de la stack absentes de `.claude/settings.json`.
+- Résolu le 2026-12-11 : fichiers en écart de formatage Prettier reformatés (`be553d6`, banques
+  de mots exclues par `.prettierignore`).
 
 ## ⚙️ Valeur opérationnelle
 

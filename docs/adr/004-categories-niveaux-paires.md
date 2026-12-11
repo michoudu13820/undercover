@@ -3,7 +3,8 @@
 ## Statut
 
 Acceptée - 2026-12-10 (specs F-016 et F-017 ; décisions de l'utilisateur du 2026-12-10, détails
-tranchés par l'agent sur délégation, à relire : `docs/arbitrages-autonomes.md`).
+tranchés par l'agent sur délégation, validés par l'utilisateur le 2026-12-11 :
+`docs/arbitrages-autonomes.md`).
 
 ## Contexte
 

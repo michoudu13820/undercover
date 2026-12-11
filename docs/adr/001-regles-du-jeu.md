@@ -40,7 +40,7 @@ une règle unique pour spécifier et tester la machine à états de la partie.
 ## Amendement du 2026-12-10 : revote entre les ex aequo (F-019)
 
 Décisions de l'utilisateur du 2026-12-10 (option au lancement, tirage au sort par défaut) ; détails
-tranchés par l'agent sur délégation, à relire (`docs/arbitrages-autonomes.md`, spec
+tranchés par l'agent sur délégation, validés par l'utilisateur le 2026-12-11 (`docs/arbitrages-autonomes.md`, spec
 `docs/specs/details/METIER/F-019-revote-ex-aequo.spec.md`) :
 - Égalité : **tirage au sort parmi les ex aequo par défaut** (inchangé). Une option de préparation,
   « Revote entre les ex aequo », décochée par défaut, mémorisée et reprise par « Rejouer », la
@@ -56,7 +56,8 @@ tranchés par l'agent sur délégation, à relire (`docs/arbitrages-autonomes.md
 
 ## Amendement du 2026-12-10 : désigner puis révéler (F-015)
 
-Arbitrage de l'agent sur délégation de l'utilisateur, à relire (`docs/arbitrages-autonomes.md`,
+Arbitrage de l'agent sur délégation de l'utilisateur, validé par l'utilisateur le 2026-12-11
+(`docs/arbitrages-autonomes.md`,
 spec `docs/specs/details/METIER/F-015-designer-puis-reveler.spec.md`) :
 - « L'éliminé est désigné dans l'app avec confirmation » devient : l'éliminé du vote (vote,
   revote, tirage d'égalité, choix du Justicier) est **désigné**, rôle caché, puis son rôle est

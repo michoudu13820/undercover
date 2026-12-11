@@ -142,8 +142,9 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   smoke ; une PR du dépôt déploie un preview `pr-<n>`.
 - Correctif en route : conventions lancées par `bash` (le `sh` d'Ubuntu est dash).
 - Fichiers de la ferme agentique retirés du dépôt et de son historique (`.gitignore`).
-- Limite : un push sur `main` part en production sans approbation manuelle (environnement GitHub
-  `production` sans relecteur requis).
+- Limite à la livraison : un push sur `main` partait en production sans approbation manuelle ;
+  levée le 2026-12-04 (environnement GitHub `production` à approbation requise, `AGENTS.md`).
+
 ## F-007 - Rôles spéciaux : Fantôme, Vengeur, Justicier (livré le 2026-12-04)
 
 - Spec : `docs/specs/details/METIER/F-007-roles-speciaux.spec.md` ; stories F-007-1, F-007-2,
@@ -231,7 +232,8 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Tests : `src/ui/ecrans/TourDeVote.test.tsx`, `src/ui/RolesSpeciaux.test.tsx`,
   `src/ui/defilement.test.ts`, e2e `e2e/ergonomie.spec.ts` (section « audit 2026-12-10 »,
   Chromium et WebKit, vus rouges avant le correctif).
-- Limites : constats 6, 9, 10, 11 et 12 de l'audit non traités ; pas de césure automatique
+- Limites : constats 6, 9, 10, 11 et 12 de l'audit traités ensuite, le 2026-12-11 (`7251666`, avec
+  F-022 ; choix dans `docs/arbitrages-autonomes.md`) ; pas de césure automatique
   (`hyphens`) : un mot seul plus large que la carte se coupe encore au milieu ; aucun essai sur un
   vrai téléphone ni avec une police système agrandie.
 
@@ -322,9 +324,10 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Spec : `docs/specs/details/METIER/F-019-revote-ex-aequo.spec.md` (ADR 001 amendée, RG-5 ; choix
   de l'agent : `docs/arbitrages-autonomes.md`).
 - Domaine : `Partie.revoteExAequo?: true` (option fixée au lancement, `creerPartie`), état
-  `vote.revote` (ex aequo dans l'ordre de la liste) exclusif du tirage et du choix du Justicier ;
+  `vote.revote` (ex aequo dans l'ordre de la liste) exclusif du choix du Justicier ;
   Justicier en vie prioritaire ; « Encore égalité » = tirage parmi les ex aequo du revote, jamais de
-  second revote ; « Retour au vote » = `annulerTirage` ; l'éliminé au revote est un éliminé au vote.
+  second revote ; « Retour au vote » = `retourAuVote` (d'abord `annulerTirage`, remplacée par F-015) ;
+  l'éliminé au revote est un éliminé au vote.
 - Gardes : partie en cours (option `true` ou absente ; ex aequo = au moins 2 joueurs en vie
   distincts, sans autre attente) et `ReglagesMemorises.revoteExAequo?: true` ; « Rejouer » lit
   l'option dans les réglages mémorisés ; historique inchangé.
@@ -358,6 +361,7 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `src/ui/Designation.test.tsx` ; tests du vote adaptés (domaine et interface) ; e2e
   `e2e/distribution.spec.ts`, `e2e/roles-speciaux.spec.ts`, `e2e/ergonomie.spec.ts`,
   `e2e/ecrans-hors-partie.spec.ts`, `e2e/revote.spec.ts` adaptés, exécutés à l'intégration.
+
 ## F-021 - Statistiques et titres par joueur (livré le 2026-12-11)
 
 - Spec : `docs/specs/details/METIER/F-021-statistiques-titres-joueur.spec.md` (choix validés par
@@ -402,6 +406,7 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `e2e/fiche-joueur.spec.ts::fusion de « Max » avec « Maxime » confirmée` (Chromium, WebKit ; écrit,
   exécuté à l'intégration).
 - Limites : aucune annulation dans l'app (l'export fait avant est le filet).
+
 ## F-022 - Écran Réglages (livré le 2026-12-11)
 
 - Spec : `docs/specs/details/METIER/F-022-ecran-reglages.spec.md` (choix de l'agent validés :
