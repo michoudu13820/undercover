@@ -82,22 +82,30 @@ function auVote(cartes: [Role, RoleSpecial?][]): Partie {
       ...(roleSpecial ? { roleSpecial } : {}),
     })),
     paire: { motCivils: 'chat', motUndercover: 'tigre' },
-    etat: { nom: 'vote', tirage: null },
+    etat: { nom: 'vote' },
     tour: 1,
     eliminations: [],
     rolesSpeciaux: [...new Set(cartes.flatMap(([, r]) => (r ? [r] : [])))],
   }
 }
 
-function jouer(depart: Partie, aleatoire: Aleatoire, ...actions: ActionPartie[]): Partie {
-  return actions.reduce((courante, action) => {
+function jouer(
+  depart: Partie,
+  aleatoire: Aleatoire,
+  ...actions: (ActionPartie | ActionPartie[])[]
+): Partie {
+  return actions.flat().reduce((courante, action) => {
     const resultat = transition(courante, action, aleatoire)
     if (!resultat.ok) throw new Error(`refusée : ${action.type} (${resultat.raison})`)
     return resultat.partie
   }, depart)
 }
 
-const eliminer = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
+/** Élimination au vote : désigner puis révéler (F-015). */
+const eliminer = (joueurId: string): ActionPartie[] => [designer(joueurId), { type: 'reveler' }]
+const designer = (joueurId: string): ActionPartie => ({ type: 'designer', joueurId })
+/** Cible du Vengeur (F-007 Req-7) : élimination directe, confirmée. */
+const venger = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
 const continuer: ActionPartie = { type: 'continuer' }
 const deviner = (reponse: string): ActionPartie => ({ type: 'deviner', reponse })
 
@@ -247,7 +255,7 @@ describe('Cupidon : élimination par le destin (F-011)', () => {
       ['undercover', 'cupidon'],
       ['mrWhite'],
     ])
-    const lie = jouer(depart, interdit, eliminer('j1'), continuer, eliminer('j2'), continuer)
+    const lie = jouer(depart, interdit, eliminer('j1'), continuer, venger('j2'), continuer)
     expect(lie.etat).toEqual({ nom: 'elimination', joueurId: 'j5' })
     expect(lie.eliminations).toEqual([
       { tour: 1, joueurId: 'j1' },

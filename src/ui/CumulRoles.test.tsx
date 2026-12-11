@@ -86,7 +86,7 @@ describe('partie aux rôles cumulés (F-012)', () => {
         name: 'Chloé',
       }),
     )
-    await userEvent.click(oui())
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
     // Audit 2026-12-07, constat 3 : une seule ligne au pluriel à l'élimination.
     expect(
       screen.getByText('Rôles spéciaux : Vengeur, Fantôme, Justicier, Cupidon'),

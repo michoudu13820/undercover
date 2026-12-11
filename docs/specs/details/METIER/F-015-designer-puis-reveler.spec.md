@@ -4,7 +4,7 @@ title: Vote - désigner l'éliminé, puis révéler son rôle
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: TODO
+status: DONE
 depends_on: [F-001, F-007]
 ---
 
@@ -31,10 +31,10 @@ depends_on: [F-001, F-007]
 
 ## Objectifs
 
-- ⏳ Désigner l'éliminé sans dévoiler son rôle, puis le révéler par un geste distinct
-- ⏳ Annuler une désignation avant la révélation, sans aucun effet sur la partie
-- ⏳ Garder exactement le nombre d'appuis d'aujourd'hui (la désignation remplace la confirmation)
-- ⏳ Appliquer les effets de l'élimination (devinette, vengeance, destin, victoire) à la seule
+- ✅ Désigner l'éliminé sans dévoiler son rôle, puis le révéler par un geste distinct
+- ✅ Annuler une désignation avant la révélation, sans aucun effet sur la partie
+- ✅ Garder exactement le nombre d'appuis d'aujourd'hui (la désignation remplace la confirmation)
+- ✅ Appliquer les effets de l'élimination (devinette, vengeance, destin, victoire) à la seule
   révélation
 - 🚫 Hors périmètre : vote secret ou dépouillement (ADR 001) ; son ou vibration de la révélation
   (F-022) ; désignation pour la cible du Vengeur ou le lié de Cupidon ; option pour revenir à
@@ -285,18 +285,14 @@ Feature: Désigner puis révéler
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Machine à états : désigner, révéler, annuler selon l'origine (vote, revote, tirage,
-  Justicier), effets à la révélation seulement, refus des actions invalides (Req-1 à Req-4)
-- [ ] Vengeur et Cupidon inchangés (Req-5)
-- [ ] Garde de la partie en cours : nouvel état, partie d'avant F-015 en `vote.tirage` (Req-1)
-- [ ] Écran « désigné » : rôle absent du DOM, focus, Échap, double appui, mention de l'origine
-  (Req-1, Req-2, Req-4)
-- [ ] Règles du jeu et clés FR / EN (Req-6)
+- [x] Machine à états : désigner, révéler, annuler selon l'origine (vote, revote, tirage, Justicier), effets à la révélation seulement, refus des actions invalides (Req-1 à Req-4) - `src/partie/domain/designation.test.ts::désigner puis révéler (F-015)`, `src/partie/domain/partieVote.test.ts::égalité : tire l’éliminé parmi les ex aequo et le désigne ; annuler revient au vote ; révéler l’élimine`
+- [x] Vengeur et Cupidon inchangés (Req-5) - `src/partie/domain/designation.test.ts::le lié de Cupidon est emporté sans désignation, après la révélation`, `src/partie/domain/designation.test.ts::la cible du Vengeur est éliminée directement, sans désignation`, `src/ui/RolesSpeciaux.test.tsx::le Vengeur éliminé élimine un joueur en vie, après confirmation`, `src/ui/Cupidon.test.tsx::l’élimination d’un lié emporte l’autre, annoncé ; la fin le montre`
+- [x] Garde de la partie en cours : nouvel état, partie d'avant F-015 en `vote.tirage` (Req-1) - `src/partie/infrastructure/depotPartieEnCours.test.ts::partie en cours avec une désignation (F-015)`, `src/ui/Designation.test.tsx::partie d’avant F-015 en attente du tirage : reprise sur l’écran « désigné » du tiré au sort`
+- [x] Écran « désigné » : rôle absent du DOM, focus, Échap, double appui, mention de l'origine (Req-1, Req-2, Req-4) - `src/ui/Designation.test.tsx::écran « désigné » (F-015)`, `src/ui/ecrans/TourDeVote.test.tsx::égalité : l’app tire l’éliminé parmi les ex aequo et le désigne ; « Annuler » ramène au vote`
+- [x] Règles du jeu et clés FR / EN (Req-6) - `src/ui/ecrans/Regles.test.tsx::s’ouvrent depuis l’accueil : rôles, tour de parole, vote, Mr. White et points ; « Retour » ramène à l’accueil`, `src/ui/Designation.test.tsx::en anglais : « has been chosen », « Reveal role », « Cancel »`, `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`
 
 ### E2E UI (`/e2e`)
-- [ ] Partie complète avec une désignation annulée puis une désignation révélée (Chromium,
-  WebKit) ; mise à jour de `e2e/distribution.spec.ts` et `e2e/roles-speciaux.spec.ts` (la
-  confirmation « Éliminer ? » du vote disparaît)
+- [x] Partie complète avec une désignation annulée puis une désignation révélée (Chromium, WebKit) ; mise à jour de `e2e/distribution.spec.ts` et `e2e/roles-speciaux.spec.ts` (la confirmation « Éliminer ? » du vote disparaît) - `e2e/distribution.spec.ts::partie jusqu’à la victoire des Civils : l’intrus repéré par son mot est éliminé`, `e2e/roles-speciaux.spec.ts::partie avec rôles spéciaux : Justicier, Fantôme et Vengeur jusqu’à la fin et l’historique`, `e2e/ergonomie.spec.ts::écran « désigné » à 320 px : prénom de 20 caractères dans la carte, sans défilement horizontal` (écrits ou adaptés le 2026-12-11, exécutés à l'intégration de la branche)
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -305,6 +301,14 @@ Coverage attendue : 80 % des lignes modifiées.
 
 ## Notes
 
+- Livré le 2026-12-11 : état persisté `designation { joueurId, origine, revote? }` (domaine
+  `src/partie/domain/partie.ts`), actions `designer`, `reveler`, `annulerDesignation` ; `vote.tirage`
+  supprimé (le tirage désigne directement), lu d'une partie d'avant F-015 et repris sur la
+  désignation « tirage » (`src/partie/infrastructure/depotPartieEnCours.ts`) ; `eliminer` réservé à
+  la cible du Vengeur ; « Retour au vote » du revote (F-019) devient `retourAuVote`. Écran
+  `src/ui/ecrans/Designation.tsx`. Choix d'implémentation : `docs/arbitrages-autonomes.md`
+  (« Implémentation », F-015). Amendements : F-001 Req-6, F-007 Req-6, F-019 Req-5,
+  `docs/ARCHITECTURE.md`, `docs/specs/critical-flows.md`.
 - Pièges :
   - Les e2e existants qui répondent « Oui » à « Éliminer <nom> ? » au vote sont à adapter
     (« Révéler son rôle ») ; ceux du Vengeur ne changent pas.

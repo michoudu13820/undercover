@@ -26,7 +26,7 @@ function partieAuVote({
       ...(roles[nom] ? { roleSpecial: roles[nom] } : {}),
     })),
     paire: { motCivils: 'zèbre', motUndercover: 'girafe' },
-    etat: { nom: 'vote', tirage: null },
+    etat: { nom: 'vote' },
     tour: 1,
     eliminations: elimines.map((nom) => ({ tour: 1, joueurId: `j${SIX.indexOf(nom) + 1}` })),
     ...(rolesSpeciaux.length ? { rolesSpeciaux } : {}),
@@ -112,14 +112,14 @@ describe('option à la préparation (F-019)', () => {
         { role: 'undercover', joueurId: 'j3' },
       ],
       paire: { motCivils: 'zèbre', motUndercover: 'girafe' },
-      etat: { nom: 'vote', tirage: null },
+      etat: { nom: 'vote' },
       tour: 1,
       eliminations: [],
       revoteExAequo: true,
     })
     demarrerApp()
     await userEvent.click(within(cartesDuRevote()).getByRole('button', { name: 'Chloé' }))
-    await userEvent.click(oui())
+    await userEvent.click(bouton('Révéler son rôle'))
     await userEvent.click(bouton('Continuer'))
 
     await userEvent.click(bouton('Rejouer avec les mêmes joueurs'))
@@ -158,21 +158,18 @@ describe('revote entre les ex aequo (F-019)', () => {
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(['Alice', 'Bob', 'Chloé'])
-    expect(partieStockee().etat).toEqual({
-      nom: 'vote',
-      tirage: null,
-      revote: ['j1', 'j2', 'j3'],
-    })
+    expect(partieStockee().etat).toEqual({ nom: 'vote', revote: ['j1', 'j2', 'j3'] })
   })
 
   // req: F-019.Req-2
-  it('désigner un ex aequo et confirmer l’élimine ; son voisin de gauche parle en premier ensuite', async () => {
+  // req: F-019.Req-5
+  it('désigner un ex aequo puis révéler son rôle l’élimine ; son voisin de gauche parle en premier ensuite', async () => {
     auVote()
     await revoterEntre('Bob', 'Chloé')
 
     await userEvent.click(within(cartesDuRevote()).getByRole('button', { name: 'Chloé' }))
-    expect(screen.getByRole('alertdialog', { name: 'Éliminer Chloé ?' })).toBeInTheDocument()
-    await userEvent.click(oui())
+    expect(screen.getByText('Chloé est désigné·e')).toBeInTheDocument()
+    await userEvent.click(bouton('Révéler son rôle'))
 
     expect(screen.getByText('Chloé quitte la partie.')).toBeInTheDocument()
     await userEvent.click(bouton('Continuer'))
@@ -192,7 +189,7 @@ describe('revote entre les ex aequo (F-019)', () => {
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Vote')
     expect(within(cartesDuRevote()).getAllByRole('button')).toHaveLength(6)
-    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+    expect(partieStockee().etat).toEqual({ nom: 'vote' })
     expect(partieStockee().eliminations).toEqual([])
   })
 
@@ -215,7 +212,8 @@ describe('revote entre les ex aequo (F-019)', () => {
   })
 
   // req: F-019.Req-3
-  it('« Encore égalité » puis « Tirer au sort » : l’éliminé est tiré parmi eux, NON ramène au vote complet', async () => {
+  // req: F-019.Req-5
+  it('« Encore égalité » puis « Tirer au sort » : l’éliminé est tiré parmi eux, « Annuler » ramène au vote complet', async () => {
     auVote()
     await revoterEntre('Alice', 'Bob', 'Chloé')
     await userEvent.click(bouton('Encore égalité'))
@@ -224,11 +222,9 @@ describe('revote entre les ex aequo (F-019)', () => {
 
     await userEvent.click(bouton('Tirer au sort'))
 
-    expect(screen.getByRole('alertdialog', { name: 'Éliminer Chloé ?' })).toBeInTheDocument()
-    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: 'j3' })
-    await userEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' }),
-    )
+    expect(screen.getByText('Chloé est désigné·e')).toBeInTheDocument()
+    expect(partieStockee().etat).toEqual({ nom: 'designation', joueurId: 'j3', origine: 'tirage' })
+    await userEvent.click(bouton('Annuler'))
     expect(within(cartesDuRevote()).getAllByRole('button')).toHaveLength(6)
   })
 

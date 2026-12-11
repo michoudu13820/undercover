@@ -37,7 +37,7 @@ function auVoteAvecRevote(
       ...(roleSpecial ? { roleSpecial } : {}),
     })),
     paire: { motCivils: 'chat', motUndercover: 'tigre' },
-    etat: { nom: 'vote', tirage: null },
+    etat: { nom: 'vote' },
     tour: 1,
     eliminations: [],
     ...(rolesSpeciaux.length ? { rolesSpeciaux } : {}),
@@ -54,8 +54,9 @@ function jouer(depart: Partie, aleatoire: Aleatoire, ...actions: ActionPartie[])
 }
 
 const egalite = (...joueurIds: string[]): ActionPartie => ({ type: 'tirerEgalite', joueurIds })
-const eliminer = (joueurId: string): ActionPartie => ({ type: 'eliminer', joueurId })
-const retourAuVote: ActionPartie = { type: 'annulerTirage' }
+const designer = (joueurId: string): ActionPartie => ({ type: 'designer', joueurId })
+const reveler: ActionPartie = { type: 'reveler' }
+const retourAuVote: ActionPartie = { type: 'retourAuVote' }
 const continuer: ActionPartie = { type: 'continuer' }
 
 describe('revote entre les ex aequo (F-019)', () => {
@@ -63,7 +64,7 @@ describe('revote entre les ex aequo (F-019)', () => {
   it('option cochée, sans Justicier : l’égalité ouvre le revote entre les ex aequo, sans tirage', () => {
     const partie = jouer(auVoteAvecRevote(), interdit, egalite('j1', 'j2', 'j3'))
 
-    expect(partie.etat).toEqual({ nom: 'vote', tirage: null, revote: ['j1', 'j2', 'j3'] })
+    expect(partie.etat).toEqual({ nom: 'vote', revote: ['j1', 'j2', 'j3'] })
     expect(partie.eliminations).toEqual([])
   })
 
@@ -71,7 +72,7 @@ describe('revote entre les ex aequo (F-019)', () => {
   it('les ex aequo du revote sont rangés dans l’ordre de la liste, pas dans l’ordre de sélection', () => {
     const partie = jouer(auVoteAvecRevote(), interdit, egalite('j3', 'j1', 'j2'))
 
-    expect(partie.etat).toEqual({ nom: 'vote', tirage: null, revote: ['j1', 'j2', 'j3'] })
+    expect(partie.etat).toEqual({ nom: 'vote', revote: ['j1', 'j2', 'j3'] })
   })
 
   // req: F-019.Req-1
@@ -79,8 +80,9 @@ describe('revote entre les ex aequo (F-019)', () => {
     const { revoteExAequo: _ignore, ...sansOption } = auVoteAvecRevote()
 
     expect(jouer(sansOption, fixe(0.99), egalite('j1', 'j2')).etat).toEqual({
-      nom: 'vote',
-      tirage: 'j2',
+      nom: 'designation',
+      joueurId: 'j2',
+      origine: 'tirage',
     })
   })
 
@@ -88,18 +90,25 @@ describe('revote entre les ex aequo (F-019)', () => {
   it('au revote, seul un ex aequo peut être éliminé ; son élimination est une élimination au vote', () => {
     const revote = jouer(auVoteAvecRevote(), interdit, egalite('j2', 'j3'))
 
-    expect(transition(revote, eliminer('j1'), interdit)).toEqual({
+    expect(transition(revote, designer('j1'), interdit)).toEqual({
       ok: false,
       raison: 'joueurIndisponible',
     })
-    const apres = jouer(revote, interdit, eliminer('j3'))
+    const apres = jouer(revote, interdit, designer('j3'), reveler)
     expect(apres.etat).toEqual({ nom: 'elimination', joueurId: 'j3' })
     expect(apres.eliminations).toEqual([{ tour: 1, joueurId: 'j3' }])
   })
 
   // req: F-019.Req-2
   it('l’éliminé au revote compte comme éliminé au vote : son voisin de gauche parle en premier', () => {
-    const apres = jouer(auVoteAvecRevote(), fixe(0), egalite('j2', 'j3'), eliminer('j3'), continuer)
+    const apres = jouer(
+      auVoteAvecRevote(),
+      fixe(0),
+      egalite('j2', 'j3'),
+      designer('j3'),
+      reveler,
+      continuer,
+    )
 
     expect(apres.tour).toBe(2)
     expect(apres.etat).toEqual({ nom: 'discussion', premier: 3 })
@@ -109,7 +118,7 @@ describe('revote entre les ex aequo (F-019)', () => {
   it('« Retour au vote » ramène au vote complet, sans élimination', () => {
     const partie = jouer(auVoteAvecRevote(), interdit, egalite('j1', 'j2'), retourAuVote)
 
-    expect(partie.etat).toEqual({ nom: 'vote', tirage: null })
+    expect(partie.etat).toEqual({ nom: 'vote' })
     expect(partie.eliminations).toEqual([])
   })
 
@@ -119,7 +128,6 @@ describe('revote entre les ex aequo (F-019)', () => {
 
     expect(jouer(auVoteAvecRevote(), interdit, egalite(...ids)).etat).toEqual({
       nom: 'vote',
-      tirage: null,
       revote: ids,
     })
   })
@@ -130,13 +138,13 @@ describe('revote entre les ex aequo (F-019)', () => {
 
     const tire = jouer(revote, fixe(0.99), egalite('j1', 'j3'))
 
-    expect(tire.etat).toEqual({ nom: 'vote', tirage: 'j3' })
+    expect(tire.etat).toEqual({ nom: 'designation', joueurId: 'j3', origine: 'tirage' })
     expect(transition(tire, egalite('j1', 'j3'), interdit)).toEqual({
       ok: false,
       raison: 'etatIncompatible',
     })
-    // NON après ce tirage : retour au vote complet (F-001 Req-6).
-    expect(jouer(tire, interdit, retourAuVote).etat).toEqual({ nom: 'vote', tirage: null })
+    // « Annuler » après ce tirage : retour au vote complet (F-015 Req-3).
+    expect(jouer(tire, interdit, { type: 'annulerDesignation' }).etat).toEqual({ nom: 'vote' })
   })
 
   // req: F-019.Req-3
@@ -165,7 +173,7 @@ describe('revote entre les ex aequo (F-019)', () => {
 
     const partie = jouer(avecJusticier, interdit, egalite('j1', 'j2'))
 
-    expect(partie.etat).toEqual({ nom: 'vote', tirage: null, exAequo: ['j1', 'j2'] })
+    expect(partie.etat).toEqual({ nom: 'vote', exAequo: ['j1', 'j2'] })
     expect(partie.justicierRevele).toBe(true)
   })
 
@@ -186,7 +194,6 @@ describe('revote entre les ex aequo (F-019)', () => {
 
     expect(jouer(sansJusticier, interdit, egalite('j1', 'j2')).etat).toEqual({
       nom: 'vote',
-      tirage: null,
       revote: ['j1', 'j2'],
     })
   })

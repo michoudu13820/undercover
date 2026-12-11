@@ -32,7 +32,6 @@ async function jusquAuTourDeParole(noms: string[]) {
 }
 
 const oui = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' })
-const non = () => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Non' })
 /** Cartes numérotées du tour de parole, dans l'ordre : « 1. Chloé », « 2. Alice »… */
 const paquetParole = () => screen.getByRole('list', { name: 'Ordre de parole' })
 const ordre = () =>
@@ -46,9 +45,12 @@ const exAequo = (nom: string) =>
   within(screen.getByRole('group', { name: 'Joueurs ex aequo' })).getByRole('button', { name: nom })
 const passerAuVote = () => userEvent.click(screen.getByRole('button', { name: 'Passer au vote' }))
 
+const reveler = () => userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
+
+/** Désigner puis révéler (F-015). */
 async function eliminer(nom: string) {
   await designer(nom)
-  await userEvent.click(oui())
+  await reveler()
 }
 
 describe('tour de parole', () => {
@@ -77,7 +79,7 @@ describe('tour de parole', () => {
   })
 
   // req: F-001.Req-8
-  it('ignore le 2e appui d’un double tap arrivé sur « Continuer » (après « Éliminer ? » OUI)', async () => {
+  it('ignore le 2e appui d’un double tap arrivé sur « Continuer » (après « Révéler son rôle »)', async () => {
     await jusquAuTourDeParole(CINQ)
     await passerAuVote()
     await eliminer('Alice')
@@ -95,7 +97,7 @@ describe('tour de parole', () => {
     await passerAuVote()
 
     expect(screen.getByRole('heading', { name: 'Vote' })).toBeInTheDocument()
-    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+    expect(partieStockee().etat).toEqual({ nom: 'vote' })
   })
 })
 
@@ -117,14 +119,15 @@ describe('vote et élimination', () => {
   })
 
   // req: F-001.Req-6
+  // req: F-015.Req-3
   it.each([
-    ['NON', () => userEvent.click(non())],
+    ['« Annuler »', () => userEvent.click(screen.getByRole('button', { name: 'Annuler' }))],
     ['Échap', () => userEvent.keyboard('{Escape}')],
-  ])('ne change rien sur %s à « Éliminer Bruno ? »', async (_cas, refuser) => {
+  ])('ne change rien sur %s à la désignation de Bruno', async (_cas, refuser) => {
     await jusquAuTourDeParole(TROIS)
     await passerAuVote()
     await designer('Bruno')
-    expect(screen.getByRole('alertdialog', { name: 'Éliminer Bruno ?' })).toBeInTheDocument()
+    expect(screen.getByText('Bruno est désigné·e')).toBeInTheDocument()
 
     await refuser()
 
@@ -133,7 +136,7 @@ describe('vote et élimination', () => {
   })
 
   // req: F-001.Req-6
-  it('OUI élimine le joueur et révèle son rôle à tous', async () => {
+  it('« Révéler son rôle » élimine le joueur et révèle son rôle à tous', async () => {
     await jusquAuTourDeParole(CINQ)
     await passerAuVote()
 
@@ -181,7 +184,7 @@ describe('vote et élimination', () => {
 
     expect(within(cibles()).getAllByRole('button')).toHaveLength(3)
     expect(screen.queryByRole('group', { name: 'Joueurs ex aequo' })).not.toBeInTheDocument()
-    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+    expect(partieStockee().etat).toEqual({ nom: 'vote' })
   })
 
   // req: F-001.Req-6
@@ -235,7 +238,8 @@ describe('vote et élimination', () => {
   })
 
   // req: F-001.Req-6
-  it('égalité : l’app tire l’éliminé parmi les ex aequo et demande « Éliminer Chloé ? » ; NON ramène au vote', async () => {
+  // req: F-015.Req-4
+  it('égalité : l’app tire l’éliminé parmi les ex aequo et le désigne ; « Annuler » ramène au vote', async () => {
     await jusquAuTourDeParole(TROIS)
     await passerAuVote()
     await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
@@ -244,21 +248,21 @@ describe('vote et élimination', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Tirer au sort' }))
 
-    expect(screen.getByText('Le sort désigne Chloé')).toBeInTheDocument()
-    expect(screen.getByRole('alertdialog', { name: 'Éliminer Chloé ?' })).toBeInTheDocument()
-    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: 'j3' })
+    expect(screen.getByText('Chloé est désigné·e')).toBeInTheDocument()
+    expect(screen.getByText('Tiré au sort parmi les ex aequo')).toBeInTheDocument()
+    expect(partieStockee().etat).toEqual({ nom: 'designation', joueurId: 'j3', origine: 'tirage' })
 
-    await userEvent.click(non())
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
 
-    expect(screen.queryByText('Le sort désigne Chloé')).not.toBeInTheDocument()
+    expect(screen.queryByText('Chloé est désigné·e')).not.toBeInTheDocument()
     expect(within(cibles()).getAllByRole('button')).toHaveLength(3)
-    expect(partieStockee().etat).toEqual({ nom: 'vote', tirage: null })
+    expect(partieStockee().etat).toEqual({ nom: 'vote' })
     expect(partieStockee().eliminations).toEqual([])
   })
 
   // req: F-001.Req-6
   // req: F-001.Req-11
-  it('égalité : recharger ne relance pas le tirage ; OUI élimine le joueur tiré', async () => {
+  it('égalité : recharger ne relance pas le tirage ; « Révéler son rôle » élimine le joueur tiré', async () => {
     const app = await jusquAuTourDeParole(TROIS)
     await passerAuVote()
     await userEvent.click(screen.getByRole('button', { name: 'Égalité' }))
@@ -269,8 +273,8 @@ describe('vote et élimination', () => {
     app.unmount()
     demarrerApp({ aleatoire: { suivant: () => 0 } })
 
-    expect(screen.getByRole('alertdialog', { name: 'Éliminer Chloé ?' })).toBeInTheDocument()
-    await userEvent.click(oui())
+    expect(screen.getByText('Chloé est désigné·e')).toBeInTheDocument()
+    await reveler()
     expect(screen.getByText('Chloé quitte la partie.')).toBeInTheDocument()
   })
 })

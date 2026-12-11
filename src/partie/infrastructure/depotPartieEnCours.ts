@@ -5,7 +5,7 @@ import type {
 } from '../../partage/stockage/stockageVersionne'
 import type { Carte } from '../domain/attribution'
 import { ROLES, type Joueur, type Role } from '../domain/joueur'
-import type { Elimination, EtatPartie, Partie } from '../domain/partie'
+import type { Elimination, EtatPartie, OrigineDesignation, Partie } from '../domain/partie'
 import { ROLES_SPECIAUX, type RoleSpecial } from '../domain/roleSpecial'
 
 type Objet = Record<string, unknown>
@@ -43,22 +43,47 @@ const estElimination = (valeur: unknown): valeur is Elimination =>
   (valeur.parVengeur === undefined || valeur.parVengeur === true) &&
   (valeur.parDestin === undefined || valeur.parDestin === true)
 
+const enVie = (joueurs: readonly Joueur[], id: unknown) =>
+  joueurs.some((joueur) => joueur.id === id && !joueur.elimine)
+
+/** Ex aequo d'un revote (F-019) : au moins 2 joueurs en vie distincts. */
+const estListeDuRevote = (revote: unknown, joueurs: readonly Joueur[]): revote is string[] =>
+  Array.isArray(revote) &&
+  revote.length >= 2 &&
+  new Set(revote).size === revote.length &&
+  revote.every((id) => enVie(joueurs, id))
+
 /**
- * Ex aequo d'un revote en cours (F-019) : absents, ou au moins 2 joueurs en vie distincts, sans
- * tirage ni choix du Justicier en attente.
+ * Ex aequo d'un revote en cours (F-019) : absents, ou valides, sans tirage (d'avant F-015) ni choix
+ * du Justicier en attente.
  */
 function estRevote(valeur: Objet, joueurs: readonly Joueur[]): boolean {
   const { revote } = valeur
   if (revote === undefined) return true
-  const enVie = (id: unknown) => joueurs.some((joueur) => joueur.id === id && !joueur.elimine)
   return (
-    Array.isArray(revote) &&
-    revote.length >= 2 &&
-    new Set(revote).size === revote.length &&
-    revote.every(enVie) &&
-    valeur.tirage === null &&
+    estListeDuRevote(revote, joueurs) &&
+    (valeur.tirage === undefined || valeur.tirage === null) &&
     valeur.exAequo === undefined
   )
+}
+
+const ORIGINES: readonly unknown[] = [
+  'vote',
+  'revote',
+  'tirage',
+  'justicier',
+] satisfies readonly OrigineDesignation[]
+
+/**
+ * Désignation (F-015) : un joueur en vie, une origine connue ; les ex aequo du revote seulement
+ * pour l'origine `revote`, désigné compris.
+ */
+function estDesignation(valeur: Objet, joueurs: readonly Joueur[]): boolean {
+  const { joueurId, origine, revote } = valeur
+  if (!estTexte(joueurId) || !enVie(joueurs, joueurId) || !ORIGINES.includes(origine)) return false
+  return origine === 'revote'
+    ? estListeDuRevote(revote, joueurs) && revote.includes(joueurId)
+    : revote === undefined
 }
 
 /** Une carte par joueur : leur nombre borne à la fois le joueur courant et la carte courante. */
@@ -76,12 +101,17 @@ function estEtat(valeur: unknown, joueurs: readonly Joueur[]): valeur is EtatPar
     case 'discussion':
       return indice(valeur.premier)
     case 'vote':
+      // `tirage` : partie d'avant F-015 (null, ou tiré au sort en attente : un joueur en vie).
       return (
-        (valeur.tirage === null || estTexte(valeur.tirage)) &&
+        (valeur.tirage === undefined ||
+          valeur.tirage === null ||
+          (estTexte(valeur.tirage) && enVie(joueurs, valeur.tirage))) &&
         (valeur.exAequo === undefined ||
           (Array.isArray(valeur.exAequo) && valeur.exAequo.every(estTexte))) &&
         estRevote(valeur, joueurs)
       )
+    case 'designation':
+      return estDesignation(valeur, joueurs)
     case 'vengeance':
       return estTexte(valeur.vengeurId)
     case 'elimination':
@@ -137,6 +167,20 @@ function estPermutation(valeur: unknown, nb: number): boolean {
 
 const definition: DefinitionCle<Partie> = { cle: 'partieEnCours', garde: estPartie }
 
+/**
+ * Lecture tolérante d'une partie d'avant F-015 : le vote portait `tirage` (null, ou tiré au sort en
+ * attente de confirmation). Le tiré au sort est repris sur sa désignation (origine `tirage`).
+ */
+function aLaVersionCourante(partie: Partie): Partie {
+  const { etat } = partie
+  if (etat.nom !== 'vote' || !('tirage' in etat)) return partie
+  const { tirage, ...vote } = etat as typeof etat & { tirage: string | null }
+  return {
+    ...partie,
+    etat: tirage === null ? vote : { nom: 'designation', joueurId: tirage, origine: 'tirage' },
+  }
+}
+
 /** Port `DepotPartieEnCours` (F-001 Req-11) : écriture synchrone à chaque transition. */
 export interface DepotPartieEnCours {
   /** null si aucune partie, ou donnée illisible (mise de côté par le stockage versionné). */
@@ -149,7 +193,7 @@ export function creerDepotPartieEnCours(stockage: StockageCleValeur): DepotParti
   return {
     lire() {
       const lecture = stockage.lire(definition)
-      return lecture.statut === 'present' ? lecture.donnee : null
+      return lecture.statut === 'present' ? aLaVersionCourante(lecture.donnee) : null
     },
     enregistrer: (partie) => stockage.ecrire(definition, partie),
     effacer: () => stockage.effacer(definition),

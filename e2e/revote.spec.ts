@@ -58,9 +58,10 @@ test('partie avec le revote : égalité, revote, encore égalité, tirage, jusqu
   await groupe.getByRole('button', { name: 'Alice' }).click()
   await groupe.getByRole('button', { name: 'Chloé' }).click()
   await page.getByRole('button', { name: 'Tirer au sort' }).click()
-  const confirmation = page.getByRole('alertdialog')
-  await expect(confirmation).toHaveAccessibleName(/^Éliminer (Alice|Chloé) \?$/)
-  await confirmation.getByRole('button', { name: 'Oui' }).click()
+  // F-015 : le tiré au sort est désigné, puis son rôle révélé.
+  await expect(page.getByText(/^(Alice|Chloé) est désigné·e$/)).toBeVisible()
+  await expect(page.getByText('Tiré au sort parmi les ex aequo')).toBeVisible()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByRole('heading', { name: /^Victoire des/ })).toBeVisible()
 })
@@ -76,7 +77,7 @@ test('revote entre 20 ex aequo : la consigne et « Encore égalité » visibles 
     joueurs: ids.map((id, i) => ({ id, nom: `Joueur ${i + 1}`, elimine: false })),
     cartes: ids.map((id, i) => ({ role: i === 19 ? 'undercover' : 'civil', joueurId: id })),
     paire: { motCivils: 'chat', motUndercover: 'tigre' },
-    etat: { nom: 'vote', tirage: null, revote: ids },
+    etat: { nom: 'vote', revote: ids },
     tour: 1,
     eliminations: [],
     revoteExAequo: true,

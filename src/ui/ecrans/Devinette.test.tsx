@@ -32,7 +32,7 @@ async function jusquALaDevinette() {
     }),
   )
   await userEvent.click(
-    within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+    screen.getByRole('button', { name: 'Révéler son rôle' }),
   )
   expect(screen.getByText('Son rôle : Mr. White')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))

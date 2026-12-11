@@ -327,7 +327,7 @@ test('tour 2 ouvert par le voisin de l’éliminé ; après fermeture au vote, l
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: civil })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByText('Tour 2')).toBeVisible()
   // F-009 : le voisin de gauche de l'éliminé (suivant dans la liste) parle en premier.
@@ -352,6 +352,8 @@ test('tour 2 ouvert par le voisin de l’éliminé ; après fermeture au vote, l
 // req: F-001.Req-5
 // req: F-001.Req-6
 // req: F-001.Req-8
+// req: F-015.Req-1
+// req: F-015.Req-3
 test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot est éliminé', async ({
   page,
 }) => {
@@ -361,14 +363,19 @@ test('partie jusqu’à la victoire des Civils : l’intrus repéré par son mot
   // 3 joueurs : 2 Civils (même mot) et 1 Undercover (l'autre mot).
   const mots = tirages.map(({ mot }) => mot)
   const intrus = tirages[mots.findIndex((mot) => mots.filter((m) => m === mot).length === 1)].nom
+  const civil = noms.find((nom) => nom !== intrus)!
+  const cibles = page.getByRole('list', { name: 'Désigner l’éliminé' })
 
   await expect(page.getByRole('heading', { name: 'Tour de parole' })).toBeVisible()
   await page.getByRole('button', { name: 'Passer au vote' }).click()
-  await page
-    .getByRole('list', { name: 'Désigner l’éliminé' })
-    .getByRole('button', { name: intrus })
-    .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  // F-015 : une erreur de doigt se rattrape avant la révélation, rôle jamais affiché.
+  await cibles.getByRole('button', { name: civil }).click()
+  await expect(page.getByText(`${civil} est désigné·e`)).toBeVisible()
+  await expect(page.getByRole('main')).not.toContainText(/Civil|Undercover/)
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(cibles.getByRole('button')).toHaveCount(3)
+  await cibles.getByRole('button', { name: intrus }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await expect(page.getByText('Son rôle : Undercover')).toBeVisible()
   await page.getByRole('button', { name: 'Continuer' }).click()
 

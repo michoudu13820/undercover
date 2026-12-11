@@ -57,7 +57,7 @@ async function jouerJusquALaFin(options: OptionsDemarrage = {}) {
     }),
   )
   await userEvent.click(
-    within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
+    screen.getByRole('button', { name: 'Révéler son rôle' }),
   )
   await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
   return app

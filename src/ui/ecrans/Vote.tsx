@@ -3,14 +3,11 @@ import { useI18n } from '../../i18n/useI18n'
 import { aLeRoleSpecial, rolesSpeciauxReveles, type ActionPartie, type Partie } from '../../partie'
 import { Bouton } from '../composants/Bouton'
 import { BoutonAbandonner } from '../composants/BoutonAbandonner'
-import { Confirmation } from '../composants/Confirmation'
 import { remonterEnHaut } from '../defilement'
 import { enumerer } from '../enumeration'
 
 interface Props {
   partie: Partie
-  /** Joueur tiré au sort après « Égalité », en attente de confirmation (enregistré). */
-  tirage: string | null
   /** Égalité que le Justicier tranche, choix en attente (F-007 Req-6, enregistré). */
   exAequo: readonly string[] | null
   /** Ex aequo du revote en cours (F-019, enregistré) ; null hors revote. */
@@ -20,8 +17,9 @@ interface Props {
 }
 
 /**
- * État `Vote` (F-001 Req-6) : le groupe vote à voix haute, puis on désigne l'éliminé, confirmé par
- * « Éliminer <nom> ? » ; « Égalité » tire l'éliminé au sort parmi au moins 2 ex aequo. Une carte
+ * État `Vote` (F-001 Req-6) : le groupe vote à voix haute, puis on touche l'éliminé, qui est
+ * désigné, rôle caché (F-015, écran `Designation`) ; « Égalité » tire l'éliminé au sort parmi au
+ * moins 2 ex aequo, et le désigne. Une carte
  * par joueur en vie ; pas de tuiles pour revoir son mot ici (choix utilisateur du 2026-12-03).
  * Rôles spéciaux (F-007) : Justicier en vie → il choisit parmi les ex aequo ; Fantôme éliminé
  * rappelé ; rôle spécial révélé affiché sous le nom. Option de revote (F-019) : l'égalité ouvre le
@@ -29,14 +27,12 @@ interface Props {
  */
 export function Vote({
   partie,
-  tirage,
   exAequo: choixJusticier,
   revote,
   surAction,
   surAbandon,
 }: Props) {
   const { t } = useI18n()
-  const [designe, setDesigne] = useState<string | null>(null)
   const [egalite, setEgalite] = useState(false)
   const [exAequo, setExAequo] = useState<readonly string[]>([])
   const idRaison = useId()
@@ -44,12 +40,12 @@ export function Vote({
   // Au revote, seuls ses ex aequo sont proposés, dans l'ordre de la liste (F-019 Req-2).
   const proposes = revote ? vivants.filter(({ id }) => revote.includes(id)) : vivants
   const nomDe = (id: string) => partie.joueurs.find((joueur) => joueur.id === id)?.nom ?? ''
+  const designer = (joueurId: string) => surAction({ type: 'designer', joueurId })
   const tirageImpossible = exAequo.length < 2
   const justicier = vivants.find(({ id }) => aLeRoleSpecial(partie, id, 'justicier'))
   const fantome = partie.joueurs.find(
     ({ id, elimine }) => elimine && aLeRoleSpecial(partie, id, 'fantome'),
   )
-  const [choixDuJusticier, setChoixDuJusticier] = useState<string | null>(null)
   // Validation de l'égalité : Justicier en vie, sinon revote si l'option est cochée (hors revote).
   const validation = justicier
     ? ({ libelle: 'vote.justicier.trancher', consigne: 'vote.egalite.consigneJusticier' } as const)
@@ -105,7 +101,7 @@ export function Vote({
                 <button
                   type="button"
                   className="carte cible"
-                  onClick={() => setChoixDuJusticier(id)}
+                  onClick={() => designer(id)}
                 >
                   {nomDe(id)}
                 </button>
@@ -147,7 +143,7 @@ export function Vote({
           <ul className={`cibles${compactes}`} aria-label={t('vote.liste')}>
             {proposes.map(({ id, nom }) => (
               <li key={id}>
-                <button type="button" className="carte cible" onClick={() => setDesigne(id)}>
+                <button type="button" className="carte cible" onClick={() => designer(id)}>
                   {nom}
                   {etiquette(id)}
                 </button>
@@ -161,12 +157,6 @@ export function Vote({
             </button>
           )}
         </>
-      )}
-
-      {tirage !== null && (
-        <p className="vote__tirage" role="status">
-          {t('vote.tirage', { nom: nomDe(tirage) })}
-        </p>
       )}
 
       <div className="ecran__actions">
@@ -201,7 +191,7 @@ export function Vote({
       {/* F-019 : au revote, retour au vote complet ou nouvelle égalité, dans la zone du pouce. */}
       {revote && !egalite && (
         <div className="ecran__actions ecran__actions--fixes ecran__actions--ligne">
-          <Bouton onClick={() => surAction({ type: 'annulerTirage' })}>
+          <Bouton onClick={() => surAction({ type: 'retourAuVote' })}>
             {t('vote.revote.retour')}
           </Bouton>
           <Bouton variante="primaire" onClick={ouvrirEgalite}>
@@ -210,38 +200,6 @@ export function Vote({
         </div>
       )}
 
-      {choixJusticier !== null ? (
-        choixDuJusticier !== null && (
-          <Confirmation
-            question={t('vote.confirmation', { nom: nomDe(choixDuJusticier) })}
-            surOui={() => {
-              setChoixDuJusticier(null)
-              surAction({ type: 'eliminer', joueurId: choixDuJusticier })
-            }}
-            surNon={() => {
-              setChoixDuJusticier(null)
-              surAction({ type: 'annulerTirage' })
-            }}
-          />
-        )
-      ) : tirage !== null ? (
-        <Confirmation
-          question={t('vote.confirmation', { nom: nomDe(tirage) })}
-          surOui={() => surAction({ type: 'eliminer', joueurId: tirage })}
-          surNon={() => surAction({ type: 'annulerTirage' })}
-        />
-      ) : (
-        designe !== null && (
-          <Confirmation
-            question={t('vote.confirmation', { nom: nomDe(designe) })}
-            surOui={() => {
-              setDesigne(null)
-              surAction({ type: 'eliminer', joueurId: designe })
-            }}
-            surNon={() => setDesigne(null)}
-          />
-        )
-      )}
     </main>
   )
 }

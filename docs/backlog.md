@@ -42,7 +42,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-016 | Catégories et niveau de difficulté des paires, choisis à la préparation, aucun filtre par défaut - livré, détail dans `docs/done.md` | P1 | L | Done (2026-12-11) | post-v1 | - |
 | F-024 | Protéger l'historique et bouton « Installer l'app » pour tous, Android compris - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-11) | post-v1 | - |
 | F-019 | Revote entre les ex aequo, option au lancement, tirage au sort par défaut - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
-| F-015 | Vote : désigner puis révéler, annulation possible avant la révélation du rôle (`docs/specs/proposals/vote-designer-puis-reveler.md`) | P2 | S | 🔵 Pending | post-v1 | - |
+| F-015 | Vote : désigner puis révéler, annulation possible avant la révélation du rôle - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
 | F-023 | Renommer / fusionner un joueur dans le classement (`docs/specs/proposals/renommer-fusionner-joueur.md`) | P2 | M | 🔵 Pending | post-v1 | - |
 | F-021 | Statistiques et titres par joueur (`docs/specs/proposals/statistiques-titres-joueur.md`) | P3 | M | 🔵 Pending | post-v1 | - |
 | F-022 | Écran Réglages : langue, thème, taille du texte, animations, sons et vibrations (`docs/specs/proposals/ecran-reglages.md`) | P3 | M | 🔵 Pending | post-v1 | - |
@@ -54,7 +54,8 @@ de chaque item (F-020 spécifié puis livré le 2026-12-10, choix validés par l
 relire (`docs/audits/2026-12-11-etiquetage-banques.md`). F-024 livré le 2026-12-11 ; invite native
 et consigne iOS à vérifier sur un Android et un iPhone réels. F-019 amende
 l'ADR 001 et RG-5 (tirage au sort conservé par défaut) ; F-015 et F-019 touchent l'écran de vote,
-comme UX-012 (livré le 2026-12-10). F-023 demande un arbitrage `/architect` (alias ou
+comme UX-012 (livré le 2026-12-10) : livrés ensemble le 2026-12-11 (branche
+`feat/f-019-f-015-vote`), e2e écrits à exécuter à l'intégration. F-023 demande un arbitrage `/architect` (alias ou
 réécriture de l'historique) ; F-021 en profite. **Proposés et écartés le 2026-12-10** (ne pas
 reproposer) : F-013 minuteur du tour de parole, F-014 plan de table, F-018 partage de paires par lien.
 

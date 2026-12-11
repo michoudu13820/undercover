@@ -75,6 +75,20 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
   revote. » ; titre « Revote » identique dans les deux langues.
 - Clé `bilan.et` renommée `commun.et`, partagée par le bilan et le revote.
 
+### F-015 - livré le 2026-12-11 (branche `feat/f-019-f-015-vote`, commit local)
+- Écran « désigné » : titre « Vote », carte face cachée (couleur et filigrane du dos des cartes),
+  « Révéler son rôle » (principal) puis « Annuler » puis « Abandonner », dans la colonne d'actions
+  de l'élimination ; mention de l'origine sous la carte.
+- Sans animation de retournement (rien à couper avec `prefers-reduced-motion`).
+- `vote.tirage` supprimé du modèle : une partie enregistrée avec `tirage: null` reprend au vote,
+  avec un tiré au sort en attente reprend sur sa désignation « tirage » (tiré au sort éliminé entre
+  temps : partie mise de côté).
+- Au vote, l'action `eliminer` est refusée : seule la cible du Vengeur l'utilise ; « Retour au vote »
+  du revote devient l'action `retourAuVote` (au lieu de `annulerTirage`, supprimée).
+- Double appui : un 2e appui arrivé sur « Révéler son rôle » ou « Annuler » est ignoré (comme
+  « Continuer »).
+- EN : « Drawn at random among the tied players », « Chosen by the Judge ».
+
 ## F-017 - Seulement mes paires
 
 Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md`

@@ -268,7 +268,7 @@ Feature: Revote entre les ex aequo
 
 ### Unit / intégration
 - [x] Machine à états : égalité → revote (option, sans Justicier), désignation limitée aux ex aequo, encore égalité → tirage parmi eux, retour au vote, Justicier prioritaire, champ absent (Req-2, Req-3, Req-4) - `src/partie/domain/revote.test.ts::revote entre les ex aequo (F-019)`, `src/partie/application/creerPartie.test.ts::garde l’option « Revote entre les ex aequo » retenue au lancement ; absente sans elle`
-- [x] Ordre de parole après une élimination au revote (RG-4) (Req-2) - `src/partie/domain/revote.test.ts::l’éliminé au revote compte comme éliminé au vote : son voisin de gauche parle en premier`, `src/ui/Revote.test.tsx::désigner un ex aequo et confirmer l’élimine ; son voisin de gauche parle en premier ensuite`
+- [x] Ordre de parole après une élimination au revote (RG-4) (Req-2) - `src/partie/domain/revote.test.ts::l’éliminé au revote compte comme éliminé au vote : son voisin de gauche parle en premier`, `src/ui/Revote.test.tsx::désigner un ex aequo puis révéler son rôle l’élimine ; son voisin de gauche parle en premier ensuite`
 - [x] Gardes de la partie en cours et de `ReglagesMemorises` ; « Rejouer » (Req-6) - `src/partie/infrastructure/depotPartieEnCours.test.ts::partie en cours avec le revote entre les ex aequo (F-019)`, `src/historique/infrastructure/depotJoueursMemorises.test.ts::l’option « Revote entre les ex aequo » est mémorisée`, `src/ui/Revote.test.tsx::« Rejouer » relance avec l’option des réglages mémorisés`
 - [x] Préparation : case et aide ; écran de vote en revote, consigne, Fantôme, barre fixe (Req-1, Req-2) - `src/partie/domain/preparationRevote.test.ts::option « Revote entre les ex aequo » à la préparation (F-019)`, `src/ui/Revote.test.tsx::option à la préparation (F-019)`, `src/ui/Revote.test.tsx::revote entre les ex aequo (F-019)`
 - [x] Règles du jeu et clés FR / EN, liste « A, B et C » (Req-6, Req-7) - `src/ui/ecrans/Regles.test.tsx::s’ouvrent depuis l’accueil : rôles, tour de parole, vote, Mr. White et points ; « Retour » ramène à l’accueil`, `src/ui/enumeration.test.ts::sépare par des virgules et relie les deux derniers par le mot donné`, `src/ui/Revote.test.tsx::en anglais : « Revote », liste des ex aequo avec « and », boutons traduits`, `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`
@@ -288,7 +288,10 @@ Coverage attendue : 80 % des lignes modifiées.
   section « Égalité au vote » de la préparation, écran de vote en revote (`src/ui/ecrans/Vote.tsx`),
   liste « A, B et C » (`src/ui/enumeration.ts`, clé `commun.et`). Choix d'implémentation :
   `docs/arbitrages-autonomes.md` (« Implémentation », F-019). Amendements : F-001 Req-6, F-007
-  Req-6, `docs/ARCHITECTURE.md`, `docs/specs/critical-flows.md`.
+  Req-6, `docs/ARCHITECTURE.md`, `docs/specs/critical-flows.md`. F-015 livré ensuite (Req-5) :
+  la carte d'un ex aequo et le tirage de « Encore égalité » passent par l'écran « désigné »
+  (« Annuler » : au revote, ou au vote complet après un tirage) ; « Retour au vote » est l'action
+  `retourAuVote`.
 - Pièges :
   - L'état `vote` porte déjà `tirage` et `exAequo` (Justicier) : le revote est un troisième cas,
     exclusif des deux autres ; ne pas permettre deux attentes à la fois.

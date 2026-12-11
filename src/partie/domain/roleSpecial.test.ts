@@ -69,7 +69,7 @@ function partie(changements: Partial<Partie> = {}): Partie {
       { role: 'undercover', joueurId: 'j3' },
     ],
     paire: { motCivils: 'chat', motUndercover: 'tigre' },
-    etat: { nom: 'vote', tirage: null },
+    etat: { nom: 'vote' },
     tour: 1,
     eliminations: [],
     rolesSpeciaux: ['justicier', 'fantome'],

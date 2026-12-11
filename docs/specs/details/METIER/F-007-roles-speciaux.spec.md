@@ -153,6 +153,9 @@ bien <nom> » par OUI (F-001 Req-13).
 - Le Justicier tranche à chaque égalité tant qu'il est en vie.
 - Avec l'option « Revote entre les ex aequo » (F-019, amendement du 2026-12-11) : le Justicier en
   vie tranche toujours d'emblée, sans revote ; éliminé ou absent, le revote s'applique.
+- Désigner puis révéler (F-015, amendement du 2026-12-11) : toucher un ex aequo ouvre l'écran
+  « désigné » (mention « Choisi par le Justicier ») au lieu de « Éliminer <nom> ? » ; « Annuler »
+  ramène au vote, le Justicier reste révélé. La cible du Vengeur garde sa confirmation (Req-7).
 
 **Cas limites**
 - Égalité avec moins de 2 joueurs sélectionnés : refusée, raison « Sélectionnez au moins 2 joueurs »

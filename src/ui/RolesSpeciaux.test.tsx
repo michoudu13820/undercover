@@ -62,7 +62,7 @@ async function auVote(noms: string[]) {
 
 async function eliminer(nom: string) {
   await userEvent.click(within(cibles()).getByRole('button', { name: nom }))
-  await userEvent.click(oui())
+  await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
 }
 
 describe('rôles spéciaux à la préparation', () => {
@@ -183,7 +183,7 @@ describe('Justicier', () => {
     ).toEqual(['Alice', 'Bruno'])
 
     await userEvent.click(within(choix).getByRole('button', { name: 'Alice' }))
-    await userEvent.click(oui())
+    await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
 
     expect(screen.getByText('Alice quitte la partie.')).toBeInTheDocument()
     await continuer()
@@ -193,7 +193,8 @@ describe('Justicier', () => {
   })
 
   // req: F-007.Req-6
-  it('NON au choix du Justicier : retour au vote, personne n’est éliminé', async () => {
+  // req: F-015.Req-3
+  it('choix du Justicier annulé : retour au vote, personne n’est éliminé', async () => {
     await auVote(CINQ)
     await egaliteEntre('Alice', 'Bruno')
     await userEvent.click(screen.getByRole('button', { name: 'Le Justicier tranche' }))
@@ -203,7 +204,7 @@ describe('Justicier', () => {
       }),
     )
 
-    await userEvent.click(non())
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
 
     expect(within(cibles()).getAllByRole('button')).toHaveLength(5)
   })

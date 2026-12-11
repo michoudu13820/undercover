@@ -338,3 +338,23 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `src/partie/application/creerPartie.test.ts`, `src/ui/Revote.test.tsx`,
   `src/ui/enumeration.test.ts`, `src/ui/ecrans/Regles.test.tsx` ; e2e `e2e/revote.spec.ts`
   (Chromium, WebKit), écrit mais exécuté à l'intégration de la branche.
+
+## F-015 - Désigner puis révéler (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-015-designer-puis-reveler.spec.md` (ADR 001 amendée, RG-5 ;
+  choix de l'agent : `docs/arbitrages-autonomes.md`).
+- Domaine : état persisté `designation { joueurId, origine: vote | revote | tirage | justicier,
+  revote? }` ; actions `designer`, `reveler` (élimination et tous ses effets), `annulerDesignation`
+  (retour au revote ou au vote complet selon l'origine) ; le tirage d'égalité désigne directement ;
+  `vote.tirage` supprimé ; `eliminer` réservé à la cible du Vengeur ; `retourAuVote` pour le revote.
+- Garde : désignation = joueur en vie, origine connue, ex aequo du revote seulement pour
+  l'origine `revote` ; partie d'avant F-015 en `vote.tirage` reprise sur la désignation « tirage ».
+- Interface : écran `src/ui/ecrans/Designation.tsx` (carte face cachée au gabarit de l'élimination,
+  « <nom> est désigné·e », rôle spécial déjà révélé seulement, mention de l'origine, focus sur
+  « Révéler son rôle », Échap et retour du système = « Annuler », double appui ignoré) ; annonce de
+  l'élimination en `aria-live` ; confirmation « Éliminer <nom> ? » du vote retirée. Textes FR / EN :
+  5 clés ajoutées, `vote.tirage` et `vote.confirmation` retirées ; règles du jeu complétées.
+- Tests : `src/partie/domain/designation.test.ts`, `src/partie/infrastructure/depotPartieEnCours.test.ts`,
+  `src/ui/Designation.test.tsx` ; tests du vote adaptés (domaine et interface) ; e2e
+  `e2e/distribution.spec.ts`, `e2e/roles-speciaux.spec.ts`, `e2e/ergonomie.spec.ts`,
+  `e2e/ecrans-hors-partie.spec.ts`, `e2e/revote.spec.ts` adaptés, exécutés à l'intégration.

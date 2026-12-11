@@ -63,7 +63,9 @@ TestVictoire → Discussion du tour suivant | Terminee(camp gagnant)` (diagramme
 F-001). Rôles spéciaux en option (F-007, ADR 002) : `Vote` attend le choix du Justicier
 (`exAequo`), et `Elimination` du Vengeur passe par `Vengeance` avant `TestVictoire`. Option
 « Revote entre les ex aequo » (F-019) : `Vote` porte les ex aequo du revote en cours (`revote`),
-exclusif du tirage et du choix du Justicier. `Abandonner` est accepté dans tout état sauf `Terminee`. Les transitions sont des fonctions pures
+exclusif du choix du Justicier. Désigner puis révéler (F-015) : l'éliminé du vote (carte, revote,
+tirage, Justicier) passe par `Designation` (rôle caché, « Révéler » ou « Annuler ») avant
+`Elimination`, dont les effets n'arrivent qu'à la révélation. `Abandonner` est accepté dans tout état sauf `Terminee`. Les transitions sont des fonctions pures
 `(etat, action) → etat` ; toute transition invalide est refusée et journalisée. L'interface affiche
 l'écran correspondant à l'état courant : **pas de routeur, pas d'URL par écran**. Les écrans hors
 partie (Accueil, Joueurs, Historique, Classement, Mes paires) sont une navigation locale simple
@@ -80,7 +82,8 @@ fin ou à la préparation, masquée sans être démontée : « Retour à la part
    immédiatement** (écriture synchrone localStorage) → rendu de l'écran correspondant.
 4. **Distribution** : révélation puis masquage par joueur (le mot n'est jamais rendu dans un état
    « masqué »).
-5. **Vote → Élimination** : rôle révélé ; Mr. White éliminé passe par `DevinetteMrWhite`.
+5. **Vote → Désignation → Élimination** : désigné rôle caché (F-015), puis rôle révélé ; Mr. White
+   éliminé passe par `DevinetteMrWhite`.
 6. **Fin** : `ResultatDePartie` (date ISO, joueurs avec rôle et tour d'élimination, paire, camp
    gagnant, éliminations, Mr. White gagnant éventuel - **sans points**) → `enregistrerResultat` →
    partie en cours effacée → points calculés à l'affichage par le barème pur de `classement`

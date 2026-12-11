@@ -38,6 +38,12 @@ describe('règles du jeu', () => {
     ).toBeInTheDocument()
     // req: F-007.Req-11
     expect(screen.getByText(/sauf si le Justicier est en jeu/)).toBeInTheDocument()
+    // req: F-015.Req-6
+    expect(
+      screen.getByText(
+        /il est d’abord désigné, puis son rôle est révélé ; tant qu’il n’est pas révélé, la désignation peut être annulée/,
+      ),
+    ).toBeInTheDocument()
     // req: F-019.Req-6
     expect(
       screen.getByText(
