@@ -40,9 +40,13 @@ src/
     application/     (aucun : le classement est dérivé de l'historique, réinitialisé en
                      effaçant l'historique ; pas de stockage propre)
   sauvegarde/        Contexte « Sauvegarde » (NF-005) : export / import JSON de l'historique et
-                     des paires perso, lecture validée par les gardes, fusion sans doublon
+                     des paires perso, lecture validée par les gardes, fusion sans doublon ;
+                     protection (F-024) : rappel de sauvegarde dû (domaine pur), dépôt
+                     `undercover:protection` (date du dernier export, report du rappel)
   partage/           Noyau partagé minimal : identifiants, Horloge, Aleatoire (ports),
-                     StockageCle-Valeur versionné (adaptateur localStorage commun)
+                     StockageCle-Valeur versionné (adaptateur localStorage commun),
+                     StockagePersistant (NF-003), Installation (F-024 : `beforeinstallprompt`,
+                     `appinstalled`, mode standalone, consigne selon l'agent utilisateur)
   ui/                Écrans React, pilotés par l'état de la machine ; composants ; i18n (useI18n)
   i18n/              Catalogues fr / en
   main.tsx           Composition : instancie les adaptateurs et les injecte (seul point de câblage)
@@ -111,7 +115,8 @@ fin ou à la préparation, masquée sans être démontée : « Retour à la part
   schémas).
 - **Horodatages** : ISO 8601 UTC. Clés : `undercover:partieEnCours`, `undercover:joueursMemorises`, `undercover:reglagesMemorises`,
   `undercover:historique`, `undercover:pairesRecentes`, `undercover:pairesPerso`,
-  `undercover:preferences` (langue, thème), `undercover:corrompu:<clé>:<ISO>`.
+  `undercover:preferences` (langue, thème), `undercover:protection` (F-024 : `dernierExport?`,
+  `rappelReporteLe?`, ISO 8601 ; hors du fichier de sauvegarde), `undercover:corrompu:<clé>:<ISO>`.
 - **Réglages mémorisés** (`undercover:reglagesMemorises`, réglages de la dernière partie lancée,
   repris par la préparation et « Rejouer ») : répartition, rôles spéciaux, `cumulRolesSpeciaux?`
   (F-012), et depuis F-016 / F-017 (ADR 004) `seulementMesPaires?` (booléen), `categories?`
@@ -138,7 +143,9 @@ service worker (`sw.js` non mis en cache) dans `netlify.toml`.
 
 - **Effacement du stockage** par le navigateur (stockage non persistant, iOS après inactivité) :
   historique et classement perdus. Mitigations : `navigator.storage.persist()` après la première
-  partie enregistrée (NF-003) ; export / import JSON depuis l'écran « Sauvegarde » (NF-005).
+  partie enregistrée (NF-003) ; export / import JSON depuis l'écran « Sauvegarde » (NF-005) ;
+  bouton « Installer l'app » (l'app installée échappe à l'effacement d'iOS), rappel d'export après
+  10 parties, « Exporter d'abord » avant d'effacer l'historique, état de protection (F-024).
 - **Quota localStorage** (~5 Mo) : historique borné (voir décisions reportées).
 - **Mise à jour du service worker en pleine partie** : jamais appliquée automatiquement.
 

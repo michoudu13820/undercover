@@ -15,11 +15,13 @@ import { pluriel } from '../pluriel'
 
 interface Props {
   historique: DepotHistorique
+  /** Export de NF-005 proposé avant l'effacement (F-024 Req-5). */
+  surExporter: () => void
   surRetour: () => void
 }
 
 /** Historique des parties (F-003) : liste, détail d'une partie, effacement confirmé. */
-export function Historique({ historique, surRetour }: Props) {
+export function Historique({ historique, surExporter, surRetour }: Props) {
   const { t, lang } = useI18n()
   const [parties, setParties] = useState<ListeDesParties>(() =>
     plusRecentesDAbord(historique.lire()),
@@ -114,6 +116,7 @@ export function Historique({ historique, surRetour }: Props) {
           detail={t('historique.effacer.detail')}
           surOui={effacer}
           surNon={() => setConfirmer(false)}
+          autreAction={{ libelle: t('historique.effacer.exporter'), surAction: surExporter }}
         />
       )}
     </main>

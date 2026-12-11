@@ -1,5 +1,8 @@
 import { useI18n } from '../../i18n/useI18n'
+import type { Installation } from '../../partage/installation'
 import { Bouton } from '../composants/Bouton'
+import { BoutonInstaller } from '../composants/BoutonInstaller'
+import { pluriel } from '../pluriel'
 
 interface Props {
   /** Ouvre la préparation, préremplie par la liste mémorisée (F-001-1). */
@@ -14,6 +17,14 @@ interface Props {
   surSauvegarde: () => void
   /** Ouvre les règles du jeu (UX-006). */
   surRegles: () => void
+  /** Installation de l'app (F-024) : bouton masqué une fois installée. */
+  installation: Installation
+  /** Parties jouées depuis le dernier export quand le rappel est dû (F-024 Req-3), sinon `null`. */
+  rappel: number | null
+  /** Export de NF-005 (date mémorisée). */
+  surExporter: () => void
+  /** « Plus tard » : rappel reporté de 10 parties. */
+  surPlusTard: () => void
 }
 
 /** Accueil hors partie. */
@@ -24,11 +35,28 @@ export function Accueil({
   surMesPaires,
   surSauvegarde,
   surRegles,
+  installation,
+  rappel,
+  surExporter,
+  surPlusTard,
 }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   return (
     <main className="ecran ecran--accueil">
       <h1 className="ecran__titre">{t('accueil.titre')}</h1>
+      {rappel !== null && (
+        <section className="rappel-sauvegarde">
+          <p className="rappel-sauvegarde__texte" role="status">
+            {t(`rappel.texte.${pluriel(lang, rappel)}`, { nombre: String(rappel) })}
+          </p>
+          <div className="rappel-sauvegarde__actions">
+            <Bouton onClick={surPlusTard}>{t('rappel.plusTard')}</Bouton>
+            <Bouton variante="primaire" onClick={surExporter}>
+              {t('rappel.exporter')}
+            </Bouton>
+          </div>
+        </section>
+      )}
       <div className="ecran__actions">
         <Bouton variante="primaire" onClick={surNouvellePartie}>
           {t('accueil.nouvellePartie')}
@@ -41,6 +69,7 @@ export function Accueil({
           <Bouton onClick={surMesPaires}>{t('accueil.mesPaires')}</Bouton>
           <Bouton onClick={surSauvegarde}>{t('accueil.sauvegarde')}</Bouton>
         </div>
+        <BoutonInstaller installation={installation} className="accueil__installer" />
       </div>
     </main>
   )

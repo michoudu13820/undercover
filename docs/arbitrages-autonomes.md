@@ -1,4 +1,4 @@
-# Arbitrages autonomes - à relire
+# Arbitrages autonomes - validés par l'utilisateur le 2026-12-11
 
 Session autonome du 2026-12-10 : l'utilisateur a délégué à l'agent toutes les questions ouvertes
 des fiches F-015 à F-024. Chaque choix ci-dessous a été tranché par la recommandation la plus
@@ -8,6 +8,9 @@ la spec et ce fichier seront mis à jour avant l'implémentation.
 
 Les décisions déjà prises par l'utilisateur le 2026-12-10 ne sont pas reprises ici (voir le
 Contexte de chaque spec).
+
+**Validation** : l'utilisateur a relu cette liste le 2026-12-11 et validé tous les choix tels quels
+(« c'est parfait ») ; les items restants sont implémentés sur cette base.
 
 ## F-020 - Bilan de soirée
 
@@ -40,6 +43,24 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
   décochée, `niveau` s'il est choisi, `seulementMesPaires` si coché et des paires perso existent).
 - « Rejouer » avec un filtre devenu vide : refus générique (« aucune paire ») et la raison du
   filtre sous « Lancer ».
+
+### F-024 - livré le 2026-12-11 (branche `feat/f-024-proteger-installer`, non commité)
+- Sans navigateur (tests), le port `Installation` est inerte : jamais installée, consigne générique.
+- Après l'invite native (acceptée, refusée ou en erreur), l'événement est jeté ; un refus donne la
+  consigne générique même sur Samsung Internet ou Edge (pas de consigne par navigateur Chromium).
+- Pendant l'invite native, l'état reste « invite » : un deuxième appui ne rouvre rien (pas de feuille).
+- Feuille de consigne : retour du système géré par une entrée d'historique propre à la feuille,
+  qui ne quitte jamais l'écran (accueil ou Sauvegarde) ; un seul élément focalisable (« Fermer »).
+- iOS : l'étape « Ajouter » n'a pas d'illustration (texte seul) ; icônes Partager, ajout et ⋮ en SVG maison.
+- Bandeau : texte au vouvoiement de la spec, même sans export jamais fait (« depuis votre dernière
+  sauvegarde ») ; boutons « Plus tard » puis « Exporter » (primaire), au-dessus des boutons.
+- « Plus tard » mémorise la date du report : le bandeau revient quand 10 parties sont datées après
+  elle (et au moins 10 après le dernier export) ; le nombre affiché compte depuis le dernier export.
+- Écriture de la date refusée : l'export ou le report vaut pour la session (bandeau masqué), le
+  rappel revient au prochain lancement.
+- Date du dernier export lisible seulement au format ISO (`AAAA-MM-JJTHH:MM…`), sinon mise de côté.
+- Ligne « Stockage protégé » affichée une fois la réponse du navigateur reçue (pas d'état d'attente).
+- « Exporter d'abord » : bouton pleine largeur au-dessus de NON / OUI ; le focus reste sur NON à l'ouverture.
 
 ## F-017 - Seulement mes paires
 

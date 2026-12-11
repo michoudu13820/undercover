@@ -290,3 +290,29 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Tests : `src/mots/infrastructure/banqueIntegree.test.ts`, `src/mots/domain/filtreDePaires.test.ts`,
   `src/historique/infrastructure/depotJoueursMemorises.test.ts`, `src/ui/SectionMots.test.tsx`,
   e2e `e2e/mots.spec.ts` (Chromium, WebKit).
+
+## F-024 - Protéger l'historique et installer l'app (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-024-proteger-historique-installer.spec.md` (choix de l'agent
+  à relire : `docs/arbitrages-autonomes.md`).
+- Port `Installation` (`src/partage/installation.ts`), adaptateur `installationNavigateur.ts` créé
+  dans `main.tsx` avant le rendu : `beforeinstallprompt` capté (`preventDefault`), invite native
+  unique, `appinstalled`, `display-mode: standalone` / `navigator.standalone`, consigne selon
+  l'agent utilisateur (iOS et iPad en site de bureau, Firefox Android, générique).
+- Bouton « Installer l'app » sur l'accueil (sous les autres) et l'écran Sauvegarde, masqué une fois
+  l'app installée ; feuilles de consigne en dialogue modal (SVG maison décoratifs, focus piégé,
+  Échap, « Fermer », retour du système), focus rendu au bouton.
+- Rappel de sauvegarde (domaine pur `src/sauvegarde/domain/protection.ts`) : bandeau `role="status"`
+  sur l'accueil après 10 parties datées après le dernier export, « Exporter » / « Plus tard »
+  (report de 10 parties) ; dépôt `undercover:protection`, écriture refusée journalisée
+  `protection.memoriser`.
+- Écran Sauvegarde : dernière sauvegarde, app installée, stockage protégé (`estPersistant()` ajouté
+  au port NF-003, « inconnu » si absent ou en erreur) ; « Exporter d'abord » dans la confirmation
+  d'effacement de l'historique. Textes FR / EN : 22 clés par catalogue.
+- Tests : `src/partage/installationNavigateur.test.ts`, `src/partage/stockagePersistant.test.ts`,
+  `src/sauvegarde/domain/protection.test.ts`, `src/sauvegarde/application/protection.test.ts`,
+  `src/ui/Installation.test.tsx`, `src/ui/RappelSauvegarde.test.tsx`,
+  `src/ui/ecrans/Sauvegarde.test.tsx`, `src/ui/ecrans/Historique.test.tsx`, e2e
+  `e2e/installation.spec.ts` (Chromium, WebKit ; invite native simulée).
+- Limites : l'invite native et la consigne iOS restent à vérifier sur un Android et un iPhone
+  réels ; la date du dernier export marque l'appui, pas la conservation du fichier.
