@@ -38,7 +38,7 @@ async function eliminerChloe(page: Page) {
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: 'Chloé' })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await expect(page.getByRole('heading', { name: 'Élimination' })).toBeVisible()
 }
 

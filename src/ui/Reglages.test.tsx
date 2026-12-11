@@ -306,9 +306,8 @@ async function eliminerChloe() {
       name: 'Chloé',
     }),
   )
-  await userEvent.click(
-    within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Oui' }),
-  )
+  // F-015 : la désignation remplace la confirmation, le rôle se révèle à la demande.
+  await userEvent.click(screen.getByRole('button', { name: 'Révéler son rôle' }))
 }
 
 describe('vibrations pendant la partie', () => {

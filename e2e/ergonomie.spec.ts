@@ -889,7 +889,7 @@ test('historique : le nombre de joueurs à droite de la date, les mots sur toute
     .getByRole('list', { name: 'Désigner l’éliminé' })
     .getByRole('button', { name: 'Chloé' })
     .click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Révéler son rôle' }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByRole('button', { name: 'Accueil' }).click()
   await page.getByRole('button', { name: 'Historique' }).click()
