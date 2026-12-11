@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n/useI18n'
 import type { Installation } from '../../partage/installation'
+import { VERSION_APP } from '../../partage/version'
 import { Bouton } from '../composants/Bouton'
 import { BoutonInstaller } from '../composants/BoutonInstaller'
 import { pluriel } from '../pluriel'
@@ -82,6 +83,8 @@ export function Accueil({
         </div>
         <BoutonInstaller installation={installation} className="accueil__installer" />
       </div>
+      {/* F-025 Req-3 : mention discrète, non interactive, toujours en dernier. */}
+      <p className="accueil__version">{t('apropos.version', { version: VERSION_APP })}</p>
     </main>
   )
 }

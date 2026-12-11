@@ -530,3 +530,24 @@ Rapport : `docs/audits/2026-12-11-accessibility.md` (constats 🟡, WCAG 2.2 AA)
   branche non couverte qui abaissait la couverture globale sous 100 %).
 - Limites : annonces non vérifiées avec un vrai lecteur d'écran (VoiceOver iOS, TalkBack) ;
   pas d'e2e ajouté (comportements couverts au niveau composant).
+
+## F-025 - Version de l'application et journal des versions (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-025-version-et-changelog.spec.md` (choix de l'agent et plan
+  de versions dans ses Notes).
+- Version figée au build : `vite.config.ts` injecte `__APP_VERSION__` (`version` de
+  `package.json`) et `__APP_COMMIT__` (`git rev-parse --short=7 HEAD`, vide hors git ; `231c45f`
+  fixe en test) ; `src/partage/version.ts` (`formaterVersion`, `VERSION_APP`) : commit absent ou
+  invalide → numéro seul, commit long raccourci à 7 caractères.
+- Réglages : section « À propos » (`h2`) en bas, version et lien « Journal des versions » vers
+  `CHANGELOG.md` sur GitHub (nouvel onglet, `noopener noreferrer`, nom accessible signalant
+  l'onglet) ; accueil : mention discrète en dernier, non interactive. Textes FR / EN : 4 clés par
+  catalogue.
+- `CHANGELOG.md` à la racine (Keep a Changelog 1.1.0, semver, en français) : `[Non publié]` puis
+  1.0.0 à 1.6.0 reconstituées ; `package.json` passé de 0.0.0 à 1.6.0.
+- Tests : `src/partage/version.test.ts`, `src/ui/Version.test.tsx`,
+  `src/test/journalDesVersions.test.ts` (structure du journal et cohérence avec `package.json`,
+  cas refusés sur journaux fabriqués, chaque règle vue rouge sur un mutant) ; e2e
+  `e2e/version.spec.ts` (Chromium, WebKit).
+- Limites : aucun tag `vX.Y.Z` ni GitHub Release (à décider par l'utilisateur) ; la prochaine
+  livraison sur `main` publie `[Non publié]` en 1.7.0 (skill `changelog`).

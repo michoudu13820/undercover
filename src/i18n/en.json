@@ -391,6 +391,10 @@
   "reglages.erreur.quota": "Setting not saved: storage is full.",
   "reglages.erreur.autre": "Setting not saved: the browser storage is unavailable.",
   "reglages.retour": "Back",
+  "apropos.titre": "About",
+  "apropos.version": "Version {version}",
+  "apropos.journal": "Changelog",
+  "apropos.nouvelOnglet": "(opens in a new tab)",
   "sauvegarde.exporte": "File {nom} saved to your downloads.",
   "mesPaires.retiree": "Pair “{paire}” removed.",
   "mesPaires.annuler": "Undo"

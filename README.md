@@ -24,6 +24,8 @@ En ligne : https://undercover-telephone.netlify.app
 - Réglages : langue (FR / EN), thème clair / sombre / système, taille du texte, animations
   réduites, vibrations.
 - Sauvegarde : export / import JSON, rappel d'export, bouton « Installer l'app ».
+- Version en service affichée en bas de l'accueil et dans Réglages → « À propos », avec un lien
+  vers le journal des versions.
 - Accessibilité visée : WCAG 2.2 AA (navigation clavier, lecteurs d'écran, couleurs forcées).
 
 ## Lancer l'application
@@ -89,6 +91,21 @@ occupe déjà, choisir d'autres ports : `E2E_PORT=5183 E2E_PORT_PRODUCTION=4183 
 Avant chaque `git push`, le hook `.githooks/pre-push` rejoue les contrôles de la CI (lint,
 conventions, typage, tests et couverture, audit des dépendances, build, e2e si le code change) et
 refuse le push en cas d'échec.
+
+## Versions
+
+- **Où voir la version** : en bas de l'accueil et dans Réglages → « À propos », sous la forme
+  « Version 1.6.0 (231c45f) » : numéro de `package.json` et commit court du build, figés au build
+  par `vite.config.ts` (sans commit hors d'un dépôt git). Une app installée garde l'ancienne
+  version tant que la mise à jour n'est pas appliquée sur l'accueil.
+- **Ce que contient chaque version** : `CHANGELOG.md` (format Keep a Changelog, semver), lien
+  « Journal des versions » dans l'app.
+- **Publier une version** : chaque changement visible ajoute sa ligne sous `## [Non publié]` ;
+  avant une livraison sur `main`, renommer `[Non publié]` en `## [X.Y.Z] - AAAA-MM-JJ`, rouvrir un
+  `## [Non publié]` vide au-dessus et passer `version` de `package.json` au même `X.Y.Z`
+  (`npm version X.Y.Z --no-git-tag-version`), dans le commit livré. Nouveauté → mineure,
+  corrections seules → correctif, données incompatibles → majeure. Un test
+  (`src/test/journalDesVersions.test.ts`) bloque la CI si le journal et `package.json` divergent.
 
 ## Déploiement
 
