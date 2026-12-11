@@ -4,7 +4,7 @@ title: Rôles spéciaux (Fantôme, Vengeur, Justicier)
 category: Metier
 priority: Should-Have
 complexity: Complexe
-status: DONE
+status: Livré
 depends_on: [F-001, F-003, F-004, NF-004, NF-005]
 ---
 

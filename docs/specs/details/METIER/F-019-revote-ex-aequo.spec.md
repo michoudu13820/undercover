@@ -4,7 +4,7 @@ title: Revote entre les ex aequo (option au lancement)
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: DONE
+status: Livré
 depends_on: [F-001, F-007]
 ---
 
@@ -22,7 +22,7 @@ depends_on: [F-001, F-007]
   **tirage au sort reste le défaut** ; la décision amende l'ADR 001 et RG-5 (amendement du
   2026-12-10 de l'ADR 001, RG-5 réécrite dans `docs/CONTEXT.md`).
 - Les autres questions de la fiche ont été déléguées à l'agent le 2026-12-10 : choix listés dans
-  les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur.
+  les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11.
 - F-015 (désigner puis révéler) change la confirmation de l'éliminé sur le même écran ; cette spec
   décrit le revote avec la confirmation actuelle, et F-015 s'y applique ensuite (voir Req-5).
 - Références : `docs/CONTEXT.md` (RG-4, RG-5, RG-10, Égalité, Revote), ADR 001 (amendement
@@ -87,6 +87,8 @@ depends_on: [F-001, F-007]
   **parmi les ex aequo du revote**, puis « Tirer au sort » : l'app tire l'éliminé parmi eux, comme
   aujourd'hui. Il n'y a **jamais de second revote**.
 - Après ce tirage, la confirmation et son NON suivent F-001 Req-6 (NON : retour au vote complet).
+  Amendé le 2026-12-11 : depuis F-015, le tiré au sort est désigné (Req-5) ; « Annuler » ramène
+  au vote complet.
 
 **Cas limites**
 - Moins de 2 joueurs sélectionnés à « Encore égalité » : tirage refusé, même raison.
@@ -161,16 +163,23 @@ depends_on: [F-001, F-007]
 
 ### Workflow
 
+Amendé le 2026-12-11 (aligné sur `src/partie/domain/partie.ts`) : depuis F-015, le tirage
+désigne directement le joueur tiré (état `designation`, origine « tirage ») ; l'état `Tirage`
+avec OUI / NON de la version du 2026-12-10 n'existe plus (`vote.tirage` supprimé). Le choix du
+Justicier et le revote restent des variantes de l'état `vote` (`exAequo`, `revote`).
+
 ```mermaid
 stateDiagram-v2
   Vote --> Vote_Revote: égalité, option cochée, pas de Justicier en vie
   Vote --> ChoixJusticier: égalité, Justicier en vie
-  Vote --> Tirage: égalité, option décochée, pas de Justicier en vie
-  Vote_Revote --> Elimination: carte d'un ex aequo (+ confirmation / désignation F-015)
-  Vote_Revote --> Tirage: encore égalité (≥ 2 parmi les ex aequo)
+  Vote --> Designation: égalité, option décochée, pas de Justicier en vie (tirage au sort)
+  ChoixJusticier --> Designation: carte d'un ex aequo
+  Vote_Revote --> Designation: carte d'un ex aequo
+  Vote_Revote --> Designation: encore égalité (≥ 2 parmi les ex aequo, tirage au sort)
   Vote_Revote --> Vote: retour au vote
-  Tirage --> Elimination: OUI
-  Tirage --> Vote: NON
+  Designation --> Elimination: révéler
+  Designation --> Vote_Revote: annuler, désignation par une carte au revote
+  Designation --> Vote: annuler, désignation par un tirage
 ```
 
 ### API
@@ -294,7 +303,8 @@ Coverage attendue : 80 % des lignes modifiées.
   `retourAuVote`.
 - Pièges :
   - L'état `vote` porte déjà `tirage` et `exAequo` (Justicier) : le revote est un troisième cas,
-    exclusif des deux autres ; ne pas permettre deux attentes à la fois.
+    exclusif des deux autres ; ne pas permettre deux attentes à la fois. (2026-12-11 : `tirage`
+    supprimé par F-015 ; restent `exAequo` et `revote`, exclusifs.)
   - `testerVictoire` cherche le dernier éliminé « au vote » (ni Vengeur, ni destin) : l'éliminé au
     revote doit en être un.
   - Amender F-001 Req-6, F-007 Req-6 et l'écran « Règles du jeu » à la livraison.
@@ -302,7 +312,7 @@ Coverage attendue : 80 % des lignes modifiées.
   `docs/specs/critical-flows.md` au démarrage de l'implémentation (ligne non ajoutée ici pour ne pas
   bloquer la gate de la branche F-020 en cours), avec l'e2e de la section Tests.
 - Décisions de l'utilisateur (2026-12-10) : voir Contexte ; amendement de l'ADR 001 et RG-5.
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **Égalité au revote** : tirage au sort parmi les ex aequo du revote, sélectionnés de nouveau ;
      **un seul revote**, jamais « personne n'est éliminé ».
   2. **Justicier en vie** : il tranche **d'emblée**, pas de revote (son pouvoir reste intact et le

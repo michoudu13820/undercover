@@ -21,7 +21,9 @@ depends_on: [F-001, F-003]
 ## Objectifs
 
 - ✅ Voir le total des points de chaque joueur, du premier au dernier
-- 🚫 Hors périmètre : classement par période, statistiques par rôle
+- 🚫 Hors périmètre : classement par période ; statistiques par rôle (amendé le
+  2026-12-11 : livrées par F-021 dans la fiche joueur,
+  `docs/specs/details/METIER/F-021-statistiques-titres-joueur.spec.md`)
 
 ## Exigences fonctionnelles
 

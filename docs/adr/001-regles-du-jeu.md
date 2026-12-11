@@ -16,7 +16,10 @@ une règle unique pour spécifier et tester la machine à états de la partie.
   11-15 → 3 + 1 ; 16-20 → 4 + 2. Réglable avant le lancement : au moins 1 infiltré et au moins
   2 Civils ; plus de Civils que d'infiltrés n'est qu'un conseil (amendé le 2026-12-07, F-008 ;
   d'abord « strictement plus de Civils que d'infiltrés », bloquant).
-- Révélation du mot après la confirmation « Je confirme, je suis bien <nom> » (OUI / NON).
+- Distribution : chaque joueur choisit une carte face cachée et y découvre son mot, sans
+  confirmation d'identité ; « Je confirme, je suis bien <nom> » (OUI / NON) ne sert plus qu'à
+  revoir son mot pendant la partie (amendé le 2026-12-11, voir l'amendement plus bas ; d'abord
+  « Révélation du mot après la confirmation « Je confirme, je suis bien <nom> » (OUI / NON) »).
 - Au 1er tour, l'app tire au sort le premier joueur à parler (jamais Mr. White) ; aux tours
   suivants, c'est le voisin de gauche de l'éliminé au vote (joueur en vie suivant dans la liste,
   Mr. White compris) ; puis l'ordre de la liste (amendé le 2026-12-07, F-009 ; d'abord un tirage à
@@ -65,3 +68,18 @@ spec `docs/specs/details/METIER/F-015-designer-puis-reveler.spec.md`) :
   <nom> ? » (même nombre d'appuis) et s'annule sans effet avant la révélation. L'élimination et
   ses effets n'ont lieu qu'à la révélation.
 - La cible du Vengeur garde sa confirmation ; le lié de Cupidon reste emporté sans choix (ADR 002).
+
+## Amendement du 2026-12-11 : distribution par carte, sans confirmation d'identité
+
+Alignement de l'ADR sur des décisions de l'utilisateur déjà appliquées par la spec F-001 et le
+code (`src/partie/domain/partie.ts`, `src/ui/ecrans/Distribution.tsx`,
+`src/ui/composants/TuilesJoueurs.tsx`), signalé par la passe de cohérence du 2026-12-11
+(`docs/audits/2026-12-11-docs-update.md`) :
+- **Décision du 2026-12-03** (F-001 Req-4) : l'app n'attribue aucun rôle ; chaque joueur choisit
+  une carte face cachée, découvre son mot puis la recache. Pas de confirmation « Je confirme, je
+  suis bien <nom> » à la distribution.
+- **Décisions du 2026-12-07** (F-010, UX-011) : ordre de choix des cartes tiré au sort au
+  lancement ; à chaque joueur, une pop-up affiche son prénom et « C'est moi », qui seule la ferme
+  et active les cartes.
+- La confirmation « Je confirme, je suis bien <nom> » (OUI / NON) est gardée pour **revoir son
+  mot** pendant le tour de parole (F-001 Req-13, décision du 2026-12-03).

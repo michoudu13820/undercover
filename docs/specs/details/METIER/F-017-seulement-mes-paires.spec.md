@@ -4,7 +4,7 @@ title: Jouer seulement avec mes paires (option de préparation)
 category: Metier
 priority: Should-Have
 complexity: Facile
-status: DONE
+status: Livré
 depends_on: [F-002]
 ---
 
@@ -22,7 +22,7 @@ depends_on: [F-002]
   (fiche `docs/specs/proposals/jouer-avec-mes-paires.md`).
 - Décision de l'utilisateur (2026-12-10) : une case « Seulement mes paires » à la préparation.
   Toutes les autres questions de la fiche ont été déléguées à l'agent le 2026-12-10 : ses choix
-  sont listés dans les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur.
+  sont listés dans les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11.
 - Même étape que F-016 (catégories et niveaux) : les deux réglages vivent dans la même section
   « Mots » de la préparation, décrite ici et dans la spec F-016.
 - Références : `docs/CONTEXT.md` (Paire de mots, RG-2), specs F-001 (Req-3), F-002, F-016,
@@ -276,7 +276,7 @@ Coverage attendue : 80 % des lignes modifiées.
 - Flux critique : non (réglage de tirage, sans donnée nouvelle) ; le flux « Partie complète »
   reste couvert par son e2e. Un e2e est demandé (Tests).
 - Décision de l'utilisateur (2026-12-10) : case « Seulement mes paires » à la préparation.
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **Minimum** : 1 paire perso suffit ; sans paire perso, la case est **affichée désactivée
      avec sa raison** (convention du projet : un contrôle indisponible dit pourquoi), pas masquée.
   2. **Paires épuisées** : le cycle recommence (règle actuelle de F-001 Req-3), jamais de blocage ;

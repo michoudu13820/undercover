@@ -4,7 +4,7 @@ title: Renommer ou fusionner un joueur du classement (réécriture de l'historiq
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: DONE
+status: Livré
 depends_on: [F-003, F-004, NF-005]
 ---
 
@@ -21,7 +21,7 @@ depends_on: [F-003, F-004, NF-005]
 - Décision de l'utilisateur (2026-12-10) : **réécriture de l'historique** (pas de table d'alias),
   **confirmée**, avec un **export proposé avant**. Décision consignée dans l'ADR 003.
 - Les autres questions de la fiche ont été déléguées à l'agent le 2026-12-10 : choix listés dans
-  les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur.
+  les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11.
 - F-021 (statistiques et titres) ouvrira la même **fiche joueur** depuis le classement : F-023 la
   crée avec les actions, F-021 l'enrichit.
 - Références : `docs/CONTEXT.md` (Joueur, Classement, Fiche joueur, Renommage, Fusion), ADR 003,
@@ -301,7 +301,7 @@ Coverage attendue : 80 % des lignes modifiées.
   déclaré dans `docs/specs/critical-flows.md` à la livraison (2026-12-11), avec l'e2e de la
   section Tests.
 - Décision de l'utilisateur (2026-12-10) : réécriture, confirmée, export proposé avant (ADR 003).
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **Fusion interdite** entre deux joueurs présents dans une même partie, raison et date
      affichées.
   2. **Pas d'annulation** : irréversible, l'export proposé avant (« Exporter d'abord ») est le

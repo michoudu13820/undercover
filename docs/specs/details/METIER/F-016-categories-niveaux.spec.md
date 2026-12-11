@@ -4,7 +4,7 @@ title: Catégories et niveau de difficulté des paires, choisis à la préparati
 category: Metier
 priority: Should-Have
 complexity: Complexe
-status: DONE
+status: Livré
 depends_on: [F-001, F-002, NF-004]
 ---
 
@@ -28,7 +28,7 @@ depends_on: [F-001, F-002, NF-004]
      ensuite.
   3. La banque peut être **enrichie** de nouvelles paires.
 - Les autres questions de la fiche ont été déléguées à l'agent le 2026-12-10 : choix listés dans
-  les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur.
+  les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11.
 - Même étape que F-017 (« Seulement mes paires ») : section « Mots » commune de la préparation.
 - Références : `docs/CONTEXT.md` (Paire de mots, Catégorie, Niveau), specs F-001 (Req-3), F-002,
   F-017, NF-004, ADR 004.
@@ -328,7 +328,7 @@ Coverage attendue : 80 % des lignes modifiées.
 - Flux critique : non (réglage de tirage) ; le flux « Partie complète » reste couvert. Un e2e est
   demandé (Tests).
 - Décisions de l'utilisateur (2026-12-10) : décisions 1 à 3 du Contexte.
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **11 catégories** identiques en FR et EN (tableau de Req-1), dont `divers` pour ce qui ne
      rentre nulle part ; une seule catégorie par paire.
   2. **3 niveaux** facile / normal / subtil (EN : Easy / Normal / Tricky), critères de Req-1.
