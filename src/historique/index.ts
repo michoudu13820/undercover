@@ -8,6 +8,7 @@ export {
   type JoueurDuResultat,
   type ResultatDePartie,
   type RoleJoueur,
+  type RoleSpecialJoueur,
   plusRecentesDAbord,
   estHistorique,
 } from './domain/resultatDePartie'

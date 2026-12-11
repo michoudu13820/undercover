@@ -62,6 +62,20 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Ligne « Stockage protégé » affichée une fois la réponse du navigateur reçue (pas d'état d'attente).
 - « Exporter d'abord » : bouton pleine largeur au-dessus de NON / OUI ; le focus reste sur NON à l'ouverture.
 
+### F-021 - livré le 2026-12-11 (branche `feat/f-021-f-023-fiche-joueur`)
+- La fiche joueur (F-023 Req-1) est livrée avec F-021 : cartes « Depuis toujours », suite du
+  classement et joueurs du podium « Ce soir » sont des boutons « Fiche d’Alice » (EN « Profile of
+  Alice »), qui gardent leur contenu visible ; la fiche remplace l'écran Classement, « Retour » le
+  retrouve sur l'onglet quitté.
+- Statistiques en liste « libellé : valeur » : Parties, Points, Victoires « 2 (67 %) », Victoires en
+  Civil, Victoires en infiltré, Rôles tenus « Civil : 2 · Undercover : 1 · Mr. White : 0 »,
+  Éliminé au 1er tour, Parties finies en vie, Devinettes réussies, Rôles spéciaux tenus « Fantôme :
+  1 · Vengeur : 2 » (ordre fixe Fantôme, Vengeur, Justicier, Cupidon).
+- Rôles spéciaux cumulés (F-012) : chaque rôle tenu dans une partie compte une fois.
+- Mention : « Sur 1 partie enregistrée… » au singulier ; la complétion « Les plus anciennes… »
+  s'affiche dès que l'historique compte 200 parties (plafond).
+- Titres dans l'ordre du tableau de la spec ; le nombre affiché est celui du détenteur.
+
 ## F-017 - Seulement mes paires
 
 Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md`

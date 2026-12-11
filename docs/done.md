@@ -316,3 +316,21 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `e2e/installation.spec.ts` (Chromium, WebKit ; invite native simulée).
 - Limites : l'invite native et la consigne iOS restent à vérifier sur un Android et un iPhone
   réels ; la date du dernier export marque l'appui, pas la conservation du fichier.
+
+## F-021 - Statistiques et titres par joueur (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-021-statistiques-titres-joueur.spec.md` (choix validés par
+  l'utilisateur le 2026-12-11 : `docs/arbitrages-autonomes.md`).
+- Domaine pur `src/classement/domain/statistiques.ts` : `statistiquesDe(historique, cle)`
+  (parties, points, victoires et taux arrondi, victoires en Civil / en infiltré, rôles tenus,
+  éliminations au 1er tour, parties finies en vie, devinettes, rôles spéciaux tenus, cumul F-012
+  compris) et `titres(historique)` (5 règles déclaratives critère + minimum, ex aequo partagés,
+  cumulables), sur `pointsDe` et la clé de joueur du classement ; rien n'est stocké.
+- Fiche joueur `src/ui/ecrans/FicheJoueur.tsx` : cartes du classement et joueurs du podium en
+  boutons (« Fiche d’Alice »), statistiques en liste de définitions, mention du nombre de parties
+  enregistrées (complétée à 200), section « Titres » absente sans titre ; « Retour » ramène à
+  l'onglet quitté. La fiche porte aussi F-023 Req-1 (actions ajoutées par F-023).
+- Textes FR / EN : 36 clés par catalogue, nombres accordés.
+- Tests : `src/classement/domain/statistiques.test.ts`, `src/ui/ecrans/FicheJoueur.test.tsx`, e2e
+  `e2e/fiche-joueur.spec.ts::fiche joueur ouverte depuis le classement` (Chromium, WebKit ; écrit,
+  exécuté à l'intégration).

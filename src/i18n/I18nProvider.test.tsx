@@ -98,4 +98,7 @@ const NEUTRES = new Set([
   // F-016 Req-1 : niveau « Normal » identique en EN ; gabarit du résumé sans mot.
   'mots.niveau.normal',
   'mots.resume.filtre',
+  // F-021 : « Points » identique en EN ; séparateur des valeurs de la fiche.
+  'fiche.stat.points',
+  'fiche.stat.separateur',
 ])

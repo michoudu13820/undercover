@@ -2,14 +2,18 @@ import { useId, useMemo, useState } from 'react'
 import {
   bilanDeSoiree,
   calculerClassement,
+  cleDuJoueur,
   type BilanDeSoiree,
   type LigneClassement,
 } from '../../classement'
 import type { Historique } from '../../historique'
+import { deNom } from '../../i18n/elision'
 import { useI18n } from '../../i18n/useI18n'
 import type { Horloge } from '../../partage/horloge'
 import { Bouton } from '../composants/Bouton'
+import { remonterEnHaut } from '../defilement'
 import { pluriel } from '../pluriel'
+import { FicheJoueur } from './FicheJoueur'
 
 interface Props {
   historique: Historique
@@ -37,12 +41,32 @@ export function Classement({ historique, horloge, depuisLaPartie = false, surRet
   )
   const id = useId()
   const idOnglet = (o: Onglet) => `${id}-${o}`
+  // Fiche joueur ouverte (F-021, F-023), par clé de joueur ; l'onglet quitté reste en mémoire.
+  const [fiche, setFiche] = useState<string | null>(null)
+  const toujours = useMemo(() => calculerClassement(historique), [historique])
+  const ouvrirFiche = (cle: string | null) => {
+    setFiche(cle)
+    remonterEnHaut()
+  }
 
   const choisir = (suivant: Onglet) => {
     if (suivant === 'ceSoir') setInstant(horloge.maintenant())
     setOnglet(suivant)
   }
 
+  const ligneDeLaFiche = toujours.find((ligne) => cleDuJoueur(ligne.nom) === fiche)
+  if (fiche !== null && ligneDeLaFiche) {
+    return (
+      <FicheJoueur
+        historique={historique}
+        cle={fiche}
+        nom={ligneDeLaFiche.nom}
+        surRetour={() => ouvrirFiche(null)}
+      />
+    )
+  }
+
+  const surFiche = (ligne: LigneClassement) => ouvrirFiche(cleDuJoueur(ligne.nom))
   return (
     <main className="ecran ecran--classement">
       <h1 className="ecran__titre">{t('classement.titre')}</h1>
@@ -64,9 +88,9 @@ export function Classement({ historique, horloge, depuisLaPartie = false, surRet
       </div>
       <div id={`${id}-panneau`} role="tabpanel" aria-labelledby={idOnglet(onglet)}>
         {onglet === 'ceSoir' ? (
-          <CeSoir bilan={bilan} surVoirToujours={() => choisir('toujours')} />
+          <CeSoir bilan={bilan} surVoirToujours={() => choisir('toujours')} surFiche={surFiche} />
         ) : (
-          <DepuisToujours historique={historique} />
+          <DepuisToujours lignes={toujours} surFiche={surFiche} />
         )}
       </div>
       <div className="ecran__actions ecran__actions--fixes">
@@ -78,26 +102,47 @@ export function Classement({ historique, horloge, depuisLaPartie = false, surRet
   )
 }
 
-function DepuisToujours({ historique }: { historique: Historique }) {
+type SurFiche = (ligne: LigneClassement) => void
+
+function DepuisToujours({
+  lignes,
+  surFiche,
+}: {
+  lignes: readonly LigneClassement[]
+  surFiche: SurFiche
+}) {
   const { t } = useI18n()
-  const lignes = useMemo(() => calculerClassement(historique), [historique])
   if (lignes.length === 0) return <p className="ecran__vide">{t('classement.vide')}</p>
   return (
     <ol className="classement__lignes" aria-label={t('classement.liste')}>
       {lignes.map((ligne) => (
-        <CarteClassement key={ligne.nom} ligne={ligne} />
+        <CarteClassement key={ligne.nom} ligne={ligne} surFiche={surFiche} />
       ))}
     </ol>
   )
 }
 
-function CarteClassement({ ligne }: { ligne: LigneClassement }) {
+/** Libellé accessible des cartes : « Fiche d’Alice » (F-023, accessibilité). */
+function useNomDeFiche() {
+  const { t } = useI18n()
+  return (nom: string) => t('classement.fiche.ouvrir', { nom, deNom: deNom(nom) })
+}
+
+function CarteClassement({ ligne, surFiche }: { ligne: LigneClassement; surFiche: SurFiche }) {
   const { rang, nom } = ligne
+  const nomDeFiche = useNomDeFiche()
   return (
-    <li className={`carte-classement${rang === 1 ? ' carte-classement--premier' : ''}`}>
-      <span className="carte-classement__rang">{rang}</span>
-      <span className="carte-classement__nom">{nom}</span>
-      <PointsEtDetail ligne={ligne} classe="carte-classement" />
+    <li>
+      <button
+        type="button"
+        className={`carte-classement${rang === 1 ? ' carte-classement--premier' : ''}`}
+        aria-label={nomDeFiche(nom)}
+        onClick={() => surFiche(ligne)}
+      >
+        <span className="carte-classement__rang">{rang}</span>
+        <span className="carte-classement__nom">{nom}</span>
+        <PointsEtDetail ligne={ligne} classe="carte-classement" />
+      </button>
     </li>
   )
 }
@@ -126,11 +171,14 @@ const MARCHES = [1, 2, 3] as const
 function CeSoir({
   bilan,
   surVoirToujours,
+  surFiche,
 }: {
   bilan: BilanDeSoiree | null
   surVoirToujours: () => void
+  surFiche: SurFiche
 }) {
   const { t, lang } = useI18n()
+  const nomDeFiche = useNomDeFiche()
   const idFaits = useId()
   if (!bilan) {
     return (
@@ -163,11 +211,18 @@ function CeSoir({
               </span>
               <ul className="podium__joueurs">
                 {joueurs.map((ligne) => (
-                  <li key={ligne.nom} className="podium__joueur">
-                    <span className="podium__nom" data-testid="nom-podium">
-                      {ligne.nom}
-                    </span>
-                    <PointsEtDetail ligne={ligne} classe="podium" />
+                  <li key={ligne.nom}>
+                    <button
+                      type="button"
+                      className="podium__joueur"
+                      aria-label={nomDeFiche(ligne.nom)}
+                      onClick={() => surFiche(ligne)}
+                    >
+                      <span className="podium__nom" data-testid="nom-podium">
+                        {ligne.nom}
+                      </span>
+                      <PointsEtDetail ligne={ligne} classe="podium" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -178,7 +233,7 @@ function CeSoir({
       {suite.length > 0 && (
         <ol className="classement__lignes" aria-label={t('bilan.suite')}>
           {suite.map((ligne) => (
-            <CarteClassement key={ligne.nom} ligne={ligne} />
+            <CarteClassement key={ligne.nom} ligne={ligne} surFiche={surFiche} />
           ))}
         </ol>
       )}

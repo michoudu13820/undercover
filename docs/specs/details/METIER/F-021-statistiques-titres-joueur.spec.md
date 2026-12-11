@@ -4,7 +4,7 @@ title: Statistiques et titres par joueur (fiche joueur)
 category: Metier
 priority: Nice-to-Have
 complexity: Moyen
-status: TODO
+status: DONE
 depends_on: [F-003, F-004, F-023]
 ---
 
@@ -28,9 +28,9 @@ depends_on: [F-003, F-004, F-023]
 
 ## Objectifs
 
-- ⏳ Voir dans la fiche joueur ses statistiques détaillées depuis toujours
-- ⏳ Voir les titres qu'il détient, et ce qui les lui vaut
-- ⏳ Calculer le tout à l'affichage depuis l'historique, sans rien stocker
+- ✅ Voir dans la fiche joueur ses statistiques détaillées depuis toujours
+- ✅ Voir les titres qu'il détient, et ce qui les lui vaut
+- ✅ Calculer le tout à l'affichage depuis l'historique, sans rien stocker
 - 🚫 Hors périmètre : comparaison entre joueurs, graphiques, partage hors de l'appareil (RG-9) ;
   statistiques limitées à une soirée (F-020 couvre le soir) ; titres liés aux rôles spéciaux ;
   badges dans la liste du classement
@@ -214,15 +214,13 @@ Feature: Statistiques et titres par joueur
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] `statistiquesDe` : chaque statistique, taux arrondi, parties anciennes, regroupement des
-  noms, 200 parties (Req-1)
-- [ ] `titres` : meilleur, ex aequo, minimum, cumul, aucun, tous à 0 (Req-2)
-- [ ] Fiche joueur : sections, mention des 200 parties, section des titres absente (Req-1, Req-2)
-- [ ] Clés FR / EN, accords (Req-3)
+- [x] `statistiquesDe` : chaque statistique, taux arrondi, parties anciennes, regroupement des noms, 200 parties (Req-1) - `src/classement/domain/statistiques.test.ts::statistiquesDe`
+- [x] `titres` : meilleur, ex aequo, minimum, cumul, aucun, tous à 0 (Req-2) - `src/classement/domain/statistiques.test.ts::titres`
+- [x] Fiche joueur : sections, mention des 200 parties, section des titres absente (Req-1, Req-2) - `src/ui/ecrans/FicheJoueur.test.tsx::fiche joueur : statistiques et titres (F-021)`
+- [x] Clés FR / EN, accords (Req-3) - `src/ui/ecrans/FicheJoueur.test.tsx::changement de langue fiche ouverte`, `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`
 
 ### E2E UI (`/e2e`)
-- [ ] Historique injecté, fiche d'un joueur ouverte depuis le classement, statistiques et titre
-  visibles (Chromium, WebKit)
+- [x] Historique injecté, fiche d'un joueur ouverte depuis le classement, statistiques et titre visibles (Chromium, WebKit) - `e2e/fiche-joueur.spec.ts::fiche joueur ouverte depuis le classement`
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -249,3 +247,8 @@ Coverage attendue : 80 % des lignes modifiées.
   6. **Pas de titre lié aux rôles spéciaux** (cohérent avec les faits marquants de F-020) ; les
      rôles spéciaux tenus figurent seulement en statistique.
   7. **Titres visibles dans la fiche seulement**, pas en badge dans la liste du classement.
+- Livré le 2026-12-11 (choix d'implémentation : `docs/arbitrages-autonomes.md`, « Implémentation ») :
+  domaine `src/classement/domain/statistiques.ts` (`statistiquesDe`, `titres`, règles
+  déclaratives), écran `src/ui/ecrans/FicheJoueur.tsx` ouvert depuis `Classement.tsx`. La fiche
+  (F-023 Req-1 : cartes en boutons « Fiche d’Alice », « Retour » sur l'onglet quitté) est livrée
+  ici ; F-023 y ajoute « Renommer » et « Fusionner avec… ».

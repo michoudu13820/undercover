@@ -37,6 +37,7 @@ src/
   classement/        Contexte « Classement »
     domain/          Bareme de points, calcul des points d'un ResultatDePartie, Classement cumulé,
                      bilan de la soirée en cours (F-020 : découpage par pause de 6 h, faits marquants)
+                     statistiques et titres d'un joueur (F-021 : statistiquesDe, titres)
     application/     (aucun : le classement est dérivé de l'historique, réinitialisé en
                      effaçant l'historique ; pas de stockage propre)
   sauvegarde/        Contexte « Sauvegarde » (NF-005) : export / import JSON de l'historique et
@@ -66,7 +67,8 @@ F-001). Rôles spéciaux en option (F-007, ADR 002) : `Vote` attend le choix du 
 l'écran correspondant à l'état courant : **pas de routeur, pas d'URL par écran**. Les écrans hors
 partie (Accueil, Joueurs, Historique, Classement, Mes paires) sont une navigation locale simple
 gérée par un état d'interface. Le bilan de soirée ouvert par raccourci (F-020) se superpose à la
-fin ou à la préparation, masquée sans être démontée : « Retour à la partie » la retrouve intacte.
+fin ou à la préparation, masquée sans être démontée : « Retour à la partie » la retrouve intacte. La
+fiche joueur (F-021, F-023) remplace l'écran Classement, qui garde l'onglet quitté pour « Retour ».
 
 ## Flux de données
 
