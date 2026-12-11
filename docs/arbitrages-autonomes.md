@@ -30,7 +30,7 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Liste nommée « Podium du soir » (« Tonight's podium »).
 - Date de partie lue seulement au format ISO (`AAAA-MM-JJTHH:MM…`) ; autre format = ignorée du bilan.
 
-### F-016, F-017 - livrés le 2026-12-11 (branche `feat/f-016-f-017-paires`, non commités)
+### F-016, F-017 - livrés le 2026-12-11 (branche `feat/f-016-f-017-paires`, PR #5 fusionnée dans `main`)
 - Section « Mots » sous les rôles spéciaux ; son en-tête (bouton `aria-expanded`) porte « Mots » et
   le résumé : « Toutes les paires (N) », « Seulement mes paires (N) » ou « Facile · 3 catégories
   (N paires) » (niveau seul : « Facile (N paires) » ; catégories seules : « 3 catégories (N paires) »).
@@ -44,7 +44,7 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - « Rejouer » avec un filtre devenu vide : refus générique (« aucune paire ») et la raison du
   filtre sous « Lancer ».
 
-### F-024 - livré le 2026-12-11 (branche `feat/f-024-proteger-installer`, non commité)
+### F-024 - livré le 2026-12-11 (branche `feat/f-024-proteger-installer`, PR #6 fusionnée dans `main`)
 - Sans navigateur (tests), le port `Installation` est inerte : jamais installée, consigne générique.
 - Après l'invite native (acceptée, refusée ou en erreur), l'événement est jeté ; un refus donne la
   consigne générique même sur Samsung Internet ou Edge (pas de consigne par navigateur Chromium).
@@ -70,7 +70,8 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Ex aequo du revote rangés dans l'ordre de la liste, quel que soit l'ordre de sélection.
 - Écran « Revote » : titre « Revote » gardé pendant « Encore égalité » ; « Annuler » de la nouvelle
   égalité ramène au revote ; « Retour au vote » et « Encore égalité » (principal) en barre fixe.
-- « Retour au vote » réutilise l'action `annulerTirage` (même effet : retour au vote complet).
+- « Retour au vote » réutilise l'action `annulerTirage` (même effet : retour au vote complet) ;
+  remplacée ensuite par `retourAuVote` avec F-015 (ci-dessous), `annulerTirage` supprimée.
 - EN : « Revote between them » (bouton de validation), « Tap the tied players, then start the
   revote. » ; titre « Revote » identique dans les deux langues.
 - Clé `bilan.et` renommée `commun.et`, partagée par le bilan et le revote.
@@ -88,6 +89,7 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Double appui : un 2e appui arrivé sur « Révéler son rôle » ou « Annuler » est ignoré (comme
   « Continuer »).
 - EN : « Drawn at random among the tied players », « Chosen by the Judge ».
+
 ### F-021 - livré le 2026-12-11 (branche `feat/f-021-f-023-fiche-joueur`)
 - La fiche joueur (F-023 Req-1) est livrée avec F-021 : cartes « Depuis toujours », suite du
   classement et joueurs du podium « Ce soir » sont des boutons « Fiche d’Alice » (EN « Profile of
@@ -120,6 +122,7 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
   « 20 caractères maximum ») ; « Annuler » ferme le champ ou la liste.
 - Après « Oui » ou « Non », la fiche revient à ses deux boutons ; le message de succès reste
   affiché sur la fiche jusqu'à la sortie.
+
 ### F-022 - livré le 2026-12-11 (branche `feat/f-022-reglages-audit`, commits locaux)
 - Bouton « Réglages » en 6e secondaire de l'accueil (après « Sauvegarde ») : la grille à 2
   colonnes n'a plus de bouton orphelin.

@@ -4,7 +4,7 @@ title: Bilan de soirée (classement et faits marquants des parties du soir)
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: DONE
+status: Livré
 depends_on: [F-003, F-004]
 ---
 

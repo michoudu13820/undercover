@@ -4,7 +4,7 @@ title: Jouer une partie complète
 category: Metier
 priority: Must-Have
 complexity: Complexe
-status: DONE
+status: Livré
 depends_on: [NF-001, NF-006]
 ---
 
@@ -95,8 +95,8 @@ L'app propose une répartition selon le nombre de joueurs, modifiable avant le l
 ### Req-3 — Tirage de la paire de mots
 
 **Critères d'acceptation**
-- Au lancement, une paire est tirée parmi la banque intégrée et les paires perso (F-002, ensemble
-  vide tant qu'elle n'est pas livrée).
+- Au lancement, une paire est tirée parmi la banque intégrée et les paires perso (F-002, livrée ;
+  amendé le 2026-12-11 : « ensemble vide tant qu'elle n'est pas livrée » retiré).
 - L'un des deux mots de la paire, tiré au hasard, devient le mot des Civils ; l'autre celui des
   Undercover. Mr. White n'a pas de mot.
 - Une paire jouée lors des 50 dernières parties n'est pas retirée tant qu'il reste des paires non
@@ -332,20 +332,29 @@ journal) : `docs/ARCHITECTURE.md`, « Conventions transverses ».
 
 ### Workflow
 
+Amendé le 2026-12-11 (diagramme aligné sur `src/partie/domain/partie.ts`) : distribution par
+carte (Req-4, F-010, UX-011), désignation puis révélation (F-015), revote entre les ex aequo
+(F-019). `Preparation` n'est pas un état persisté de la partie ; `TestVictoire` est un calcul,
+pas un état. Les états et transitions des rôles spéciaux (choix du Justicier, vengeance, lié
+emporté) sont décrits par F-007. L'abandon efface la partie en cours depuis tout état non
+terminé. Version initiale (2026-12-02) : « confirmer identité / révéler / masquer » à la
+distribution et « confirmer » du vote à l'élimination, remplacés.
+
 ```mermaid
 stateDiagram-v2
   [*] --> Preparation
   Preparation --> Distribution: lancer (3-20 joueurs, config valide)
-  Distribution --> Distribution: confirmer identité / révéler / masquer (joueur suivant)
-  Distribution --> Discussion: dernier joueur masqué
+  Distribution --> Distribution: « C'est moi », choix d'une carte, mot lu, carte recachée (joueur suivant)
+  Distribution --> Discussion: carte du dernier joueur recachée
   Discussion --> Vote: passer au vote
-  Vote --> Elimination: confirmer (ou tirage d'égalité + confirmer)
-  Elimination --> DevinetteMrWhite: éliminé = Mr. White
+  Vote --> Designation: désigner un joueur, ou tirage d'égalité
+  Vote --> Vote: égalité avec l'option de revote (revote entre les ex aequo, F-019) ; retour au vote
+  Designation --> Vote: annuler (au revote si la désignation vient du revote)
+  Designation --> Elimination: révéler
+  Elimination --> DevinetteMrWhite: continuer, éliminé = Mr. White
   DevinetteMrWhite --> Terminee: réponse juste (victoire Mr. White)
   DevinetteMrWhite --> TestVictoire: réponse fausse
-  Elimination --> TestVictoire: éliminé ≠ Mr. White
-  Elimination --> [*]: abandonner
-  DevinetteMrWhite --> [*]: abandonner
+  Elimination --> TestVictoire: continuer, éliminé ≠ Mr. White
   TestVictoire --> Terminee: Civils ou Infiltrés gagnent
   TestVictoire --> Discussion: sinon (tour + 1)
   Terminee --> [*]: résultat enregistré
@@ -353,12 +362,19 @@ stateDiagram-v2
   Distribution --> [*]: abandonner
   Discussion --> [*]: abandonner
   Vote --> [*]: abandonner
+  Designation --> [*]: abandonner
+  Elimination --> [*]: abandonner
+  DevinetteMrWhite --> [*]: abandonner
 ```
 
 ### API
 
 Aucune API HTTP (application sans back-end). Ports internes : `Aleatoire`, `Horloge`,
-`DepotPartieEnCours`, `DepotHistorique`, `DepotJoueursMemorises`, `BanqueDeMots`.
+`DepotPartieEnCours`, `DepotHistorique`, `DepotJoueursMemorises`, et le chargeur des paires
+candidates du contexte `mots` (dépendance `chargerCandidates` de `creerPartie` et `tirerPaire`,
+construite par `creerChargeurCandidates`). Amendé le
+2026-12-11 : le port `BanqueDeMots` de la version initiale n'a pas été créé ; la banque intégrée
+et les paires perso (F-002) passent par ce chargeur.
 
 ## Scénarios
 

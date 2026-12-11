@@ -4,7 +4,7 @@ title: Statistiques et titres par joueur (fiche joueur)
 category: Metier
 priority: Nice-to-Have
 complexity: Moyen
-status: DONE
+status: Livré
 depends_on: [F-003, F-004, F-023]
 ---
 
@@ -21,7 +21,7 @@ depends_on: [F-003, F-004, F-023]
 - Problème identifié : les joueurs réguliers veulent leur parcours et des titres amusants pour
   alimenter les taquineries de la soirée (fiche `docs/specs/proposals/statistiques-titres-joueur.md`).
 - Toutes les questions de la fiche ont été déléguées à l'agent le 2026-12-10 : choix listés dans
-  les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur.
+  les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11.
 - Références : `docs/CONTEXT.md` (Classement, Fiche joueur, Titre, RG-8), ADR 002, specs F-003,
   F-004, F-020 (faits marquants : mêmes définitions de victoire), F-023 (fiche joueur, clé de
   joueur).
@@ -235,7 +235,7 @@ Coverage attendue : 80 % des lignes modifiées.
     destin : simple et vérifiable sur `elimineAuTour`.
   - Amender F-004 (renvoi vers la fiche) à la livraison.
 - Flux critique : non (vue en lecture seule, dérivée). Un e2e est demandé (Tests).
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **Historique ancien** : tout est compté ; un champ absent vaut « aucun » (ADR 002), donc
      aucune donnée n'est réellement manquante, aucune mention particulière.
   2. **Cinq titres** (tableau de Req-2) sur des **nombres**, pas des taux (simple à comprendre,

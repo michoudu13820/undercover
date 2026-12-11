@@ -4,7 +4,7 @@ title: Protéger l'historique et bouton « Installer l'app »
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: DONE
+status: Livré
 depends_on: [NF-002, NF-003, NF-005, F-003]
 ---
 
@@ -27,7 +27,7 @@ depends_on: [NF-002, NF-003, NF-005, F-003]
   Firefox Android, et est **masqué en mode standalone** ; plus un rappel d'export et une
   protection de l'historique.
 - Les autres questions de la fiche ont été déléguées à l'agent le 2026-12-10 : choix listés dans
-  les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur.
+  les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11.
 - Références : `docs/CONTEXT.md` (RG-9, Historique, Rappel de sauvegarde), specs NF-002, NF-003,
   NF-005, F-003 ; `docs/ARCHITECTURE.md` (Risques : effacement du stockage).
 
@@ -345,7 +345,7 @@ Coverage attendue : 80 % des lignes modifiées.
   d'abord » réutilisent le flux critique « Sauvegarde exportée » de NF-005, sans en changer le
   format. Un e2e est demandé (Tests).
 - Décision de l'utilisateur (2026-12-10) : voir Contexte.
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **Emplacement du bouton** : accueil (sous les autres boutons) et écran « Sauvegarde » (ligne
      « App installée : non ») ; pas sur l'écran de fin (ne pas couper l'enchaînement des
      parties), pas dans les Réglages (F-022 reste indépendant).

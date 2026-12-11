@@ -4,7 +4,7 @@ title: Écran Réglages (langue, thème, taille du texte, animations, vibrations
 category: Metier
 priority: Nice-to-Have
 complexity: Moyen
-status: DONE
+status: Livré
 depends_on: [NF-004]
 ---
 
@@ -25,7 +25,7 @@ depends_on: [NF-004]
   douteuse ; si sons, Web Audio synthétisé ou rien — à trancher, recommandation : vibration et
   retour visuel, pas de son.
 - Les autres questions de la fiche ont été déléguées à l'agent le 2026-12-10 : choix listés dans
-  les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur.
+  les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11.
 - Références : `docs/CONTEXT.md` (Réglages), specs NF-004 (langues), NF-005 (export sans
   préférences), F-015 (révélation), WCAG 2.2 (1.4.4 redimensionnement du texte, 2.3.3 animations
   déclenchées par l'interaction).
@@ -309,7 +309,7 @@ Coverage attendue : 80 % des lignes modifiées.
     fait à la livraison (2026-12-11).
 - Flux critique : non (confort d'affichage, aucune donnée de jeu). Un e2e est demandé (Tests).
 - Décision de l'utilisateur (2026-12-10) : voir Contexte.
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **Pas de son** du tout (ni fichier, ni Web Audio) : **vibrations** seulement, plus le retour
      visuel existant ; sons reportés.
   2. **Vibrations coupées par défaut** (l'app ne vibre pas aujourd'hui ; rien ne change sans

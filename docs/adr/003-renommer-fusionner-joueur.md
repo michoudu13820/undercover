@@ -3,7 +3,7 @@
 ## Statut
 
 Acceptée - 2026-12-10 (décision de l'utilisateur ; détails tranchés par l'agent sur délégation,
-à relire : `docs/arbitrages-autonomes.md`, spec F-023).
+validés par l'utilisateur le 2026-12-11 : `docs/arbitrages-autonomes.md`, spec F-023).
 
 ## Contexte
 

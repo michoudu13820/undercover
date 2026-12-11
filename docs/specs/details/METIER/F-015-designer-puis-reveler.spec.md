@@ -4,7 +4,7 @@ title: Vote - désigner l'éliminé, puis révéler son rôle
 category: Metier
 priority: Should-Have
 complexity: Moyen
-status: DONE
+status: Livré
 depends_on: [F-001, F-007]
 ---
 
@@ -22,7 +22,7 @@ depends_on: [F-001, F-007]
   de doigt vue une seconde trop tard ne se rattrape plus, le rôle ayant été vu de tous (fiche
   `docs/specs/proposals/vote-designer-puis-reveler.md`).
 - Toutes les questions de la fiche ont été déléguées à l'agent le 2026-12-10 : choix listés dans
-  les Notes et dans `docs/arbitrages-autonomes.md`, à relire par l'utilisateur. La fiche
+  les Notes et dans `docs/arbitrages-autonomes.md`, validés par l'utilisateur le 2026-12-11. La fiche
   recommandait de **remplacer** la confirmation actuelle (aucune étape ajoutée) : retenu.
 - Amende l'ADR 001 (« l'éliminé est désigné dans l'app avec confirmation ») : amendement du
   2026-12-10 ; RG-5 réécrite dans `docs/CONTEXT.md`.
@@ -318,7 +318,7 @@ Coverage attendue : 80 % des lignes modifiées.
 - **Flux critique : oui** — modifie le vote des flux « Partie complète » et « Partie avec rôles
   spéciaux » ; à mettre à jour dans `docs/specs/critical-flows.md` à l'implémentation (non modifié
   ici pour ne pas bloquer la gate de la branche F-020 en cours).
-- **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :
+- **Choix par défaut de l'agent, validés par l'utilisateur le 2026-12-11** (délégation du 2026-12-10) :
   1. **Remplace** la confirmation « Éliminer <nom> ? » au vote (un seul écran de garde, pas
      d'étape ajoutée).
   2. **Comportement par défaut**, pas d'option de préparation.
