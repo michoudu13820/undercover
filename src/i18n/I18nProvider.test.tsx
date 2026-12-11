@@ -109,6 +109,8 @@ const NEUTRES = new Set([
   'reglages.taille.apercu',
   'reglages.animations',
   'reglages.vibrations',
+  // F-025 Req-6 : « Version {version} » dans les deux langues.
+  'apropos.version',
   'mots.resume.filtre',
   // F-021 : « Points » identique en EN ; séparateur des valeurs de la fiche.
   'fiche.stat.points',

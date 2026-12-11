@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { LANGUES } from '../../i18n/catalogues'
 import { useI18n } from '../../i18n/useI18n'
+import { VERSION_APP } from '../../partage/version'
 import { Bouton } from '../composants/Bouton'
 import { ANIMATIONS, TAILLES_TEXTE, THEMES, type Preferences } from '../preferences'
 
@@ -50,6 +51,10 @@ function GroupeRadio<T extends string>({
     </fieldset>
   )
 }
+
+/** Journal des versions du dépôt (F-025 Req-2), ouvert dans un nouvel onglet. */
+export const URL_JOURNAL_DES_VERSIONS =
+  'https://github.com/michoudu13820/undercover/blob/main/CHANGELOG.md'
 
 /**
  * Réglages de l'appareil (F-022) : langue, thème, taille du texte, animations, vibrations.
@@ -129,6 +134,22 @@ export function Reglages({
           {t(`reglages.erreur.${erreurEnregistrement}`)}
         </p>
       )}
+      {/* F-025 Req-2 : version en service et journal des versions ; ni réglage ni mémorisé. */}
+      <section className="a-propos" aria-labelledby={`${id}-a-propos`}>
+        <h2 id={`${id}-a-propos`} className="reglages__legende">
+          {t('apropos.titre')}
+        </h2>
+        <p className="a-propos__version">{t('apropos.version', { version: VERSION_APP })}</p>
+        <a
+          className="a-propos__lien"
+          href={URL_JOURNAL_DES_VERSIONS}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${t('apropos.journal')} ${t('apropos.nouvelOnglet')}`}
+        >
+          {t('apropos.journal')}
+        </a>
+      </section>
       <div className="ecran__actions ecran__actions--fixes">
         <Bouton onClick={surRetour}>{t('reglages.retour')}</Bouton>
       </div>

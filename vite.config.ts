@@ -1,9 +1,25 @@
+import { execSync } from 'node:child_process'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import paquet from './package.json' with { type: 'json' }
+
+/** Commit court construit (F-025 Req-1) ; absent hors d'un dépôt git (archive, git manquant). */
+function commitCourt(): string {
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { encoding: 'utf8', stdio: 'pipe' }).trim()
+  } catch {
+    return ''
+  }
+}
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // F-025 : version figée au build ; en test, un commit fixe (le libellé ne dépend pas de HEAD).
+  define: {
+    __APP_VERSION__: JSON.stringify(paquet.version),
+    __APP_COMMIT__: JSON.stringify(mode === 'test' ? '231c45f' : commitCourt()),
+  },
   plugins: [
     react(),
     // NF-002 : installable et hors ligne ; F-005 : nouvelle version appliquée par l'app, sur
@@ -51,4 +67,4 @@ export default defineConfig({
       reportsDirectory: 'coverage',
     },
   },
-})
+}))

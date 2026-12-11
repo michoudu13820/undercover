@@ -1633,3 +1633,29 @@
     outline-offset: 2px;
   }
 }
+
+/* F-025 Req-2 : section « À propos » des Réglages ; lien ≥ 44 px, coupé à la ligne si besoin. */
+.a-propos {
+  margin: 0 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.a-propos__version {
+  margin: 0;
+}
+
+.a-propos__lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+/* F-025 Req-3 : version en service, texte secondaire (≥ 4,5:1 dans les deux thèmes), en dernier. */
+.accueil__version {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

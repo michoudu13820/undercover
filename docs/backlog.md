@@ -46,6 +46,7 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-021 | Statistiques et titres par joueur (fiche joueur ouverte depuis le classement) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
 | F-023 | Renommer / fusionner un joueur depuis sa fiche (réécriture de l'historique, ADR 003) - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-11) | post-v1 | - |
 | F-022 | Écran Réglages : langue, thème, taille du texte, animations, vibrations (aucun son) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
+| F-025 | Version de l'application (Réglages « À propos » et accueil) et journal des versions `CHANGELOG.md` - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
 
 F-015 à F-024 : améliorations proposées par `product-owner` et retenues par l'utilisateur le
 2026-12-10, une fiche de proposition chacune ; questions ouvertes tranchées au `/product-spec` de
@@ -56,6 +57,11 @@ F-019 et F-015 amendent l'ADR 001 et RG-5 ; F-023 suit l'ADR 003 (réécriture d
 partage la fiche joueur avec F-021 ; F-016 et F-017 suivent l'ADR 004. **Proposés et écartés le
 2026-12-10** (ne pas reproposer) : F-013 minuteur du tour de parole, F-014 plan de table, F-018
 partage de paires par lien.
+
+F-025 : demande utilisateur du 2026-12-11 (voir la version déployée et ce qu'inclut chaque
+version) ; spec `docs/specs/details/METIER/F-025-version-et-changelog.spec.md`, choix de l'agent
+et plan de versions 1.0.0 à 1.6.0 dans ses Notes. Livré le 2026-12-11 (`package.json` en 1.6.0,
+sa ligne sous `[Non publié]` de `CHANGELOG.md`).
 
 F-011, F-012 : demandes utilisateur du 2026-12-07, livrées le même jour. Cupidon livré d'abord
 avec un seul rôle spécial par joueur (Q-3 de F-007), puis le cumul (F-012) : option « Cumuler les

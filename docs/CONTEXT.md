@@ -55,6 +55,9 @@
 | Sauvegarde | Fichier JSON exporté puis importable, contenant l'historique et les paires perso, sans préférences ni réglages ; l'import fusionne sans doublon (NF-005) | backup |
 | Rappel de sauvegarde | Bandeau de l'accueil invitant à exporter après 10 parties sans export ; « Plus tard » le reporte de 10 parties (F-024) | |
 | Réglages | Préférences d'affichage de l'appareil : langue, thème, taille du texte, animations, vibrations ; hors sauvegarde (F-022) | options, paramètres |
+| Version (de l'application) | Numéro semver `X.Y.Z` de `package.json` et commit court du build, figés au build ; affichés « Version X.Y.Z (abcdef1) » dans les Réglages (« À propos ») et en bas de l'accueil ; commit absent → numéro seul (F-025) | build, release |
+| Livraison | Arrivée de code sur `main` (PR fusionnée ou push), qui part en production par la CI (NF-007) ; une livraison visible publie une version du journal (F-025) | release, mise en prod |
+| Journal des versions | `CHANGELOG.md` du dépôt (« Keep a Changelog », semver, en français) : `[Non publié]` en tête, puis une section par version publiée ; ouvert depuis les Réglages (F-025) | changelog, notes de version |
 
 ## Acteurs / rôles
 

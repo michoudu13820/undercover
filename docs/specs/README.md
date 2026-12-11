@@ -29,6 +29,7 @@ Index des spécifications fonctionnelles détaillées, maintenu par l'agent `pro
 | F-022 | Écran Réglages | Metier | `details/METIER/F-022-ecran-reglages.spec.md` | Livré |
 | F-023 | Renommer / fusionner un joueur | Metier | `details/METIER/F-023-renommer-fusionner-joueur.spec.md` | Livré |
 | F-024 | Protéger l'historique et installer l'app | Metier | `details/METIER/F-024-proteger-historique-installer.spec.md` | Livré |
+| F-025 | Version de l'application et journal des versions | Metier | `details/METIER/F-025-version-et-changelog.spec.md` | Livré |
 | NF-002 | PWA hors ligne et mise à jour (avec F-005) | Technique | `details/TECHNIQUE/NF-002-pwa-hors-ligne-mise-a-jour.spec.md` | Livré |
 | NF-003 | Stockage persistant | Technique | `details/TECHNIQUE/NF-003-stockage-persistant.spec.md` | Livré |
 | NF-004 | Interface et banque de mots EN | Technique | `details/TECHNIQUE/NF-004-banque-en.spec.md` | Livré |
