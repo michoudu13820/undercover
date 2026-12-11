@@ -1,8 +1,12 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 5173
+/**
+ * Ports surchargeables (E2E_PORT, E2E_PORT_PRODUCTION) : un autre projet Vite déjà lancé sur
+ * 5173 serait sinon réutilisé par `reuseExistingServer` et testé à la place de l'app.
+ */
+const PORT = Number(process.env.E2E_PORT ?? 5173)
 /** Build de production (`vite preview`) : seul lieu où le service worker existe (NF-002). */
-const PORT_PRODUCTION = 4173
+const PORT_PRODUCTION = Number(process.env.E2E_PORT_PRODUCTION ?? 4173)
 const VIEWPORT_PORTRAIT = { width: 360, height: 640 }
 const SPEC_PWA = /pwa\.spec\.ts/
 
