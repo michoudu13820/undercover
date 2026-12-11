@@ -84,8 +84,7 @@ de `source-image/spy-icon.png` ; icônes 192/512 du manifest faites avec NF-002
 (`public/pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, constaté le 2026-12-10).
 
 Points ouverts à la clôture de F-001 (2026-12-03), à trier : `source-image/` (aperçu sous trame,
-non committé) à supprimer ou ignorer ; focus clavier perdu quand « Monter » amène un joueur en tête
-(audit `/accessibility`) ; fichiers antérieurs à F-001-2 non formatés par Prettier (dette mineure) ;
+non committé) à supprimer ou ignorer ; fichiers antérieurs à F-001-2 non formatés par Prettier (dette mineure) ;
 masquage sur `visibilitychange` à vérifier sur un vrai Safari iOS ; permissions des commandes de
 la stack absentes de `.claude/settings.json`.
 

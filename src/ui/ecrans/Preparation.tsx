@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp, Minus, Plus, X } from 'lucide-react'
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
@@ -168,6 +169,25 @@ export function Preparation({
     amenerAuDessusDe(caseCumul.current, barre.current)
   }, [rolesSpeciaux])
 
+  // bug:A11Y-FOCUS-MONTER (WCAG 2.4.3) : après « Monter » / « Descendre », le focus reste sur le
+  // joueur déplacé ; à la borne, où la flèche utilisée se désactive, il passe sur l'autre flèche.
+  const fleches = useRef(new Map<string, HTMLButtonElement | null>())
+  const focusApresDeplacement = useRef<{ cle: string; sens: 'monter' | 'descendre' } | null>(null)
+  useLayoutEffect(() => {
+    const cible = focusApresDeplacement.current
+    if (!cible) return
+    focusApresDeplacement.current = null
+    const autre = cible.sens === 'monter' ? 'descendre' : 'monter'
+    const utilisee = fleches.current.get(`${cible.cle}:${cible.sens}`)
+    const bouton =
+      utilisee && !utilisee.disabled ? utilisee : fleches.current.get(`${cible.cle}:${autre}`)
+    bouton?.focus()
+  }, [joueurs])
+  const deplacer = (sens: 'monter' | 'descendre', index: number) => {
+    focusApresDeplacement.current = { cle: cleDeComparaison(joueurs[index]), sens }
+    envoyer({ type: sens, index })
+  }
+
   const retour = () => (estModifiee(initiale, etat) ? setConfirmerRetour(true) : surRetour())
   // Retour du système : même effet que « Retour », jamais à l'ouverture de l'écran.
   const retourCourant = useRef(retour)
@@ -245,16 +265,22 @@ export function Preparation({
             <Bouton
               className="bouton--icone"
               aria-label={t('preparation.monter', { nom })}
+              ref={(bouton) => {
+                fleches.current.set(`${cleDeComparaison(nom)}:monter`, bouton)
+              }}
               disabled={index === 0}
-              onClick={() => envoyer({ type: 'monter', index })}
+              onClick={() => deplacer('monter', index)}
             >
               <ChevronUp aria-hidden="true" size={20} />
             </Bouton>
             <Bouton
               className="bouton--icone"
               aria-label={t('preparation.descendre', { nom })}
+              ref={(bouton) => {
+                fleches.current.set(`${cleDeComparaison(nom)}:descendre`, bouton)
+              }}
               disabled={index === joueurs.length - 1}
-              onClick={() => envoyer({ type: 'descendre', index })}
+              onClick={() => deplacer('descendre', index)}
             >
               <ChevronDown aria-hidden="true" size={20} />
             </Bouton>
