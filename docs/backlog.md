@@ -45,14 +45,15 @@ fichier à la clôture, jamais laissé barré en attente d'un futur passage — 
 | F-015 | Vote : désigner puis révéler, annulation possible avant la révélation du rôle - livré, détail dans `docs/done.md` | P2 | S | Done (2026-12-11) | post-v1 | - |
 | F-021 | Statistiques et titres par joueur (fiche joueur ouverte depuis le classement) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
 | F-023 | Renommer / fusionner un joueur depuis sa fiche (réécriture de l'historique, ADR 003) - livré, détail dans `docs/done.md` | P2 | M | Done (2026-12-11) | post-v1 | - |
-| F-022 | Écran Réglages : langue, thème, taille du texte, animations, sons et vibrations (`docs/specs/proposals/ecran-reglages.md`) | P3 | M | 🔵 Pending | post-v1 | - |
+| F-022 | Écran Réglages : langue, thème, taille du texte, animations, vibrations (aucun son) - livré, détail dans `docs/done.md` | P3 | M | Done (2026-12-11) | post-v1 | - |
 
 F-015 à F-024 : améliorations proposées par `product-owner` et tranchées par l'utilisateur le
 2026-12-10 ; une fiche de proposition chacune, questions ouvertes à trancher au `/product-spec`
 de chaque item (F-020 spécifié puis livré le 2026-12-10, choix validés par l'utilisateur). F-017 et F-016
 (même section « Mots » de la préparation) livrés ensemble le 2026-12-11 ; étiquetage des banques à
 relire (`docs/audits/2026-12-11-etiquetage-banques.md`). F-024 livré le 2026-12-11 ; invite native
-et consigne iOS à vérifier sur un Android et un iPhone réels. F-021 et F-023 livrés le 2026-12-11 (fiche joueur partagée ; F-023 déclaré flux critique). F-019 amende
+et consigne iOS à vérifier sur un Android et un iPhone réels. F-021 et F-023 livrés le 2026-12-11 (fiche joueur partagée ; F-023 déclaré flux critique). F-022 livré le 2026-12-11 ;
+vibrations à vérifier sur un Android réel. F-019 amende
 l'ADR 001 et RG-5 (tirage au sort conservé par défaut) ; F-015 et F-019 touchent l'écran de vote,
 comme UX-012 (livré le 2026-12-10) : livrés ensemble le 2026-12-11 (branche
 `feat/f-019-f-015-vote`), e2e écrits à exécuter à l'intégration. F-023 demande un arbitrage `/architect` (alias ou

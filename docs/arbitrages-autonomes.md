@@ -120,6 +120,35 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
   « 20 caractères maximum ») ; « Annuler » ferme le champ ou la liste.
 - Après « Oui » ou « Non », la fiche revient à ses deux boutons ; le message de succès reste
   affiché sur la fiche jusqu'à la sortie.
+### F-022 - livré le 2026-12-11 (branche `feat/f-022-reglages-audit`, commits locaux)
+- Bouton « Réglages » en 6e secondaire de l'accueil (après « Sauvegarde ») : la grille à 2
+  colonnes n'a plus de bouton orphelin.
+- Valeur inconnue d'un champ de F-022 : ce champ seul revient à son défaut, sans mettre de côté les
+  préférences (langue et thème gardés) ; langue ou thème inconnus : préférences mises de côté, comme
+  avant.
+- « Système » : `data-theme` reçoit le thème affiché (`light` / `dark`), calculé par l'app ; la
+  barre du navigateur suit. Sans `matchMedia` : clair.
+- Écriture refusée : message seulement sur l'écran Réglages (la topbar ailleurs journalise sans
+  message) ; « quota » → « espace de stockage plein », autre cause → « stockage du navigateur
+  indisponible ». Le message disparaît à la prochaine écriture réussie.
+- Vibrations : à chaque entrée sur l'écran d'élimination, y compris le lié de Cupidon et la cible
+  du Vengeur ; interrupteur affiché coupé sur un appareil sans vibration, même si la préférence
+  mémorisée est « activée ».
+- « Réduites » : une règle globale coupe animations, transitions et défilement doux sous
+  `data-animations="reduites"` ; le défilement de la préparation (constat 8) la respecte aussi.
+- Aperçu « Aa » unique sous les crans (il suit la taille choisie) ; noms de langue écrits dans
+  leur langue (« Français », « English ») dans les deux catalogues.
+
+### Audit UX/UI du 2026-12-10, constats 6, 9, 10, 11, 12 - traités le 2026-12-11 (même branche)
+- 9 : icône d'espion en masque CSS (couleur du texte) plutôt qu'en image (SVG noir, invisible en
+  sombre) ; bouton orphelin devenu sans objet avec « Réglages ».
+- 10 : message après l'export de l'écran Sauvegarde seulement (le rappel de l'accueil disparaît
+  déjà à l'export ; « Exporter d'abord » garde la confirmation ouverte) ; tutoiement, comme le
+  reste de l'écran Sauvegarde.
+- 11 : « Annuler » dans la barre fixe, sans minuterie : il reste jusqu'à l'action suivante (ajout,
+  retrait) ou jusqu'à la sortie de l'écran ; le focus n'est pas déplacé.
+- 12 : corrigé par l'application des préférences avant le premier rendu (F-022), sans script en
+  ligne dans `index.html`.
 
 ## F-017 - Seulement mes paires
 

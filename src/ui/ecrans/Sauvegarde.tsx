@@ -12,8 +12,8 @@ import { useEtatInstallation } from '../useEtatInstallation'
 export const TAILLE_MAX_SAUVEGARDE = 1_000_000
 
 interface Props extends DepotsSauvegarde {
-  /** Export de NF-005, date mémorisée (F-024). */
-  surExporter: () => void
+  /** Export de NF-005, date mémorisée (F-024) ; rend le nom du fichier téléchargé. */
+  surExporter: () => string
   /** Date du dernier export (ISO 8601), absente si jamais fait sur cet appareil. */
   dernierExport: string | undefined
   installation: Installation
@@ -36,6 +36,8 @@ export function Sauvegarde({
 }: Props) {
   const { t, lang } = useI18n()
   const [issue, setIssue] = useState<ResultatImport | null>(null)
+  // Audit UX du 2026-12-10, constat 10 : le téléchargement est souvent discret, l'écran le dit.
+  const [fichierExporte, setFichierExporte] = useState<string | null>(null)
   const installee = useEtatInstallation(installation) === 'installee'
   // `undefined` tant que le navigateur n'a pas répondu : la ligne attend sa réponse.
   const [persistant, setPersistant] = useState<boolean | null | undefined>(undefined)
@@ -55,6 +57,7 @@ export function Sauvegarde({
     const fichier = champ.files?.[0]
     if (!fichier) return
     const texte = fichier.size > TAILLE_MAX_SAUVEGARDE ? '' : await fichier.text()
+    setFichierExporte(null)
     setIssue(importerDonnees(texte, { historique, pairesPerso }))
     champ.value = ''
   }
@@ -84,7 +87,13 @@ export function Sauvegarde({
         )}
       </ul>
       <div className="sauvegarde__actions">
-        <Bouton variante="primaire" onClick={surExporter}>
+        <Bouton
+          variante="primaire"
+          onClick={() => {
+            setIssue(null)
+            setFichierExporte(surExporter())
+          }}
+        >
           {t('sauvegarde.exporter')}
         </Bouton>
         <label className="bouton bouton--secondaire sauvegarde__import">
@@ -97,6 +106,11 @@ export function Sauvegarde({
           />
         </label>
       </div>
+      {fichierExporte && (
+        <p className="sauvegarde__succes" role="status">
+          {t('sauvegarde.exporte', { nom: fichierExporte })}
+        </p>
+      )}
       {issue?.ok === true && (
         <p className="sauvegarde__succes" role="status">
           {t('sauvegarde.succes', {

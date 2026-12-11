@@ -23,6 +23,9 @@ export function MesPaires({ depot, surRetour }: Props) {
   const [motA, setMotA] = useState('')
   const [motB, setMotB] = useState('')
   const [erreur, setErreur] = useState<Erreur | null>(null)
+  // Audit UX du 2026-12-10, constat 11 : retrait immédiat (F-002), annulable jusqu'à l'action
+  // suivante ; « Annuler » réenregistre la liste d'avant le retrait.
+  const [retrait, setRetrait] = useState<{ avant: PaireDeMots[]; libelle: string } | null>(null)
   const premierChamp = useRef<HTMLInputElement>(null)
   const idA = useId()
   const idB = useId()
@@ -36,7 +39,13 @@ export function MesPaires({ depot, surRetour }: Props) {
     }
     setPaires(suivantes)
     setErreur(null)
+    setRetrait(null)
     return true
+  }
+
+  const retirer = (id: string, libelle: string) => {
+    const avant = paires
+    if (enregistrer(retirerPairePerso(paires, id))) setRetrait({ avant, libelle })
   }
 
   const ajouter = (evenement: FormEvent) => {
@@ -100,7 +109,7 @@ export function MesPaires({ depot, surRetour }: Props) {
                 <span className="paire-perso__mots">{libelle}</span>
                 <Bouton
                   aria-label={t('mesPaires.retirer', { paire: libelle })}
-                  onClick={() => enregistrer(retirerPairePerso(paires, id))}
+                  onClick={() => retirer(id, libelle)}
                 >
                   {t('mesPaires.retirer.court')}
                 </Bouton>
@@ -110,6 +119,13 @@ export function MesPaires({ depot, surRetour }: Props) {
         </ul>
       )}
       <div className="ecran__actions ecran__actions--fixes">
+        {/* Dans la barre fixe : visible même quand la liste défile. */}
+        {retrait && (
+          <div className="paires__retrait">
+            <p role="status">{t('mesPaires.retiree', { paire: retrait.libelle })}</p>
+            <Bouton onClick={() => enregistrer(retrait.avant)}>{t('mesPaires.annuler')}</Bouton>
+          </div>
+        )}
         <Bouton onClick={surRetour}>{t('mesPaires.retour')}</Bouton>
       </div>
     </main>

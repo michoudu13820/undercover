@@ -576,9 +576,14 @@
 
 /* Un prénom courant (« Mathilde ») tient sur une ligne dans une carte de ~100 px. */
 .cible {
-  padding: var(--space-2);
+  /* F-022 Req-4 : le prénom prend toute la largeur intérieure de la carte (sans marge latérale,
+     la place qu'il prenait déjà en débordant sur le padding), jamais sa largeur min-content ; un
+     mot plus long que la carte (texte « Très grande ») se coupe dedans au lieu d'en sortir. */
+  padding: var(--space-2) 0;
   font-size: 1rem;
   font-weight: 700;
+  align-items: stretch;
+  text-align: center;
 }
 
 /* Vote (UX-008) : cartes carrées, pour que « Égalité » tienne à l'écran dès 6 joueurs. */
@@ -912,6 +917,16 @@
 
 .carte-historique__joueurs {
   text-align: right;
+}
+
+/* Audit 2026-12-10, constat 6 : nombre de joueurs à droite de la date, mots sur toute la ligne. */
+.carte-historique__mots {
+  grid-column: 1 / -1;
+}
+
+.carte-historique__joueurs {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 .carte-classement {
@@ -1476,4 +1491,82 @@
 .feuille-installation__icone circle {
   fill: currentColor;
   stroke: none;
+}
+
+/* F-022 Req-4 : taille du texte, multipliée au réglage du téléphone (pourcentage de la taille de
+   base) ; les tailles de tokens.css sont en rem et suivent. */
+:root[data-taille-texte='grande'] {
+  font-size: 115%;
+}
+
+:root[data-taille-texte='tresGrande'] {
+  font-size: 130%;
+}
+
+/* F-022 Req-5 : « Réduites » coupe toute animation et transition, quel que soit le système ;
+   chaque état final s'affiche directement (mêmes effets que prefers-reduced-motion: reduce). */
+:root[data-animations='reduites'] *,
+:root[data-animations='reduites'] *::before,
+:root[data-animations='reduites'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* F-022 : écran Réglages, un groupe par réglage. */
+.reglages__groupe {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.reglages__legende {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+}
+
+.reglages__apercu {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Audit 2026-12-10, constat 9 : l'icône d'espion (décorative) au centre du vide de l'accueil ;
+   les boutons restent en bas. */
+.accueil__illustration {
+  display: block;
+  flex: none;
+  width: clamp(72px, 30vw, 128px);
+  aspect-ratio: 1;
+  margin: auto;
+  background-color: currentColor;
+  -webkit-mask: url('/icone-espion.svg') center / contain no-repeat;
+  mask: url('/icone-espion.svg') center / contain no-repeat;
+}
+
+.accueil__illustration + .ecran__actions {
+  margin-top: 0;
+}
+
+/* Audit 2026-12-10, constat 11 : « Paire retirée » et « Annuler », dans la barre fixe. */
+.paires__retrait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.paires__retrait p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+.paires__retrait .bouton {
+  flex: none;
+  overflow-wrap: normal;
 }

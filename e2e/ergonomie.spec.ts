@@ -874,3 +874,80 @@ test('préparation : la case « Cumuler », proposée par le refus, apparaît au
     })
     .toBe(true)
 })
+
+// source: audit 2026-12-10, constat 6
+test('historique : le nombre de joueurs à droite de la date, les mots sur toute la ligne', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.99
+  })
+  await lancerAvec(page, ['Alice', 'Bruno', 'Chloé'])
+  await distribuer(page, 3)
+  await page.getByRole('button', { name: 'Passer au vote' }).click()
+  await page
+    .getByRole('list', { name: 'Désigner l’éliminé' })
+    .getByRole('button', { name: 'Chloé' })
+    .click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Oui' }).click()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await page.getByRole('button', { name: 'Accueil' }).click()
+  await page.getByRole('button', { name: 'Historique' }).click()
+
+  const carte = page.getByRole('list', { name: 'Parties jouées' }).getByRole('button')
+  const boite = (await carte.boundingBox())!
+  const camp = (await carte.getByText('Victoire des Civils').boundingBox())!
+  const date = (await carte.getByText(/2026/).boundingBox())!
+  const joueurs = (await carte.getByText('3 joueurs').boundingBox())!
+  const mots = (await carte.getByText(/ \/ /).boundingBox())!
+  // Rangée 2 : la date à gauche, le nombre de joueurs à droite, sous le camp.
+  expect(Math.abs(joueurs.y - date.y)).toBeLessThan(4)
+  expect(joueurs.y).toBeGreaterThanOrEqual(camp.y + camp.height - 1)
+  expect(joueurs.x).toBeGreaterThan(boite.x + boite.width / 2)
+  // Rangée 3 : les mots, depuis le bord gauche de la carte.
+  expect(mots.y).toBeGreaterThanOrEqual(joueurs.y + joueurs.height - 1)
+  expect(Math.abs(mots.x - date.x)).toBeLessThan(2)
+})
+
+// source: audit 2026-12-10, constat 12
+test('démarrage : le thème mémorisé est posé avant le premier rendu, sans flash du thème système', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await stocker(page, 'preferences', { langue: 'fr', theme: 'clair' })
+  await page.addInitScript(() => {
+    const observateur = new MutationObserver(() => {
+      if (!document.getElementById('root')?.firstElementChild) return
+      observateur.disconnect()
+      Reflect.set(window, 'themeAuPremierRendu', document.documentElement.dataset.theme)
+    })
+    observateur.observe(document, { childList: true, subtree: true })
+  })
+
+  await page.goto('/')
+
+  await expect(page.getByRole('button', { name: 'Nouvelle partie' })).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, 'themeAuPremierRendu'))).toBe('light')
+})
+
+// source: audit 2026-12-10, constat 9
+test('accueil : l’icône d’espion au centre du vide, aucun bouton seul sur sa rangée', async ({
+  page,
+}) => {
+  await page.goto('/')
+
+  const titre = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+  const icone = (await page.getByTestId('accueil-illustration').boundingBox())!
+  const premier = (await page.getByRole('button', { name: 'Nouvelle partie' }).boundingBox())!
+  const auDessus = icone.y - (titre.y + titre.height)
+  const auDessous = premier.y - (icone.y + icone.height)
+  expect(icone.height).toBeGreaterThan(40)
+  expect(auDessus).toBeGreaterThan(0)
+  expect(auDessous).toBeGreaterThan(0)
+  expect(Math.abs(auDessus - auDessous)).toBeLessThan(40)
+  // Six secondaires sur deux colonnes : « Réglages » partage la rangée de « Sauvegarde ».
+  const sauvegarde = (await page.getByRole('button', { name: 'Sauvegarde' }).boundingBox())!
+  const reglages = (await page.getByRole('button', { name: 'Réglages' }).boundingBox())!
+  expect(Math.abs(reglages.y - sauvegarde.y)).toBeLessThan(2)
+  expect(reglages.x).toBeGreaterThan(sauvegarde.x)
+})

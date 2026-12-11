@@ -1,15 +1,16 @@
 import { Moon } from 'lucide-react'
 import { useI18n } from '../i18n/useI18n'
 import { Bouton } from './composants/Bouton'
-import type { Theme } from './preferences'
 
 interface Props {
-  theme: Theme
+  /** Thème affiché (F-022 : « Système » compris) ; le bouton est « pressé » en sombre. */
+  sombre: boolean
+  /** Bascule vers le thème explicite inverse de celui affiché. */
   surBasculeTheme: () => void
 }
 
 /** App shell : topbar seule (marque + langue + thème), sans sidebar. */
-export function Topbar({ theme, surBasculeTheme }: Props) {
+export function Topbar({ sombre, surBasculeTheme }: Props) {
   const { lang, setLang, t } = useI18n()
   return (
     <header className="topbar">
@@ -33,7 +34,7 @@ export function Topbar({ theme, surBasculeTheme }: Props) {
         </div>
         <Bouton
           className="bouton--icone"
-          aria-pressed={theme === 'sombre'}
+          aria-pressed={sombre}
           aria-label={t('topbar.theme.sombre')}
           onClick={surBasculeTheme}
         >

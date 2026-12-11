@@ -99,6 +99,12 @@ const NEUTRES = new Set([
   'classement.detail',
   // F-016 Req-1 : niveau « Normal » identique en EN ; gabarit du résumé sans mot.
   'mots.niveau.normal',
+  // F-022 Req-2, Req-7 : langues dans leur propre langue ; aperçu « Aa » ; mots identiques en EN.
+  'reglages.langue.fr',
+  'reglages.langue.en',
+  'reglages.taille.apercu',
+  'reglages.animations',
+  'reglages.vibrations',
   'mots.resume.filtre',
   // F-021 : « Points » identique en EN ; séparateur des valeurs de la fiche.
   'fiche.stat.points',

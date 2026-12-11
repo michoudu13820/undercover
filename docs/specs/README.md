@@ -26,9 +26,9 @@ Index des spécifications fonctionnelles détaillées, maintenu par l'agent `pro
 | F-017 | Seulement mes paires | Metier | `details/METIER/F-017-seulement-mes-paires.spec.md` | TODO |
 | F-019 | Revote entre les ex aequo | Metier | `details/METIER/F-019-revote-ex-aequo.spec.md` | TODO |
 | F-021 | Statistiques et titres par joueur | Metier | `details/METIER/F-021-statistiques-titres-joueur.spec.md` | DONE |
-| F-022 | Écran Réglages | Metier | `details/METIER/F-022-ecran-reglages.spec.md` | TODO |
+| F-022 | Écran Réglages | Metier | `details/METIER/F-022-ecran-reglages.spec.md` | DONE |
 | F-023 | Renommer / fusionner un joueur | Metier | `details/METIER/F-023-renommer-fusionner-joueur.spec.md` | DONE |
-| F-024 | Protéger l'historique et installer l'app | Metier | `details/METIER/F-024-proteger-historique-installer.spec.md` | TODO |
+| F-024 | Protéger l'historique et installer l'app | Metier | `details/METIER/F-024-proteger-historique-installer.spec.md` | DONE |
 | NF-002 | PWA hors ligne et mise à jour (avec F-005) | Technique | `details/TECHNIQUE/NF-002-pwa-hors-ligne-mise-a-jour.spec.md` | Livré |
 | NF-003 | Stockage persistant | Technique | `details/TECHNIQUE/NF-003-stockage-persistant.spec.md` | Livré |
 | NF-004 | Interface et banque de mots EN | Technique | `details/TECHNIQUE/NF-004-banque-en.spec.md` | Livré |
