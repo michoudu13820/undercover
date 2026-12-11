@@ -13,6 +13,8 @@ import type { Installation } from '../partage/installation'
 import type { EntreeJournal } from '../partage/journal'
 import type { MiseAJourApp } from '../partage/miseAJour'
 import type { StockagePersistant } from '../partage/stockagePersistant'
+import type { ThemeSysteme } from '../partage/themeSysteme'
+import type { Vibreur } from '../partage/vibreur'
 import type { Telecharger } from '../ui/telechargement'
 import { creerStockageVersionne } from '../partage/stockage/stockageVersionne'
 import { creerDepotPartieEnCours } from '../partie'
@@ -20,7 +22,13 @@ import type { Langue } from '../i18n/catalogues'
 import { App } from '../ui/App'
 import { lirePreferences, type Preferences } from '../ui/preferences'
 
-const PREFERENCES: Preferences = { langue: 'fr', theme: 'clair' }
+const PREFERENCES: Preferences = {
+  langue: 'fr',
+  theme: 'clair',
+  tailleTexte: 'normale',
+  animations: 'systeme',
+  vibrations: false,
+}
 
 export const HORODATAGE = '2026-12-02T10:15:30.000Z'
 
@@ -42,6 +50,12 @@ export interface OptionsDemarrage {
   telecharger?: Telecharger
   /** Faux port d'installation (F-024) ; défaut : inerte (consigne générique). */
   installation?: Installation
+  /** Préférences d'une première visite ; défaut : français, thème clair (F-022 : « systeme »). */
+  preferencesParDefaut?: Preferences
+  /** Faux thème du système (F-022) ; défaut : inerte (système clair). */
+  themeSysteme?: ThemeSysteme
+  /** Faux vibreur (F-022) ; défaut : inerte (indisponible). */
+  vibreur?: Vibreur
 }
 
 /** Dépendances de l'application sur le localStorage de jsdom, comme dans main.tsx. */
@@ -90,7 +104,9 @@ export function demarrerApp(options: OptionsDemarrage = {}) {
       depotPairesPerso={deps.depotPairesPerso}
       dependancesPartie={deps.dependancesPartie}
       chargerBanque={deps.chargerBanque}
-      preferencesParDefaut={PREFERENCES}
+      preferencesParDefaut={options.preferencesParDefaut ?? PREFERENCES}
+      themeSysteme={options.themeSysteme}
+      vibreur={options.vibreur}
       miseAJour={options.miseAJour}
       persistance={options.persistance}
       telecharger={options.telecharger}

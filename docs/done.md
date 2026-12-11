@@ -316,3 +316,33 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
   `e2e/installation.spec.ts` (Chromium, WebKit ; invite native simulée).
 - Limites : l'invite native et la consigne iOS restent à vérifier sur un Android et un iPhone
   réels ; la date du dernier export marque l'appui, pas la conservation du fichier.
+
+## F-022 - Écran Réglages (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-022-ecran-reglages.spec.md` (choix de l'agent validés :
+  `docs/arbitrages-autonomes.md`).
+- Écran `src/ui/ecrans/Reglages.tsx`, bouton secondaire « Réglages » à l'accueil : langue, thème
+  (Clair / Sombre / Système), taille du texte (Normale / Grande / Très grande, aperçu « Aa »),
+  animations (Comme le système / Réduites) en groupes de radios, interrupteur « Vibrations »
+  (désactivé avec sa raison sans `navigator.vibrate`). Chaque choix s'applique et se mémorise
+  aussitôt ; écriture refusée : réglage gardé pour la session, message `role="status"`, erreur
+  journalisée `preferences.ecrire`. Aucun son.
+- `undercover:preferences` étendue (`theme: 'systeme'`, `tailleTexte?`, `animations?`,
+  `vibrations?`) ; lecture tolérante champ par champ, préférences d'avant F-022 gardées ;
+  nouvelle installation en « Système ».
+- Application sur `<html>` (`data-theme`, `data-taille-texte`, `data-animations`, `theme-color`)
+  par `src/ui/appliquerPreferences.ts`, appelée par `main.tsx` avant le premier rendu (corrige
+  aussi le constat 12 de l'audit UX du 2026-12-10) puis à chaque changement. Taille : 115 / 130 %
+  de la taille de base ; « Réduites » coupe animations, transitions et défilement doux.
+- Ports `ThemeSysteme` (`prefers-color-scheme`, suivi en direct) et `Vibreur` (`src/partage/`),
+  adaptateurs câblés dans `main.tsx`, inertes en test. Topbar : la bascule choisit l'inverse du
+  thème affiché ; son état « pressé » suit le thème affiché.
+- Vibrations (coupées par défaut) : 200 ms à l'entrée sur l'écran d'élimination, 3 × 100 ms à la
+  fin (`src/ui/vibrations.ts`), jamais à la reprise.
+- Textes FR / EN : 22 clés par catalogue.
+- Tests : `src/ui/preferences.test.ts`, `src/partage/themeSysteme.test.ts`,
+  `src/partage/vibreur.test.ts`, `src/ui/appliquerPreferences.test.ts`, `src/ui/vibrations.test.ts`,
+  `src/ui/Reglages.test.tsx`, `src/ui/defilement.test.ts` ; e2e `e2e/reglages.spec.ts` (Chromium,
+  WebKit ; écrits le 2026-12-11, lancés à l'intégration).
+- Limites : vibrations à vérifier sur un Android réel ; à « Très grande », l'absence de défilement
+  horizontal à 320 px n'est vérifiée que sur la préparation, le vote et la fin (e2e).

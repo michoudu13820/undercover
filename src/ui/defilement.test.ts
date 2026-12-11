@@ -38,6 +38,17 @@ describe('amenerAuDessusDe (audit 2026-12-10, constat 8)', () => {
     expect(defiler).toHaveBeenCalledWith({ top: 108, behavior: 'auto' })
   })
 
+  // req: F-022.Req-5
+  it('animations « Réduites » dans les réglages, système sans préférence : défile sans animation', () => {
+    mouvementReduit(false)
+    document.documentElement.dataset.animations = 'reduites'
+    const defiler = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+
+    amenerAuDessusDe(boite(520, 600), boite(500, 640))
+
+    expect(defiler).toHaveBeenCalledWith({ top: 108, behavior: 'auto' })
+  })
+
   it('cible déjà au-dessus de la barre (bord contre bord compris) : ne défile pas', () => {
     mouvementReduit(false)
     const defiler = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})

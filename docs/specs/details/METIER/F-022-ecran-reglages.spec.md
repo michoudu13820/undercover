@@ -4,7 +4,7 @@ title: Écran Réglages (langue, thème, taille du texte, animations, vibrations
 category: Metier
 priority: Nice-to-Have
 complexity: Moyen
-status: TODO
+status: DONE
 depends_on: [NF-004]
 ---
 
@@ -32,11 +32,11 @@ depends_on: [NF-004]
 
 ## Objectifs
 
-- ⏳ Ouvrir un écran « Réglages » depuis l'accueil
-- ⏳ Y choisir la langue, le thème (clair / sombre / système), la taille du texte (3 crans), les
+- ✅ Ouvrir un écran « Réglages » depuis l'accueil
+- ✅ Y choisir la langue, le thème (clair / sombre / système), la taille du texte (3 crans), les
   animations (système / réduites) et les vibrations (activées / coupées)
-- ⏳ Voir chaque changement appliqué aussitôt et retrouvé au lancement suivant
-- ⏳ Garder les raccourcis langue et thème de la topbar
+- ✅ Voir chaque changement appliqué aussitôt et retrouvé au lancement suivant
+- ✅ Garder les raccourcis langue et thème de la topbar
 - 🚫 Hors périmètre : **sons** (aucun son, ni fichier ni synthèse) ; thèmes de couleurs
   personnalisés ; réglages par joueur ; animations forcées quand le système les réduit ;
   réglages inclus dans la sauvegarde ; bouton d'installation et état de protection (F-024)
@@ -282,17 +282,14 @@ Feature: Écran Réglages
 <!-- Cocher une case quand son test existe, en le citant : `chemin/du/test.ext::nom`. -->
 
 ### Unit / intégration
-- [ ] Garde `Preferences` : anciens formats, champs nouveaux, valeurs inconnues (Req-1)
-- [ ] Thème : système, changement du système, bascule de la topbar, `theme-color` (Req-3)
-- [ ] Attributs appliqués avant le rendu ; quota non bloquant journalisé (Req-1, Req-4, Req-5)
-- [ ] Port `Vibreur` : disponible ou non, motifs, une vibration par moment, pas à la reprise
-  (Req-6)
-- [ ] Écran Réglages : radios, interrupteur, raison de désactivation, retour, clés FR / EN
-  (Req-2, Req-7)
+- [x] Garde `Preferences` : anciens formats, champs nouveaux, valeurs inconnues (Req-1) - `src/ui/preferences.test.ts::garde telles quelles des préférences d’avant F-022 et complète les champs absents par leurs défauts`, `src/ui/preferences.test.ts::remplace une valeur inconnue (%s) par son défaut, sans mettre de côté le reste`, `src/ui/Reglages.test.tsx::préférence inconnue (taille « enorme ») : la taille « Normale » s’applique`
+- [x] Thème : système, changement du système, bascule de la topbar, `theme-color` (Req-3) - `src/partage/themeSysteme.test.ts::prévient à chaque changement du système, jusqu’à ce qu’on cesse d’écouter`, `src/ui/preferences.test.ts::la bascule de la topbar depuis %s (système sombre %s) choisit le thème explicite %s`, `src/ui/Reglages.test.tsx::première visite : « Système » choisi, l’app suit le système, y compris quand il change`, `src/ui/Reglages.test.tsx::le bouton de la topbar, depuis « Système » en clair, choisit « Sombre » explicite`, `src/ui/appliquerPreferences.test.ts::thème %s, système sombre %s : data-theme=%s et barre du navigateur %s`
+- [x] Attributs appliqués avant le rendu ; quota non bloquant journalisé (Req-1, Req-4, Req-5) - `src/ui/appliquerPreferences.test.ts::taille du texte %s : data-taille-texte` (fonction appelée par `main.tsx` avant `createRoot`), `src/ui/Reglages.test.tsx::stockage plein : le réglage s’applique pour la session, message non bloquant, erreur journalisée`, `src/ui/defilement.test.ts::animations « Réduites » dans les réglages, système sans préférence : défile sans animation`
+- [x] Port `Vibreur` : disponible ou non, motifs, une vibration par moment, pas à la reprise (Req-6) - `src/partage/vibreur.test.ts::indisponible sans navigator.vibrate (Safari iOS, desktop) : vibrer ne fait rien`, `src/ui/vibrations.test.ts::pas de vibration pour %s (une seule par moment de jeu)`, `src/ui/Reglages.test.tsx::activées : 200 ms à la révélation du rôle de l’éliminé, trois fois à la fin`, `src/ui/Reglages.test.tsx::reprise sur l’écran d’élimination : pas de nouvelle vibration`
+- [x] Écran Réglages : radios, interrupteur, raison de désactivation, retour, clés FR / EN (Req-2, Req-7) - `src/ui/Reglages.test.tsx::s’ouvre depuis l’accueil et y revient par « Retour »`, `src/ui/Reglages.test.tsx::appareil sans vibration : interrupteur désactivé, avec sa raison`, `src/ui/Reglages.test.tsx::« English » traduit l’écran aussitôt, synchronise la topbar et garde le focus sur le choix`, `src/i18n/I18nProvider.test.tsx::a un catalogue EN aux mêmes clés que le FR, chaque texte traduit`
 
 ### E2E UI (`/e2e`)
-- [ ] Ouvrir Réglages, choisir « Très grande » et « Sombre », vérifier l'absence de défilement
-  horizontal à 320 px sur la préparation, le vote et la fin, puis redémarrage (Chromium, WebKit)
+- [x] Ouvrir Réglages, choisir « Très grande » et « Sombre », vérifier l'absence de défilement horizontal à 320 px sur la préparation, le vote et la fin, puis redémarrage (Chromium, WebKit) - `e2e/reglages.spec.ts::réglages : texte très grand et thème sombre, rien ne défile à 320 px, gardés au redémarrage` (écrit le 2026-12-11, lancé à l'intégration, comme les 4 autres tests de `e2e/reglages.spec.ts`)
 
 ### E2E API (`/e2e-api`)
 - Sans objet : aucune API HTTP.
@@ -308,7 +305,8 @@ Coverage attendue : 80 % des lignes modifiées.
     mêmes animations via l'attribut, sans dupliquer chaque règle à la main si possible.
   - La vibration de la révélation se déclenche à l'entrée sur l'écran d'élimination ; avec F-015,
     c'est le même écran (révélation).
-  - Ajouter les champs à la clé `undercover:preferences` de `docs/ARCHITECTURE.md` (`/architect`).
+  - Ajouter les champs à la clé `undercover:preferences` de `docs/ARCHITECTURE.md` (`/architect`) :
+    fait à la livraison (2026-12-11).
 - Flux critique : non (confort d'affichage, aucune donnée de jeu). Un e2e est demandé (Tests).
 - Décision de l'utilisateur (2026-12-10) : voir Contexte.
 - **Choix par défaut de l'agent, à confirmer par l'utilisateur** (délégation du 2026-12-10) :

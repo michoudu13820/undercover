@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { partiesDeLaSoireeEnCours } from '../classement'
 import type { DepotHistorique, DepotJoueursMemorises, ResultatDePartie } from '../historique'
 import type { Langue } from '../i18n/catalogues'
@@ -17,6 +17,8 @@ import { CORRELATION_HORS_PARTIE } from '../partage/journal'
 import { miseAJourInerte, type MiseAJourApp } from '../partage/miseAJour'
 import type { StockageCleValeur } from '../partage/stockage/stockageVersionne'
 import { stockagePersistantInerte, type StockagePersistant } from '../partage/stockagePersistant'
+import { themeSystemeInerte, type ThemeSysteme } from '../partage/themeSysteme'
+import { vibreurInerte, type Vibreur } from '../partage/vibreur'
 import {
   abandonner,
   appliquerAction,
@@ -57,14 +59,19 @@ import { Vengeance } from './ecrans/Vengeance'
 import { Vote } from './ecrans/Vote'
 import { Preparation, type LancementRefuse } from './ecrans/Preparation'
 import { Regles } from './ecrans/Regles'
-import { ecrirePreferences, lirePreferences, type Preferences } from './preferences'
+import { Reglages } from './ecrans/Reglages'
+import { appliquerPreferences } from './appliquerPreferences'
+import {
+  ecrirePreferences,
+  lirePreferences,
+  themeAffiche,
+  themeBascule,
+  type Preferences,
+} from './preferences'
+import { motifDeVibration, type MomentDeJeu } from './vibrations'
 import { remonterEnHaut } from './defilement'
 import { ContexteRetourSysteme, type RetourSysteme } from './retourSysteme'
 import { Topbar } from './Topbar'
-
-/** theme-color : --color-accent clair (comme index.html), --color-surface sombre. */
-const COULEUR_BARRE_CLAIRE = '#0071e3'
-const COULEUR_BARRE_SOMBRE = '#1c1c1e'
 
 /** Ports de la partie, câblés dans main.tsx. */
 export interface DependancesPartie extends Omit<DependancesCreation, 'depot'> {
@@ -91,6 +98,10 @@ interface Props {
   telecharger?: Telecharger
   /** Installation de l'app (F-024) ; défaut : inerte (jamais installée, sans invite native). */
   installation?: Installation
+  /** Thème du système, suivi par le thème « Système » (F-022) ; défaut : inerte (clair). */
+  themeSysteme?: ThemeSysteme
+  /** Retour tactile (F-022 Req-6) ; défaut : inerte (indisponible). */
+  vibreur?: Vibreur
 }
 
 /**
@@ -104,6 +115,7 @@ type Ecran =
   | { nom: 'classement' }
   | { nom: 'mesPaires' }
   | { nom: 'sauvegarde' }
+  | { nom: 'reglages' }
   | {
       nom: 'preparation'
       nomsMemorises: readonly string[]
@@ -117,6 +129,14 @@ type Ecran =
  * Écran d'une partie ; une partie terminée devient son résultat, enregistré dans l'historique
  * (la partie en cours est alors effacée). Rejoué sans doublon après un échec ou une réouverture.
  */
+/** Écran vu par les vibrations (F-022 Req-6) : élimination de qui, ou fin. */
+function momentDe(ecran: Ecran): MomentDeJeu {
+  if (ecran.nom !== 'partie') return { nom: ecran.nom }
+  return ecran.partie.etat.nom === 'elimination'
+    ? { nom: 'elimination', joueurId: ecran.partie.etat.joueurId }
+    : { nom: ecran.partie.etat.nom }
+}
+
 function ecranDePartie(partie: Partie, deps: DependancesPartie): Ecran {
   const { etat } = partie
   if (etat.nom !== 'terminee') return { nom: 'partie', partie: { ...partie, etat } }
@@ -135,10 +155,20 @@ export function App({
   persistance = stockagePersistantInerte,
   telecharger = telechargerFichier,
   installation = installationInerte,
+  themeSysteme = themeSystemeInerte,
+  vibreur = vibreurInerte,
 }: Props) {
   const [preferences, setPreferences] = useState(() =>
     lirePreferences(stockage, preferencesParDefaut),
   )
+  // Thème « Système » (F-022 Req-3) : suit le système, y compris s'il change app ouverte.
+  const [systemeSombre, setSystemeSombre] = useState(() => themeSysteme.sombre())
+  useEffect(
+    () => themeSysteme.ecouter(() => setSystemeSombre(themeSysteme.sombre())),
+    [themeSysteme],
+  )
+  // Écriture refusée (quota) : le réglage vaut pour la session, l'écran Réglages le dit.
+  const [erreurPreferences, setErreurPreferences] = useState<'quota' | 'autre' | null>(null)
   // Reprise automatique d'une partie en cours, carte masquée (F-001 Req-11).
   const [ecran, setEcranAffiche] = useState<Ecran>(() => {
     const partie = reprendrePartie(dependancesPartie.depot)
@@ -264,9 +294,14 @@ export function App({
       const courant = ecranCourant.current
       if (courant.nom !== 'partie') return
       const partie = appliquerAction(courant.partie, action, dependancesPartie)
-      if (partie !== courant.partie) allerA(ecranDePartie(partie, dependancesPartie))
+      if (partie === courant.partie) return
+      const suivant = ecranDePartie(partie, dependancesPartie)
+      // F-022 Req-6 : une vibration par moment de jeu, jamais à la reprise (qui ne passe pas ici).
+      const motif = motifDeVibration(momentDe(courant), momentDe(suivant))
+      if (motif !== null && preferences.vibrations && vibreur.disponible) vibreur.vibrer(motif)
+      allerA(suivant)
     },
-    [dependancesPartie, allerA],
+    [dependancesPartie, allerA, preferences.vibrations, vibreur],
   )
 
   const reessayerEnregistrement = () => {
@@ -283,7 +318,16 @@ export function App({
   const changerPreferences = (modification: Partial<Preferences>) => {
     const suivantes = { ...preferences, ...modification }
     setPreferences(suivantes)
-    ecrirePreferences(stockage, suivantes)
+    const ecriture = ecrirePreferences(stockage, suivantes)
+    setErreurPreferences(ecriture.ok ? null : ecriture.raison)
+    if (!ecriture.ok) {
+      dependancesPartie.journal.erreur({
+        operation: 'preferences.ecrire',
+        objet: 'preferences',
+        cause: ecriture.cause,
+        correlation: CORRELATION_HORS_PARTIE,
+      })
+    }
   }
 
   // Chaque nouvel écran repart en haut (titre et consigne visibles) ; pas à chaque action d'un
@@ -313,17 +357,11 @@ export function App({
     void persistance.demander()
   }, [resultatEnregistre, persistance])
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = preferences.theme === 'sombre' ? 'dark' : 'light'
-    // Barre du navigateur dans la couleur du thème (constat 25) : bleu de marque, ou surface sombre.
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (!meta) {
-      meta = document.createElement('meta')
-      meta.name = 'theme-color'
-      document.head.append(meta)
-    }
-    meta.content = preferences.theme === 'sombre' ? COULEUR_BARRE_SOMBRE : COULEUR_BARRE_CLAIRE
-  }, [preferences.theme])
+  // F-022 : déjà posées par main.tsx avant le premier rendu ; ici, à chaque changement, avant
+  // l'affichage (pas d'image dans l'ancien thème).
+  useLayoutEffect(() => {
+    appliquerPreferences(document, preferences, systemeSombre)
+  }, [preferences, systemeSombre])
 
   // Constat 9 (audit UX du 2026-12-04) : une entrée d'historique tant qu'on n'est pas à l'accueil,
   // pour que le retour du système (Android) ne ferme pas l'application.
@@ -448,9 +486,9 @@ export function App({
       <ContexteRetourSysteme.Provider value={retourSysteme}>
         <div className="app-shell">
           <Topbar
-            theme={preferences.theme}
+            sombre={themeAffiche(preferences.theme, systemeSombre) === 'sombre'}
             surBasculeTheme={() =>
-              changerPreferences({ theme: preferences.theme === 'sombre' ? 'clair' : 'sombre' })
+              changerPreferences({ theme: themeBascule(preferences.theme, systemeSombre) })
             }
           />
           <div className="app-shell__ecran" hidden={bilanOuvert}>
@@ -504,6 +542,14 @@ export function App({
                 persistance={persistance}
                 surRetour={() => allerA({ nom: 'accueil' })}
               />
+            ) : ecran.nom === 'reglages' ? (
+              <Reglages
+                preferences={preferences}
+                vibrationsDisponibles={vibreur.disponible}
+                erreurEnregistrement={erreurPreferences}
+                surChangement={changerPreferences}
+                surRetour={() => allerA({ nom: 'accueil' })}
+              />
             ) : ecran.nom === 'classement' ? (
               <Classement
                 historique={dependancesPartie.historique.lire()}
@@ -524,6 +570,7 @@ export function App({
                 surMesPaires={() => allerA({ nom: 'mesPaires' })}
                 surSauvegarde={() => allerA({ nom: 'sauvegarde' })}
                 surRegles={() => allerA({ nom: 'regles' })}
+                surReglages={() => allerA({ nom: 'reglages' })}
                 installation={installation}
                 rappel={rappelDeSauvegarde(dependancesPartie.historique.lire(), protection)}
                 surExporter={exporter}

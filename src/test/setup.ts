@@ -7,5 +7,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
+  document.documentElement.removeAttribute('data-taille-texte')
+  document.documentElement.removeAttribute('data-animations')
   document.documentElement.removeAttribute('lang')
 })

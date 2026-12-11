@@ -145,6 +145,8 @@ describe('constat 27 : accueil', () => {
       'Classement',
       'Mes paires',
       'Sauvegarde',
+      // F-022 Req-1 : bouton secondaire « Réglages ».
+      'Réglages',
       // F-024 Req-1 : sous les autres boutons, tant que l'app n'est pas installée.
       'Installer l’app',
     ])

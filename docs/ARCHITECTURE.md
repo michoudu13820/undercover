@@ -46,10 +46,12 @@ src/
   partage/           Noyau partagé minimal : identifiants, Horloge, Aleatoire (ports),
                      StockageCle-Valeur versionné (adaptateur localStorage commun),
                      StockagePersistant (NF-003), Installation (F-024 : `beforeinstallprompt`,
-                     `appinstalled`, mode standalone, consigne selon l'agent utilisateur)
+                     `appinstalled`, mode standalone, consigne selon l'agent utilisateur),
+                     ThemeSysteme et Vibreur (F-022 : `prefers-color-scheme`, `navigator.vibrate`)
   ui/                Écrans React, pilotés par l'état de la machine ; composants ; i18n (useI18n)
   i18n/              Catalogues fr / en
-  main.tsx           Composition : instancie les adaptateurs et les injecte (seul point de câblage)
+  main.tsx           Composition : instancie les adaptateurs et les injecte (seul point de câblage) ;
+                     pose les préférences d'affichage sur <html> avant le premier rendu (F-022)
 ```
 
 Relations entre contextes : `partie` consomme une `PaireDeMots` fournie par `mots` (au lancement)
@@ -115,7 +117,9 @@ fin ou à la préparation, masquée sans être démontée : « Retour à la part
   schémas).
 - **Horodatages** : ISO 8601 UTC. Clés : `undercover:partieEnCours`, `undercover:joueursMemorises`, `undercover:reglagesMemorises`,
   `undercover:historique`, `undercover:pairesRecentes`, `undercover:pairesPerso`,
-  `undercover:preferences` (langue, thème), `undercover:protection` (F-024 : `dernierExport?`,
+  `undercover:preferences` (langue, thème `clair` / `sombre` / `systeme` ; depuis F-022
+  `tailleTexte?`, `animations?`, `vibrations?`, absents ou inconnus = défauts, sans montée de
+  `schemaVersion` ; hors du fichier de sauvegarde), `undercover:protection` (F-024 : `dernierExport?`,
   `rappelReporteLe?`, ISO 8601 ; hors du fichier de sauvegarde), `undercover:corrompu:<clé>:<ISO>`.
 - **Réglages mémorisés** (`undercover:reglagesMemorises`, réglages de la dernière partie lancée,
   repris par la préparation et « Rejouer ») : répartition, rôles spéciaux, `cumulRolesSpeciaux?`

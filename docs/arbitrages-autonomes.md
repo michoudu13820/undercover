@@ -62,6 +62,25 @@ livré est fusionné dans `main` ; le déploiement en production attend ton appr
 - Ligne « Stockage protégé » affichée une fois la réponse du navigateur reçue (pas d'état d'attente).
 - « Exporter d'abord » : bouton pleine largeur au-dessus de NON / OUI ; le focus reste sur NON à l'ouverture.
 
+### F-022 - livré le 2026-12-11 (branche `feat/f-022-reglages-audit`, commits locaux)
+- Bouton « Réglages » en 6e secondaire de l'accueil (après « Sauvegarde ») : la grille à 2
+  colonnes n'a plus de bouton orphelin.
+- Valeur inconnue d'un champ de F-022 : ce champ seul revient à son défaut, sans mettre de côté les
+  préférences (langue et thème gardés) ; langue ou thème inconnus : préférences mises de côté, comme
+  avant.
+- « Système » : `data-theme` reçoit le thème affiché (`light` / `dark`), calculé par l'app ; la
+  barre du navigateur suit. Sans `matchMedia` : clair.
+- Écriture refusée : message seulement sur l'écran Réglages (la topbar ailleurs journalise sans
+  message) ; « quota » → « espace de stockage plein », autre cause → « stockage du navigateur
+  indisponible ». Le message disparaît à la prochaine écriture réussie.
+- Vibrations : à chaque entrée sur l'écran d'élimination, y compris le lié de Cupidon et la cible
+  du Vengeur ; interrupteur affiché coupé sur un appareil sans vibration, même si la préférence
+  mémorisée est « activée ».
+- « Réduites » : une règle globale coupe animations, transitions et défilement doux sous
+  `data-animations="reduites"` ; le défilement de la préparation (constat 8) la respecte aussi.
+- Aperçu « Aa » unique sous les crans (il suit la taille choisie) ; noms de langue écrits dans
+  leur langue (« Français », « English ») dans les deux catalogues.
+
 ## F-017 - Seulement mes paires
 
 Spec : `docs/specs/details/METIER/F-017-seulement-mes-paires.spec.md`

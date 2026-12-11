@@ -16,8 +16,11 @@ import { creerJournalConsole } from './partage/journal'
 import { creerMiseAJourServiceWorker } from './partage/miseAJourServiceWorker'
 import { creerStockageVersionne } from './partage/stockage/stockageVersionne'
 import { creerStockagePersistant } from './partage/stockagePersistant'
+import { creerThemeSystemeNavigateur } from './partage/themeSysteme'
+import { creerVibreurNavigateur } from './partage/vibreur'
 import { creerDepotPartieEnCours } from './partie'
 import { App } from './ui/App'
+import { appliquerPreferences } from './ui/appliquerPreferences'
 import { lirePreferences, type Preferences } from './ui/preferences'
 
 // Seul point de câblage : instancie les adaptateurs navigateur et les injecte.
@@ -32,10 +35,23 @@ const stockage = creerStockageVersionne({
 const depotJoueursMemorises = creerDepotJoueursMemorises(stockage)
 const depotPairesPerso = creerDepotPairesPerso(stockage)
 
-const themeSysteme = window.matchMedia?.('(prefers-color-scheme: dark)').matches
-  ? 'sombre'
-  : 'clair'
-const preferencesParDefaut: Preferences = { langue: 'fr', theme: themeSysteme }
+// F-022 : nouvelle installation en thème « Système », texte normal, animations du système,
+// vibrations coupées.
+const themeSysteme = creerThemeSystemeNavigateur(window)
+const preferencesParDefaut: Preferences = {
+  langue: 'fr',
+  theme: 'systeme',
+  tailleTexte: 'normale',
+  animations: 'systeme',
+  vibrations: false,
+}
+// Avant le premier rendu (F-022 Req-1, audit UX du 2026-12-10 constat 12) : thème, taille et
+// animations mémorisés posés sur <html>, sans image dans un autre thème ni une autre taille.
+appliquerPreferences(
+  document,
+  lirePreferences(stockage, preferencesParDefaut),
+  themeSysteme.sombre(),
+)
 
 const dependancesPartie = {
   depot: creerDepotPartieEnCours(stockage),
@@ -68,6 +84,8 @@ createRoot(document.getElementById('root')!).render(
       miseAJour={miseAJour}
       persistance={creerStockagePersistant(navigator.storage, journal)}
       installation={installation}
+      themeSysteme={themeSysteme}
+      vibreur={creerVibreurNavigateur(navigator)}
     />
   </StrictMode>,
 )

@@ -17,6 +17,8 @@ interface Props {
   surSauvegarde: () => void
   /** Ouvre les règles du jeu (UX-006). */
   surRegles: () => void
+  /** Réglages de l'appareil (F-022). */
+  surReglages: () => void
   /** Installation de l'app (F-024) : bouton masqué une fois installée. */
   installation: Installation
   /** Parties jouées depuis le dernier export quand le rappel est dû (F-024 Req-3), sinon `null`. */
@@ -35,6 +37,7 @@ export function Accueil({
   surMesPaires,
   surSauvegarde,
   surRegles,
+  surReglages,
   installation,
   rappel,
   surExporter,
@@ -68,6 +71,7 @@ export function Accueil({
           <Bouton onClick={surClassement}>{t('accueil.classement')}</Bouton>
           <Bouton onClick={surMesPaires}>{t('accueil.mesPaires')}</Bouton>
           <Bouton onClick={surSauvegarde}>{t('accueil.sauvegarde')}</Bouton>
+          <Bouton onClick={surReglages}>{t('accueil.reglages')}</Bouton>
         </div>
         <BoutonInstaller installation={installation} className="accueil__installer" />
       </div>
