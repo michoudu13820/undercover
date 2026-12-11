@@ -90,7 +90,7 @@ de `docs/done.md`) :
   UX-012, F-007 à F-010), vérifiés seulement au format téléphone en navigateur.
 - Étiquetage des banques (catégorie, niveau) à relire
   (`docs/audits/2026-12-11-etiquetage-banques.md`) ; banque EN non relue par un anglophone (NF-004).
-- Constats 🟡 et 🔵 de l'audit d'accessibilité du 2026-12-11 non traités (13, détail dans
+- Constats moyens et faibles de l'audit d'accessibilité du 2026-12-11 non traités (détail dans
   `docs/audits/2026-12-11-accessibility.md`).
 - `source-image/` (aperçu sous trame, hors dépôt) à supprimer ou ignorer.
 - Permissions des commandes de la stack absentes de `.claude/settings.json`.
