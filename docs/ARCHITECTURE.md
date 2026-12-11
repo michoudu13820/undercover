@@ -31,8 +31,9 @@ src/
     infrastructure/  banques intégrées FR et EN (JSON étiqueté catégorie + niveau, > 400 paires,
                      chargées en lazy selon la langue) + DepotPairesPerso
   historique/        Contexte « Historique »
-    domain/          ResultatDePartie, ListeDeJoueursMemorisee
-    application/     enregistrerResultat, consulterHistorique, effacerHistorique
+    domain/          ResultatDePartie, ListeDeJoueursMemorisee, clé de joueur partagée (cleDeJoueur),
+                     renommage / fusion d'un joueur (F-023, ADR 003)
+    application/     enregistrerResultat, consulterHistorique, effacerHistorique, appliquerRenommage
     infrastructure/  DepotHistorique (localStorage)
   classement/        Contexte « Classement »
     domain/          Bareme de points, calcul des points d'un ResultatDePartie, Classement cumulé,

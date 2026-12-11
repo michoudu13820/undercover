@@ -334,3 +334,30 @@ retiré de `docs/backlog.md` à la clôture pour garder la table consultable rap
 - Tests : `src/classement/domain/statistiques.test.ts`, `src/ui/ecrans/FicheJoueur.test.tsx`, e2e
   `e2e/fiche-joueur.spec.ts::fiche joueur ouverte depuis le classement` (Chromium, WebKit ; écrit,
   exécuté à l'intégration).
+
+## F-023 - Renommer / fusionner un joueur (livré le 2026-12-11)
+
+- Spec : `docs/specs/details/METIER/F-023-renommer-fusionner-joueur.spec.md` ; ADR 003 (réécriture
+  de l'historique) ; choix validés par l'utilisateur le 2026-12-11 (`docs/arbitrages-autonomes.md`).
+- Clé de joueur unique `cleDeJoueur` (`src/historique/domain/cleDeJoueur.ts`), reprise par le
+  classement (`cleDuJoueur`) et la partie (`cleDeComparaison`).
+- Domaine pur `src/historique/domain/renommage.ts` : `renommerJoueur` (toutes les parties de la
+  clé, identifiants intacts, parties sans changement gardées, nombre de parties modifiées ; vers la
+  clé d'un autre joueur = fusion, refusée si une même partie, avec sa date) et
+  `renommerDansLaListe` (liste mémorisée, une entrée par clé, à la place de la cible).
+- Cas d'usage `appliquerRenommage` : historique en une écriture après la garde `estHistorique`,
+  puis liste mémorisée (échec non bloquant) ; erreurs journalisées `historique.renommerJoueur` /
+  `joueurs.renommerMemorises`, sans aucun nom. `DepotJoueursMemorises.memoriser` rend l'issue de
+  l'écriture.
+- Fiche joueur (F-021) : « Renommer » (champ prérempli, validé comme un nom de joueur, désactivé si
+  identique), « Fusionner avec… » (autres joueurs, nom et parties ; désactivé « Aucun autre
+  joueur »), confirmation avec « Exporter d'abord », message « <n> parties mises à jour. » ;
+  actions masquées depuis le raccourci du bilan (F-020).
+- Textes FR / EN : 20 clés par catalogue. Flux critique déclaré dans `docs/specs/critical-flows.md`.
+- Tests : `src/historique/domain/renommage.test.ts`, `src/historique/domain/cleDeJoueur.test.ts`,
+  `src/historique/application/appliquerRenommage.test.ts`,
+  `src/historique/infrastructure/depotJoueursMemorises.test.ts`,
+  `src/ui/ecrans/RenommerFusionner.test.tsx`, e2e
+  `e2e/fiche-joueur.spec.ts::fusion de « Max » avec « Maxime » confirmée` (Chromium, WebKit ; écrit,
+  exécuté à l'intégration).
+- Limites : aucune annulation dans l'app (l'export fait avant est le filet).

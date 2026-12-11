@@ -1,3 +1,5 @@
+import { cleDeJoueur } from '../../historique'
+
 /** F-001 Req-1 : un nom normalisé fait 1 à 20 caractères. */
 export const NB_MAX_CARACTERES_NOM = 20
 
@@ -10,10 +12,8 @@ export function normaliserNom(brut: string): string {
   return brut.trim().replace(/\s+/g, ' ')
 }
 
-/** Clé d'unicité : nom normalisé, sans casse ni accents (NFD + retrait des diacritiques). */
-export function cleDeComparaison(nom: string): string {
-  return normaliserNom(nom).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-}
+/** Clé d'unicité : nom normalisé, sans casse ni accents ; la clé de joueur partagée (ADR 003). */
+export const cleDeComparaison = cleDeJoueur
 
 /** Longueur en caractères perçus : un accent saisi décomposé (e + ◌́) compte pour un. */
 export function longueurPercue(texte: string): number {

@@ -49,6 +49,10 @@ depends_on: [F-002, F-003]
   données non conformes (gardes de l'historique et des paires perso) → « Ce fichier n'est pas une
   sauvegarde Undercover valide. »
 - Écriture refusée par le stockage : message d'erreur actionnable.
+- Amendement F-023 (2026-12-11) : l'export porte les noms réécrits par un renommage ou une fusion
+  (format inchangé) ; importer une sauvegarde antérieure ne réimporte pas les parties déjà
+  présentes (même id), qui gardent le nouveau nom ; les parties absentes arrivent avec leurs
+  anciens noms.
 
 ## Exigences non-fonctionnelles
 

@@ -1099,6 +1099,35 @@
   overflow-wrap: anywhere;
 }
 
+/* Actions de la fiche (F-023) : Renommer, Fusionner avec…, liste des cibles. */
+.fiche__actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fiche__boutons {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fiche__fusion {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fiche__cible {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.fiche__annonce {
+  margin: 0;
+  font-weight: 600;
+}
+
 /* Mes paires (F-002) : formulaire en haut, une ligne par paire, « Retirer » à droite. */
 .paires__formulaire {
   display: grid;

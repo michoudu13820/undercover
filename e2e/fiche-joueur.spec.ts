@@ -65,3 +65,53 @@ test('fiche joueur ouverte depuis le classement : statistiques et titre visibles
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('tablist', { name: 'Période du classement' })).toBeVisible()
 })
+
+// req: F-023.Req-3
+// req: F-023.Req-4
+// req: F-023.Req-5
+test('fusion de « Max » avec « Maxime » confirmée : une ligne au classement, historique réécrit', async ({
+  page,
+}) => {
+  await injecterHistorique(page, [
+    resultat('x1', 20, 'civils', [
+      { nom: 'Max', role: 'civil', elimineAuTour: null },
+      { nom: 'Bruno', role: 'undercover', elimineAuTour: 1 },
+    ]),
+    resultat('x2', 21, 'civils', [
+      { nom: 'Maxime', role: 'civil', elimineAuTour: null },
+      { nom: 'Bruno', role: 'undercover', elimineAuTour: 1 },
+    ]),
+  ])
+  await page.goto('/')
+
+  await page.getByRole('button', { name: 'Classement' }).click()
+  await page.getByRole('button', { name: 'Fiche de Max', exact: true }).click()
+  await page.getByRole('button', { name: 'Fusionner avec…' }).click()
+  await page
+    .getByRole('list', { name: 'Fusionner Max avec…' })
+    .getByRole('button', { name: /^Maxime/ })
+    .click()
+  const confirmation = page.getByRole('alertdialog')
+  await expect(confirmation).toContainText('Les parties de Max seront comptées pour Maxime.')
+  await expect(confirmation).toContainText('1 partie sera modifiée.')
+  await confirmation.getByRole('button', { name: 'Oui' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Maxime' })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('1 partie mise à jour.')
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await page.getByRole('tab', { name: 'Depuis toujours' }).click()
+  const lignes = page.getByRole('list', { name: 'Classement des joueurs' }).getByRole('listitem')
+  await expect(lignes).toHaveCount(2)
+  await expect(lignes.first()).toContainText('Maxime')
+  await expect(lignes.first()).toContainText('2 parties')
+
+  // Après rechargement, l'historique garde les noms réécrits.
+  await page.reload()
+  await page.getByRole('button', { name: 'Historique' }).click()
+  const parties = page.getByRole('list', { name: 'Parties jouées' }).getByRole('button')
+  await expect(parties).toHaveCount(2)
+  await parties.last().click()
+  const joueurs = page.getByRole('list', { name: 'Joueurs et rôles' })
+  await expect(joueurs).toContainText('Maxime')
+  await expect(joueurs).not.toContainText(/\bMax\b/)
+})

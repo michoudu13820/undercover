@@ -6,11 +6,12 @@ import {
   type BilanDeSoiree,
   type LigneClassement,
 } from '../../classement'
-import type { Historique } from '../../historique'
+import type { Historique, IssueRenommage } from '../../historique'
 import { deNom } from '../../i18n/elision'
 import { useI18n } from '../../i18n/useI18n'
 import type { Horloge } from '../../partage/horloge'
 import { Bouton } from '../composants/Bouton'
+import { ReecritureJoueur } from '../composants/ReecritureJoueur'
 import { remonterEnHaut } from '../defilement'
 import { pluriel } from '../pluriel'
 import { FicheJoueur } from './FicheJoueur'
@@ -21,6 +22,12 @@ interface Props {
   horloge: Horloge
   /** Ouvert par le raccourci « Bilan de la soirée » : sur « Ce soir », « Retour à la partie ». */
   depuisLaPartie?: boolean
+  /** Renommer / fusionner depuis la fiche (F-023) ; absent : fiche sans ces actions. */
+  reecriture?: {
+    surReecrire: (cleSource: string, nouveauNom: string) => IssueRenommage
+    /** « Exporter d'abord » (NF-005, F-024 Req-5). */
+    surExporter: () => void
+  }
   surRetour: () => void
 }
 
@@ -31,7 +38,13 @@ const ONGLETS: readonly Onglet[] = ['ceSoir', 'toujours']
  * Classement cumulé (F-004), dérivé de l'historique, et bilan de la soirée en cours (F-020) :
  * onglets « Ce soir » / « Depuis toujours », ouvert sur « Ce soir » s'il y a une soirée en cours.
  */
-export function Classement({ historique, horloge, depuisLaPartie = false, surRetour }: Props) {
+export function Classement({
+  historique,
+  horloge,
+  depuisLaPartie = false,
+  reecriture,
+  surRetour,
+}: Props) {
   const { t } = useI18n()
   const [instant, setInstant] = useState(() => horloge.maintenant())
   const bilan = useMemo(() => bilanDeSoiree(historique, instant), [historique, instant])
@@ -43,9 +56,12 @@ export function Classement({ historique, horloge, depuisLaPartie = false, surRet
   const idOnglet = (o: Onglet) => `${id}-${o}`
   // Fiche joueur ouverte (F-021, F-023), par clé de joueur ; l'onglet quitté reste en mémoire.
   const [fiche, setFiche] = useState<string | null>(null)
+  // Message de la dernière réécriture (« 3 parties mises à jour. »), sur la fiche qui suit.
+  const [annonce, setAnnonce] = useState<string | null>(null)
   const toujours = useMemo(() => calculerClassement(historique), [historique])
   const ouvrirFiche = (cle: string | null) => {
     setFiche(cle)
+    setAnnonce(null)
     remonterEnHaut()
   }
 
@@ -62,7 +78,24 @@ export function Classement({ historique, horloge, depuisLaPartie = false, surRet
         cle={fiche}
         nom={ligneDeLaFiche.nom}
         surRetour={() => ouvrirFiche(null)}
-      />
+      >
+        {reecriture && (
+          <ReecritureJoueur
+            key={fiche}
+            historique={historique}
+            cle={fiche}
+            nom={ligneDeLaFiche.nom}
+            classement={toujours}
+            annonce={annonce}
+            surReecrire={reecriture.surReecrire}
+            surExporter={reecriture.surExporter}
+            surReecrit={(nouveauNom, message) => {
+              setFiche(cleDuJoueur(nouveauNom))
+              setAnnonce(message)
+            }}
+          />
+        )}
+      </FicheJoueur>
     )
   }
 
